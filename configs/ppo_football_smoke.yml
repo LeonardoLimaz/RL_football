@@ -1,0 +1,24 @@
+# Integration check only: not an experiment and not evidence of learning.
+algorithm: ppo
+env_id: GFootball/academy_empty_goal_close-v0
+env_kwargs:
+  representation: simple115v2
+  rewards: scoring,checkpoints
+  controlled_players: 1
+seed: 1
+cuda: false
+num_envs: 2
+total_timesteps: 4096
+track: false
+capture_video: false
+save_model: true
+checkpoint_every: 1024
+checkpoints_to_keep: 5
+network: DiscreteActorCritic
+network_kwargs:
+  activation: Tanh
+  hidden_layers_size: 64
+ppo:
+  num_steps: 128
+  update_epochs: 2
+  checkpoint_interval_seconds: 300

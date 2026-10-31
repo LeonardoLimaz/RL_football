@@ -1,0 +1,10 @@
+{
+  "experiment": "E9: controle vs ataque",
+  "state": "completed",
+  "updated_at": "2026-10-31T16:32:49.793103+00:00",
+  "arm": "both",
+  "phase": 2,
+  "active_run": "runs/experiments/e9_db5_seed97/attack",
+  "arm_steps": 2097152,
+  "arm_budget": 2097152
+}

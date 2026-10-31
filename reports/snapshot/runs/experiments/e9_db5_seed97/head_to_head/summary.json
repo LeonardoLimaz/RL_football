@@ -1,0 +1,12 @@
+{
+  "games": 40,
+  "attack_wins": 3,
+  "draws": 34,
+  "control_wins": 3,
+  "attack_goals": 17,
+  "control_goals": 17,
+  "submissions": {
+    "control": "runs/experiments/e9_db5_seed97/control/snapshots/gs0",
+    "attack": "runs/experiments/e9_db5_seed97/attack/snapshots/gs0"
+  }
+}

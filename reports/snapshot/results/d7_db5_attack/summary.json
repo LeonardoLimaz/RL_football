@@ -1,0 +1,70 @@
+{
+  "argmax": {
+    "games": 4,
+    "goals_for": 3,
+    "goals_against": 4,
+    "actions": {
+      "5": 45362,
+      "13": 377,
+      "4": 386,
+      "0": 410,
+      "14": 66,
+      "1": 9,
+      "15": 33,
+      "3": 21,
+      "7": 1282,
+      "8": 18,
+      "2": 52
+    },
+    "counters": {
+      "owned_steps": 2241,
+      "pass_opportunities": 2241,
+      "shot_opportunities": 421,
+      "pass_probability_sum": 69.34193641226739,
+      "shot_probability_sum": 34.51561915129423,
+      "unmasked_pass_probability_sum": 62.04202155768871,
+      "unmasked_shot_probability_sum": 153.12463554739952,
+      "owned_right": 2241,
+      "owned_pass_commands": 0,
+      "owned_shot_commands": 0,
+      "advanced_owned_steps": 421
+    }
+  },
+  "sample": {
+    "games": 4,
+    "goals_for": 0,
+    "goals_against": 1,
+    "actions": {
+      "4": 6315,
+      "3": 3636,
+      "13": 3849,
+      "5": 6090,
+      "6": 4340,
+      "0": 4329,
+      "7": 4683,
+      "8": 2932,
+      "2": 2966,
+      "1": 3157,
+      "15": 2078,
+      "14": 3249,
+      "17": 151,
+      "18": 88,
+      "9": 76,
+      "11": 52,
+      "10": 25
+    },
+    "counters": {
+      "owned_steps": 1760,
+      "pass_opportunities": 1760,
+      "shot_opportunities": 0,
+      "pass_probability_sum": 60.564991013737654,
+      "shot_probability_sum": 0.0,
+      "unmasked_pass_probability_sum": 48.62698619126104,
+      "unmasked_shot_probability_sum": 120.26448462158442,
+      "owned_right": 212,
+      "owned_pass_commands": 60,
+      "owned_shot_commands": 0,
+      "advanced_owned_steps": 0
+    }
+  }
+}

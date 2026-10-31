@@ -1,0 +1,11 @@
+{
+  "state": "completed",
+  "global_step": 2097152,
+  "env_steps": 2097152,
+  "agent_samples": 8388608,
+  "total_timesteps": 2097152,
+  "updates": 2048,
+  "latest_checkpoint": "runs/experiments/e9_db5_seed97/control/checkpoint_gs2097152.pt",
+  "best_submission": "runs/experiments/e9_db5_seed97/control/snapshots/gs0",
+  "updated_at": "2026-10-31T14:40:22.789688+00:00"
+}

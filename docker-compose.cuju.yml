@@ -1,0 +1,5 @@
+services:
+  gfootball:
+    image: t-zero-gfootball:cuju-pilot
+    build:
+      dockerfile: docker/Dockerfile.gfootball-cuju

@@ -27,7 +27,8 @@ jobs:
         run: pip install -r requirements.txt -r requirements-dev.txt
 
       - name: Fast tests (config & plumbing)
-        run: pytest -m "not slow" -q
+        # A2C/DQN/SAC are unfinished upstream teaching assignments, not football agents.
+        run: pytest -m "not slow" -q --ignore=tests/test_a2c.py --ignore=tests/test_dqn.py --ignore=tests/test_sac.py
 
       - name: Smoke tests (tiny training runs on CPU)
-        run: pytest -m slow -q
+        run: pytest -m slow -k ppo -q

@@ -1,0 +1,5 @@
+# Training provenance hashes use exact source bytes. Preserve original line endings
+# on Windows and Linux so cloning does not silently invalidate resumed runs.
+*.py -text
+*.yml -text
+reports/snapshot/** -text

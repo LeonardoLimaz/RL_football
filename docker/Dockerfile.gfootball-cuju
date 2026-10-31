@@ -1,0 +1,3 @@
+# Isolated feasibility image; production GRF images remain unchanged.
+FROM t-zero-gfootball:gpu-e3
+RUN python -m pip install --no-deps cuju==0.1.0

@@ -1,0 +1,37 @@
+{
+  "diagnostic": "D7",
+  "decision": "E9 paired continuation: bounded attack potential plus entropy regularization schedule; unchanged masks; no pass/shot command bonus",
+  "games": 8,
+  "causal_pass_cases": 4,
+  "supported_pass_cases": 4,
+  "limitations": [
+    "four games per mode, not a statistical performance comparison",
+    "causal pass subset does not validate a general useful-pass detector"
+  ],
+  "argmax": {
+    "score": [
+      3,
+      4
+    ],
+    "owned_steps": 2241,
+    "pass_opportunities": 2241,
+    "shot_opportunities": 421,
+    "owned_pass_commands": 0,
+    "owned_shot_commands": 0,
+    "mean_pass_probability_owned": 0.030942408037602582,
+    "mean_shot_probability_when_available": 0.08198484358977252
+  },
+  "sample": {
+    "score": [
+      0,
+      1
+    ],
+    "owned_steps": 1760,
+    "pass_opportunities": 1760,
+    "shot_opportunities": 0,
+    "owned_pass_commands": 60,
+    "owned_shot_commands": 0,
+    "mean_pass_probability_owned": 0.03441192671235094,
+    "mean_shot_probability_when_available": null
+  }
+}

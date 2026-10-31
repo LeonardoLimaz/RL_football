@@ -1,0 +1,3 @@
+# Reuse the already validated CUDA football image; add only report plotting.
+FROM t-zero-gfootball:gpu
+RUN python -m pip install --no-cache-dir matplotlib==3.10.3

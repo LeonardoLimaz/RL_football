@@ -17,6 +17,7 @@ handles the generic envelope: file I/O, RNG serialization, the
 from __future__ import annotations
 
 import random
+import os
 import re
 from pathlib import Path
 from typing import Any, Mapping
@@ -24,6 +25,7 @@ from typing import Any, Mapping
 import numpy as np
 import torch
 import yaml
+from core.file_io import replace_with_retry
 
 # Bumped only if the envelope structure above ever changes; the loader
 # refuses checkpoints written with a different structure.
@@ -121,7 +123,16 @@ def save_checkpoint(
         "algorithm": algorithm_state,
     }
     path = run_dir / f"checkpoint_gs{global_step}.pt"
-    torch.save(bundle, path)
+    # Never expose an incomplete checkpoint to resume/export/monitor readers.
+    temporary = path.with_suffix(".pt.tmp")
+    try:
+        with temporary.open("wb") as stream:
+            torch.save(bundle, stream)
+            stream.flush()
+            os.fsync(stream.fileno())
+        replace_with_retry(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
     keep = max(1, int(checkpoints_to_keep))
     ckpts = sorted(run_dir.glob("checkpoint_gs*.pt"), key=_checkpoint_sort_key)

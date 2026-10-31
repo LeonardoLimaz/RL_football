@@ -1,0 +1,92 @@
+{
+  "builtin": {
+    "games": 40,
+    "wins": 2,
+    "draws": 22,
+    "goals_for": 30,
+    "goals_against": 54,
+    "football_counters": {
+      "owned_steps": 21056,
+      "advanced_owned_steps": 4701,
+      "pass_opportunities": 21056,
+      "shot_opportunities": 4701,
+      "owned_pass_commands": 0,
+      "owned_shot_commands": 0
+    }
+  },
+  "random": {
+    "games": 40,
+    "wins": 23,
+    "draws": 17,
+    "goals_for": 41,
+    "goals_against": 2,
+    "football_counters": {
+      "owned_steps": 35717,
+      "advanced_owned_steps": 10427,
+      "pass_opportunities": 35717,
+      "shot_opportunities": 10427,
+      "owned_pass_commands": 0,
+      "owned_shot_commands": 0
+    }
+  },
+  "runs/e8_db5_seed83/snapshots/gs5242880": {
+    "games": 40,
+    "wins": 2,
+    "draws": 36,
+    "goals_for": 10,
+    "goals_against": 10,
+    "football_counters": {
+      "owned_steps": 45378,
+      "advanced_owned_steps": 8896,
+      "pass_opportunities": 45378,
+      "shot_opportunities": 8896,
+      "owned_pass_commands": 22,
+      "owned_shot_commands": 0
+    }
+  },
+  "submissions/e2_seed1_final": {
+    "games": 40,
+    "wins": 4,
+    "draws": 30,
+    "goals_for": 12,
+    "goals_against": 12,
+    "football_counters": {
+      "owned_steps": 36358,
+      "advanced_owned_steps": 6590,
+      "pass_opportunities": 36358,
+      "shot_opportunities": 6590,
+      "owned_pass_commands": 0,
+      "owned_shot_commands": 0
+    }
+  },
+  "submissions/e6_credit_seed1_credit": {
+    "games": 40,
+    "wins": 4,
+    "draws": 35,
+    "goals_for": 5,
+    "goals_against": 2,
+    "football_counters": {
+      "owned_steps": 51504,
+      "advanced_owned_steps": 10849,
+      "pass_opportunities": 51504,
+      "shot_opportunities": 10849,
+      "owned_pass_commands": 0,
+      "owned_shot_commands": 0
+    }
+  },
+  "runs/experiments/e9_db5_seed97/attack/snapshots/gs2097152": {
+    "games": 40,
+    "wins": 9,
+    "draws": 30,
+    "goals_for": 22,
+    "goals_against": 12,
+    "football_counters": {
+      "owned_steps": 35362,
+      "advanced_owned_steps": 6173,
+      "pass_opportunities": 35362,
+      "shot_opportunities": 6173,
+      "owned_pass_commands": 19,
+      "owned_shot_commands": 0
+    }
+  }
+}

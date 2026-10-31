@@ -1,0 +1,21 @@
+{
+  "experiment": "E9 paired attack continuation",
+  "smoke": false,
+  "budget_per_arm": 2097152,
+  "source": "runs/e8_db5_seed83/milestones/checkpoint_gs5242880.pt",
+  "source_sha256": "e515ad91cb8fc0c499b8f1f340d0773ad98a57cb59c1d7abef038ebd97a9739b",
+  "diagnostic_sha256": "0b9386e6b09cdb896e792a0f06d8f1f5bca9920b5674c3993ee681b61a9f14bc",
+  "seed": 97,
+  "arms": [
+    "control",
+    "attack"
+  ],
+  "fixed_opponents": true,
+  "comparison": "Package effect: potential shaping + entropy schedule; no isolated causal claim per component",
+  "source_hashes": {
+    "scripts/run_db5_attack_experiment.py": "00160ebab773326df85d782dcfe0219666be32ebbe3a498eab2585372e18ff05",
+    "scripts/train_db5_attack.py": "ab72c82d98ded6a7335be0afcd1a080b772cb8cdc5ce5d4ae0948da9024a3070",
+    "scripts/db5_attack_runtime.py": "cf15d669bd056c39705df44bdd548badbd50ed9f491bc3fcaf28a5c086f31e8f",
+    "core/db5_attack_reward.py": "75d5657669630a37bbe21feb4afc424a6e5c04a1be2390bfd5a8f7ceb0f80d8c"
+  }
+}

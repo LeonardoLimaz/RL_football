@@ -212,9 +212,18 @@ wandb/
 .cursor/
 .github/agents/
 logs/
+submissions/
+results/
+videos/
+downloads/
 
 # instructor-only assignment solutions (never committed)
 algorithms/dqn_solution.py
 *_solution.py
 
 docs/plans
+
+# Curated, small evidence copies are versioned even when their original
+# directory names (runs/results) are ignored elsewhere.
+!reports/
+!reports/**

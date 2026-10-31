@@ -1,0 +1,8 @@
+{
+  "python": "3.10.12",
+  "platform": "Linux-6.6.87.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "torch": "2.9.1+cu128",
+  "cuda": "12.8",
+  "gpu": "NVIDIA GeForce RTX 4060 Ti",
+  "gfootball_commit": "3d9e754720a95621bba6475c4d3b0d56fe919014"
+}

@@ -1,0 +1,53 @@
+{
+  "submission": "runs/experiments/e9_db5_seed97/attack/snapshots/gs0",
+  "global_step": 0,
+  "summary": {
+    "builtin": {
+      "games": 4,
+      "wins": 0,
+      "draws": 4,
+      "goals_for": 7,
+      "goals_against": 7,
+      "football_counters": {
+        "owned_steps": 3008,
+        "advanced_owned_steps": 653,
+        "pass_opportunities": 3008,
+        "shot_opportunities": 653,
+        "owned_pass_commands": 0,
+        "owned_shot_commands": 0
+      }
+    },
+    "random": {
+      "games": 4,
+      "wins": 2,
+      "draws": 2,
+      "goals_for": 3,
+      "goals_against": 0,
+      "football_counters": {
+        "owned_steps": 4105,
+        "advanced_owned_steps": 1229,
+        "pass_opportunities": 4105,
+        "shot_opportunities": 1229,
+        "owned_pass_commands": 0,
+        "owned_shot_commands": 0
+      }
+    },
+    "runs/e8_db5_seed83/snapshots/gs5242880": {
+      "games": 4,
+      "wins": 1,
+      "draws": 2,
+      "goals_for": 1,
+      "goals_against": 1,
+      "football_counters": {
+        "owned_steps": 4614,
+        "advanced_owned_steps": 714,
+        "pass_opportunities": 4614,
+        "shot_opportunities": 714,
+        "owned_pass_commands": 2,
+        "owned_shot_commands": 0
+      }
+    }
+  },
+  "provisional": true,
+  "selection": "builtin wins then goal difference; small validation set"
+}

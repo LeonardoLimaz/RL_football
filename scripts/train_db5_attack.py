@@ -1,0 +1,418 @@
+"""E9: paired continuation from E8; bounded attack potential and entropy schedule.
+
+python -m scripts.train_db5_attack --run runs/e9_db5_seed97/control --arm control
+Touch RUN/STOP to pause after an update; remove it and repeat command to resume.
+"""
+import argparse
+from collections import deque
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from contextlib import contextmanager
+from copy import deepcopy
+from datetime import datetime, timezone
+import json
+import multiprocessing as mp
+from pathlib import Path
+import random
+import signal
+import time
+import traceback
+import numpy as np
+import torch
+import yaml
+from core.checkpoint import save_checkpoint, latest_checkpoint_path, load_checkpoint, apply_rng_state, gather_rng_state
+from core.file_io import atomic_write_json
+from networks.db5_ippo import DB5Policy, gae
+from scripts.db5_runtime import validate_export, sha
+from scripts.db5_export_io import export_policy
+from scripts.db5_attack_runtime import worker, evaluate_match
+from core.db5_attack_reward import entropy_coefficient
+
+SOURCE = Path('runs/e8_db5_seed83/milestones/checkpoint_gs5242880.pt')
+REFERENCE = 'runs/e8_db5_seed83/snapshots/gs5242880'
+FROZEN_POOL = [('builtin', .5), ('submissions/e6_credit_seed1_credit', .25)] + [
+    (f'runs/e8_db5_seed83/snapshots/gs{s}', .0625) for s in (3670016,4194304,4718592,5242880)]
+
+
+class PauseRequested(Exception):
+    pass
+
+
+@contextmanager
+def lock_run(run):
+    import fcntl  # Football training runs in the Linux Docker image.
+    with (run / '.lock').open('a+b') as stream:
+        fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            yield
+        finally:
+            fcntl.flock(stream, fcntl.LOCK_UN)
+
+
+def receive(pipe):
+    if not pipe.poll(120):
+        raise TimeoutError('Football worker did not reply within 120 seconds')
+    value = pipe.recv()
+    if isinstance(value, dict) and 'error' in value:
+        raise RuntimeError(value['error'])
+    return value
+
+
+def opponent_pool(snapshots, reference):
+    # Identical, frozen opponents in both arms; population drift cannot confound rewards.
+    return FROZEN_POOL
+
+
+def update(model, optimizer, obs, actions, old_logp, advantages, returns, cfg):
+    flat = lambda x: x.reshape((-1,) + x.shape[3:])
+    obs, actions, old_logp = flat(obs), flat(actions), flat(old_logp)
+    adv, targets = advantages.flatten(), returns.flatten()
+    model.update_popart(targets, optimizer)
+    targets = (targets - model.value_mean) / model.value_std
+    adv = (adv - adv.mean()) / (adv.std(unbiased=False) + 1e-8)
+    metrics = []
+    stop = False
+    for _ in range(cfg['epochs']):
+        indices = torch.randperm(len(obs), device=obs.device)
+        for ids in indices.split(cfg['minibatch']):
+            dist = torch.distributions.Categorical(logits=model(obs[ids]))
+            log_ratio = dist.log_prob(actions[ids]) - old_logp[ids]
+            ratio = log_ratio.exp()
+            policy_loss = torch.maximum(-adv[ids] * ratio,
+                -adv[ids] * ratio.clamp(1 - cfg['clip'], 1 + cfg['clip'])).mean()
+            value_loss = 0.5 * (model.normalized_value(obs[ids]) - targets[ids]).square().mean()
+            entropy = dist.entropy().mean()
+            loss = policy_loss + cfg['value_coef'] * value_loss - cfg['entropy_coef'] * entropy
+            if not torch.isfinite(loss):
+                raise FloatingPointError('Nonfinite PPO loss; last valid checkpoint preserved')
+            optimizer.zero_grad(set_to_none=True)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), cfg['max_grad_norm'], error_if_nonfinite=True)
+            optimizer.step()
+            with torch.no_grad():
+                kl = ((ratio - 1) - log_ratio).mean().item()
+                metrics.append([value_loss.item(), entropy.item(), kl,
+                                ((ratio - 1).abs() > cfg['clip']).float().mean().item()])
+            if kl > cfg['target_kl']:
+                stop = True
+                break
+        if stop:
+            break
+    return dict(zip(('losses/value_loss', 'losses/entropy', 'losses/approx_kl', 'losses/clipfrac'),
+                    np.mean(metrics, axis=0).tolist()))
+
+
+def gate(run, candidate, previous, cfg, step, status, final=False):
+    out = run / 'evaluations' / (f'final_gs{step}' if final else f'gs{step}')
+    out.mkdir(parents=True, exist_ok=True)
+    targets = ['builtin', 'random', cfg['reference']]
+    if final:
+        targets.append('submissions/e2_seed1_final')
+        targets.append('submissions/e6_credit_seed1_credit')
+    if previous and previous != candidate:
+        targets.append(previous)
+    tasks = [(candidate, opponent, (5983000 if final else 4983000) + i, side)
+             for opponent in targets for i in range(cfg['final_eval_seeds'] if final else cfg['eval_seeds']) for side in ('left', 'right')]
+    records = []
+    pending = []
+    for index, task in enumerate(tasks):
+        file = out / f'match_{index:03d}.json'
+        if file.exists():
+            records.append(json.loads(file.read_text()))
+        else:
+            pending.append((file, task))
+    with ProcessPoolExecutor(max_workers=cfg['workers'], mp_context=mp.get_context('spawn')) as pool:
+        futures = {pool.submit(evaluate_match, task): file for file, task in pending}
+        for future in as_completed(futures):
+            record = future.result()
+            atomic_write_json(futures[future], record)
+            records.append(record)
+            status('evaluating', evaluation_done=len(records), evaluation_total=len(tasks))
+            if (run / 'STOP').exists():
+                for pending_future in futures:
+                    pending_future.cancel()
+                raise PauseRequested()
+    summary = {}
+    for opponent in targets:
+        games = [r for r in records if r['opponent'] == opponent]
+        summary[opponent] = dict(games=len(games), wins=sum(r['goals_for'] > r['goals_against'] for r in games),
+            draws=sum(r['goals_for'] == r['goals_against'] for r in games),
+            goals_for=sum(r['goals_for'] for r in games), goals_against=sum(r['goals_against'] for r in games))
+        summary[opponent]['football_counters'] = {key: sum(r['football_counters'][key] for r in games)
+            for key in games[0]['football_counters']}
+    atomic_write_json(out / 'summary.json', summary)
+    return summary
+
+
+def train(args):
+    run = args.run
+    run.mkdir(parents=True, exist_ok=True)
+    cfg = dict(algorithm='shared-IPPO-DB5-E9-v1', arm=args.arm, seed=args.seed, workers=args.workers,
+        total_timesteps=args.steps, rollout=args.rollout, checkpoint_every=args.checkpoint_every,
+        eval_every=args.eval_every, eval_seeds=args.eval_seeds, final_eval_seeds=args.final_eval_seeds, device=args.device,
+        gamma=0.9995, gae_lambda=0.95, learning_rate=0.0005, epochs=5, minibatch=1024,
+        clip=0.2, entropy_coef=0.01, value_coef=1.0, max_grad_norm=0.5, target_kl=0.03,
+        reference=REFERENCE, source=str(SOURCE), source_checkpoint_sha256=sha(SOURCE),
+        diagnostic_sha256=sha('results/d7_db5_attack/summary.json'),
+        reward=('5 * scoring' if args.arm == 'control' else '5 * scoring + 2 * (gamma * Phi_next - Phi_before)'),
+        entropy_schedule=('constant .01' if args.arm == 'control' else '.01 to .001 over first half, then .001'),
+        frozen_pool=[list(p) for p in FROZEN_POOL],
+        players=4, scenario='5_vs_5', feature_normalization='LayerNorm114', popart_beta=0.99999,
+        time_limit='finite-horizon terminal; no cross-match bootstrap',
+        resume='restore optimizer, network, PopArt, RNGs and counters; restart partial engine matches',
+        upstream='a89b2c230e68e37752be6bb912c39d87796039da')
+    files = ['scripts/train_db5_attack.py', 'scripts/db5_attack_runtime.py', 'core/db5_attack_reward.py',
+             'scripts/db5_export_io.py',
+             'scripts/db5_runtime.py', 'networks/db5_ippo.py',
+             'core/db5_encoder.py', 'core/checkpoint.py', 'envs/custom_envs/gfootball.py']
+    cfg['source_sha256'] = {f: sha(f) for f in files}
+    cfg['frozen_opponents_sha256'] = {folder: {str(p.relative_to(folder)): sha(p) for p in Path(folder).rglob('*')
+        if p.is_file() and '__pycache__' not in str(p)} for folder, _ in FROZEN_POOL if folder != 'builtin'}
+    cfg['reference_sha256'] = {p.name: sha(p) for p in Path(cfg['reference']).rglob('*') if p.is_file() and '__pycache__' not in str(p)}
+    config_path = run / 'config.yml'
+    if config_path.exists():
+        if yaml.safe_load(config_path.read_text()) != cfg:
+            raise ValueError('Run configuration/source changed: use a new run directory')
+    else:
+        config_path.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding='utf-8')
+    if (run / 'STOP').exists():
+        print('STOP exists; remove it explicitly to resume.', flush=True)
+        return
+    if (run / 'status.json').exists() and json.loads((run / 'status.json').read_text()).get('state') == 'completed':
+        print('Run already completed; results preserved.', flush=True)
+        return
+    torch.set_num_threads(1)
+    random.seed(args.seed); np.random.seed(args.seed); torch.manual_seed(args.seed)
+    if args.device == 'cuda' and not torch.cuda.is_available():
+        raise RuntimeError('CUDA requested but unavailable')
+    device = torch.device(args.device)
+    model = DB5Policy().to(device)
+    optimizer = torch.optim.Adam(model.parameters(), lr=cfg['learning_rate'], eps=1e-5)
+    initial = load_checkpoint(SOURCE)['algorithm']
+    model.load_state_dict(initial['model'])
+    optimizer.load_state_dict(initial['optimizer'])
+    step = updates = 0
+    snapshots = []
+    best = None
+    best_score = None
+    best_conceded = None
+    bad_gates = 0
+    next_eval = 0
+    last_save = 0
+    saved_workers = [None] * args.workers
+    recent = deque(maxlen=100)
+    elapsed_before = 0.0
+    checkpoint = latest_checkpoint_path(run)
+    if checkpoint:
+        saved = load_checkpoint(checkpoint)
+        state = saved['algorithm']
+        if state['config'] != cfg:
+            raise ValueError('Checkpoint/config mismatch')
+        model.load_state_dict(state['model'])
+        optimizer.load_state_dict(state['optimizer'])
+        apply_rng_state(saved['rng'], cuda=device.type == 'cuda')
+        step = saved['global_step']; updates = state['updates']; snapshots = state['snapshots']
+        best = state['best']; best_score = state['best_score']; best_conceded = state['best_conceded']
+        bad_gates = state['bad_gates']; next_eval = state['next_eval']
+        saved_workers = state['workers']; recent.extend(state['recent']); elapsed_before = state['elapsed']
+        last_save = step
+        # Remove only uncommitted log tails from this run, not historical runs.
+        for filename in ('metrics.jsonl', 'episodes.jsonl'):
+            path = run / filename
+            if path.exists():
+                committed = []
+                for line in path.read_text().splitlines():
+                    try:
+                        if json.loads(line)['global_step'] <= step:
+                            committed.append(line)
+                    except (ValueError, KeyError):
+                        pass
+                path.write_text('\n'.join(committed) + ('\n' if committed else ''))
+    started = time.monotonic()
+    def status(value, **extra):
+        atomic_write_json(run / 'status.json', dict(state=value, global_step=step, env_steps=step,
+            agent_samples=step * 4, total_timesteps=args.steps, updates=updates,
+            latest_checkpoint=str(checkpoint), best_submission=best,
+            updated_at=datetime.now(timezone.utc).isoformat(), **extra))
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(sig, lambda *_: (run / 'STOP').touch())
+    ctx = mp.get_context('spawn')
+    pipes, processes = [], []
+    try:
+        for i in range(args.workers):
+            parent, child = ctx.Pipe()
+            process = ctx.Process(target=worker, args=(child, args.seed + i * 1000, saved_workers[i], args.arm), daemon=True)
+            process.start(); child.close()
+            pipes.append(parent); processes.append(process)
+        pool_spec = opponent_pool(snapshots, cfg['reference'])
+        for pipe in pipes:
+            pipe.send(('init', pool_spec))
+        features = np.stack([receive(p) for p in pipes])
+        rollout_model = deepcopy(model).cpu().eval()
+
+        def save(permanent=False):
+            nonlocal checkpoint, last_save
+            for pipe in pipes:
+                pipe.send(('state', None))
+            states = [receive(p) for p in pipes]
+            checkpoint = save_checkpoint(run, step, dict(config=cfg, model=model.state_dict(),
+                optimizer=optimizer.state_dict(), updates=updates, snapshots=snapshots,
+                best=best, best_score=best_score, best_conceded=best_conceded, bad_gates=bad_gates,
+                next_eval=next_eval, workers=states, recent=list(recent),
+                elapsed=elapsed_before + time.monotonic() - started), checkpoints_to_keep=5)
+            if permanent:
+                import shutil
+                destination = run / 'milestones' / checkpoint.name
+                destination.parent.mkdir(exist_ok=True)
+                # A milestone is never overwritten with later state at the same step.
+                if not destination.exists():
+                    shutil.copyfile(checkpoint, destination)
+            last_save = step
+
+        status('running')
+        while True:
+            if (run / 'STOP').exists() or (args.pause_after_updates and updates >= args.pause_after_updates):
+                save(); status('paused'); return
+            if step >= next_eval or step >= args.steps:
+                status('evaluating')
+                save(permanent=True)
+                folder = run / 'snapshots' / f'gs{step}'
+                export_policy(deepcopy(model), folder, run / 'milestones' / checkpoint.name)
+                if not (folder / 'check_probe.json').exists():
+                    rng_state = gather_rng_state()
+                    validate_export(deepcopy(model), folder)
+                    apply_rng_state(rng_state, cuda=device.type == 'cuda')
+                summary = gate(run, str(folder), best, cfg, step, status)
+                builtin = summary['builtin']
+                score = (builtin['wins'], builtin['goals_for'] - builtin['goals_against'])
+                conceded = builtin['goals_against'] / builtin['games']
+                severe = best_conceded is not None and conceded >= 20 and conceded >= best_conceded + 10
+                bad_gates = bad_gates + 1 if severe else 0
+                if best_score is None or tuple(score) > tuple(best_score):
+                    best, best_score, best_conceded = str(folder), score, conceded
+                    atomic_write_json(run / 'best.json', dict(submission=best, global_step=step,
+                        summary=summary, provisional=True, selection='builtin wins then goal difference; small validation set'))
+                if step > 0 and not severe and str(folder) not in snapshots:
+                    snapshots.append(str(folder))
+                next_eval = (step // args.eval_every + 1) * args.eval_every
+                for pipe in pipes:
+                    pipe.send(('pool', opponent_pool(snapshots, cfg['reference'])))
+                for pipe in pipes:
+                    receive(pipe)
+                save()
+                if bad_gates >= 2:
+                    (run / 'STOP').write_text('Two consecutive severe 5v5 regressions. Review before resuming.')
+                    status('paused', reason='severe_regression'); return
+                if step >= args.steps:
+                    # Independent held-out seeds; choose only on the earlier validation bank.
+                    gate(run, best, str(folder) if best != str(folder) else None, cfg, step, status, final=True)
+                    from arena.check import run_check
+                    from dataclasses import asdict
+                    report = run_check(best)
+                    atomic_write_json(run / 'final_check.json', dict(verdict='PASS' if report.passed else 'FAIL',
+                        findings=[asdict(f) for f in report.findings], matches=report.matches))
+                    if not report.passed:
+                        raise RuntimeError('Selected submission failed final arena.check')
+                    status('completed'); return
+                status('running')
+            start_update = time.monotonic()
+            rollout_model.load_state_dict(model.state_dict())
+            observations, actions, logps, rewards, values, dones = [], [], [], [], [], []
+            # Count actual engine transitions, not the four player samples.
+            length = min(args.rollout, max(1, (args.steps - step + args.workers - 1) // args.workers))
+            for _ in range(length):
+                tensor = torch.from_numpy(features)
+                with torch.inference_mode():
+                    dist = torch.distributions.Categorical(logits=rollout_model(tensor))
+                    action = dist.sample()
+                    value = rollout_model.value(tensor)
+                    logp = dist.log_prob(action)
+                observations.append(features.copy()); actions.append(action.numpy())
+                values.append(value.numpy()); logps.append(logp.numpy())
+                for pipe, a in zip(pipes, action.tolist()):
+                    pipe.send(('step', a))
+                replies = [receive(p) for p in pipes]
+                features = np.stack([r[0] for r in replies])
+                rewards.append([r[1] for r in replies]); dones.append([r[2] for r in replies])
+                step += args.workers
+                for _, _, _, record in replies:
+                    if record:
+                        record['global_step'] = step
+                        recent.append(record)
+                        with (run / 'episodes.jsonl').open('a') as stream:
+                            stream.write(json.dumps(record) + '\n')
+            to_tensor = lambda x: torch.as_tensor(np.asarray(x), device=device)
+            with torch.inference_mode():
+                next_value = model.value(to_tensor(features))
+                advantages, returns = gae(to_tensor(rewards).float(), to_tensor(values), next_value,
+                    to_tensor(dones).float(), cfg['gamma'], cfg['gae_lambda'])
+            update_cfg = dict(cfg, entropy_coef=entropy_coefficient(step, args.steps, args.arm))
+            metrics = update(model, optimizer, to_tensor(observations), to_tensor(actions),
+                             to_tensor(logps), advantages, returns, update_cfg)
+            updates += 1
+            metrics.update(global_step=step, **{'charts/SPS': length * args.workers / (time.monotonic() - start_update),
+                'db5/agent_samples': step * 4, 'db5/popart_std': model.value_std.item(),
+                'db5/popart_mean': model.value_mean.item(), 'db5/pool_size': len(FROZEN_POOL),
+                'e9/entropy_coefficient': update_cfg['entropy_coef']})
+            if recent:
+                scores = [r['score'][0] - r['score'][1] for r in recent]
+                metrics.update({'football/scoring_mean_last100': float(np.mean(scores)),
+                    'charts/episodic_return_mean_last100': float(np.mean([5 * (r['score'][0] - r['score'][1]) + r['shaping_sum'] for r in recent])),
+                    'e9/shaping_mean_last100': float(np.mean([r['shaping_sum'] for r in recent])),
+                    'db5/goals_for_last100': float(np.mean([r['score'][0] for r in recent])),
+                    'db5/goals_against_last100': float(np.mean([r['score'][1] for r in recent])),
+                    'db5/owned_pass_requests_last100': float(np.mean([r['owned_pass_requests'] for r in recent])),
+                    'db5/owned_shot_requests_last100': float(np.mean([r['owned_shot_requests'] for r in recent])),
+                    'db5/advanced_possession_fraction': sum(r['advanced_possession'] for r in recent) / max(1, sum(r['own_possession'] for r in recent))})
+            with (run / 'metrics.jsonl').open('a') as stream:
+                stream.write(json.dumps(metrics, allow_nan=False) + '\n')
+            if step - last_save >= args.checkpoint_every:
+                save()
+            status('running')
+            print(json.dumps(dict(step=step, sps=round(metrics['charts/SPS'], 1), updates=updates,
+                                  elapsed_s=round(elapsed_before + time.monotonic() - started))), flush=True)
+    except PauseRequested:
+        status('paused', reason='STOP during evaluation; completed games cached')
+    except BaseException:
+        status('failed', error=traceback.format_exc())
+        raise
+    finally:
+        for pipe, process in zip(pipes, processes):
+            if process.is_alive():
+                try:
+                    pipe.send(('close', None))
+                except (BrokenPipeError, EOFError):
+                    pass
+            process.join(timeout=3)
+            if process.is_alive():
+                process.terminate(); process.join(timeout=3)
+            pipe.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--run', type=Path, required=True)
+    parser.add_argument('--arm', choices=['control', 'attack'], required=True)
+    parser.add_argument('--seed', type=int, default=97)
+    parser.add_argument('--steps', type=int, default=2097152)
+    parser.add_argument('--workers', type=int, default=4)
+    parser.add_argument('--rollout', type=int, default=256)
+    parser.add_argument('--eval-every', type=int, default=262144)
+    parser.add_argument('--eval-seeds', type=int, default=2)
+    parser.add_argument('--final-eval-seeds', type=int, default=20)
+    parser.add_argument('--checkpoint-every', type=int, default=16384)
+    parser.add_argument('--device', choices=['cpu', 'cuda'], default='cuda')
+    parser.add_argument('--pause-after-updates', type=int, default=0,
+                        help='Operational pause for resume checks; does not change training configuration')
+    args = parser.parse_args()
+    for key in ('steps', 'workers', 'rollout', 'eval_every', 'eval_seeds', 'final_eval_seeds', 'checkpoint_every'):
+        if getattr(args, key) < 1:
+            parser.error(f'{key} must be positive')
+    args.run.mkdir(parents=True, exist_ok=True)
+    with lock_run(args.run):
+        train(args)
+
+
+if __name__ == '__main__':
+    main()
+
+

@@ -1,0 +1,18 @@
+# Optional overlay; leaves the discipline's CPU service available separately.
+# docker compose -f docker-compose.yml -f docker-compose.gpu.yml build gfootball
+services:
+  gfootball:
+    image: t-zero-gfootball:gpu
+    build:
+      args:
+        TORCH_INDEX_URL: ""
+    environment:
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

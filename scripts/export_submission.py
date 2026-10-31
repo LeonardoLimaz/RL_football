@@ -28,6 +28,9 @@ cannot reproduce them.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import io
+import json
 import importlib
 import shutil
 import subprocess
@@ -46,6 +49,7 @@ if str(REPO_ROOT) not in sys.path:
 from arena.probe import PROBE_FILE, ProbeRecorder  # noqa: E402
 from arena.rules import RULES  # noqa: E402
 from core.config_loader import ALGORITHMS, load_config  # noqa: E402
+from core.checkpoint import latest_checkpoint_path, load_checkpoint  # noqa: E402
 from networks import get_network  # noqa: E402
 
 PROBE_ENV_ID = f"GFootball/{RULES.scenario}-v0"
@@ -101,11 +105,11 @@ def _git_commit() -> str:
         return "unknown"
 
 
-def load_trained_model(run_dir: Path):
+def load_trained_model(run_dir: Path, checkpoint=None):
     """``(args, network class, wrapper stack)`` for a finished run."""
     from envs.wrappers import resolve_wrapper_stack
 
-    for name in ("model.pt", "config.yml"):
+    for name in (("config.yml",) if checkpoint is not None else ("model.pt", "config.yml")):
         if not (run_dir / name).is_file():
             _fail(f"{run_dir / name} not found (train with save_model: true)")
     args, algo_name = load_config(str(run_dir / "config.yml"))
@@ -136,6 +140,7 @@ def main(argv=None) -> int:
     parser.add_argument("run_dir", type=Path, help="run folder holding model.pt and config.yml")
     parser.add_argument("--out", type=Path, required=True, help="submission folder to create")
     parser.add_argument("--team", default=None, help="team name for manifest.yml (default: run name)")
+    parser.add_argument("--checkpoint", help="export a resumable PPO checkpoint: 'latest' or a filename in the run directory")
     parser.add_argument("--probe-episodes", type=int, default=2)
     parser.add_argument("--probe-steps", type=int, default=300, help="steps recorded per probe episode")
     parser.add_argument("--probe-random", type=float, default=0.3,
@@ -148,10 +153,23 @@ def main(argv=None) -> int:
     out = args_cli.out
     if out.exists() and any(out.iterdir()) and not args_cli.force:
         _fail(f"{out} is not empty (use --force to overwrite)")
-    args, Network, wrappers = load_trained_model(run_dir)
+    checkpoint = None
+    if args_cli.checkpoint:
+        checkpoint = latest_checkpoint_path(run_dir) if args_cli.checkpoint == "latest" else run_dir / args_cli.checkpoint
+        if checkpoint is None or not checkpoint.is_file():
+            _fail("requested checkpoint not found")
+    args, Network, wrappers = load_trained_model(run_dir, checkpoint)
 
     # Probe env: the arena scenario through the framework's own env + wrapper path.
+    enhanced = args.env_kwargs.get('features') == 'enhanced139'
+    action_mask = args.env_kwargs.get('action_mask')
+    if bool(action_mask) != bool(args.network_kwargs.get('action_mask', False)):
+        _fail('Environment and network must agree on action masking')
     probe_kwargs = {"representation": "simple115v2", "rewards": "scoring"}
+    if enhanced:
+        probe_kwargs['features'] = 'enhanced139'
+    if action_mask:
+        probe_kwargs['action_mask'] = action_mask
     env = make_env(PROBE_ENV_ID, 0, False, "export", float(args.algo.gamma), None,
                    probe_kwargs, wrappers=wrappers)()
     if not isinstance(env.action_space, gym.spaces.Discrete):
@@ -159,10 +177,23 @@ def main(argv=None) -> int:
     stub = SimpleNamespace(single_observation_space=env.observation_space,
                            single_action_space=env.action_space)
     model = Network(stub, **args.network_kwargs)
-    model.load_state_dict(torch.load(run_dir / "model.pt", map_location="cpu", weights_only=True))
+    source = checkpoint or run_dir / "model.pt"
+    # Read once so checkpoint rotation cannot change provenance mid-export.
+    source_bytes = source.read_bytes()
+    source_sha256 = hashlib.sha256(source_bytes).hexdigest()
+    if checkpoint is None:
+        state = torch.load(io.BytesIO(source_bytes), map_location="cpu", weights_only=True)
+    else:
+        bundle = load_checkpoint(io.BytesIO(source_bytes), map_location="cpu")
+        if "agent_state_dict" not in bundle["algorithm"]:
+            _fail("checkpoint export requires an actor-critic agent_state_dict")
+        state = bundle["algorithm"]["agent_state_dict"]
+    model.load_state_dict(state)
     model.eval()
 
     from gfootball.env.wrappers import Simple115StateWrapper
+    if enhanced:
+        from core.football_features import encode_observations
 
     rng = np.random.default_rng(args_cli.seed)
     recorder = ProbeRecorder(controlled_players=1)
@@ -172,7 +203,8 @@ def main(argv=None) -> int:
         recorder.new_episode()
         for _ in range(args_cli.probe_steps):
             raw = env.unwrapped.raw_observations()
-            converted = Simple115StateWrapper.convert_observation(raw, True)[0]
+            converted = (encode_observations(raw, action_mask) if enhanced else
+                         Simple115StateWrapper.convert_observation(raw, True))[0]
             if not np.allclose(converted, obs, atol=1e-6):
                 _fail("the run's wrapper stack changes observations (max diff "
                       f"{np.abs(converted - obs).max():.3g}); the generic export cannot reproduce "
@@ -202,8 +234,20 @@ def main(argv=None) -> int:
     (out / "weights").mkdir(parents=True)
     policy.save(str(out / "weights" / "policy.pt"))
     shutil.copy(run_dir / "config.yml", out / "weights" / "config.yml")
-    (out / "agent.py").write_text(AGENT_PY.format(run_name=run_dir.name, algorithm=args.algorithm,
-                                                  env_id=args.env_id))
+    (out / "weights" / "source.json").write_text(json.dumps({
+        "run": run_dir.name, "file": source.name,
+        "sha256": source_sha256,
+        "global_step": bundle["global_step"] if checkpoint is not None else None,
+    }, indent=2), encoding="utf-8")
+    agent_source = AGENT_PY.format(run_name=run_dir.name, algorithm=args.algorithm, env_id=args.env_id)
+    if enhanced:
+        shutil.copy(REPO_ROOT / 'core' / 'football_features.py', out / 'football_features.py')
+        agent_source = agent_source.replace('from gfootball.env.wrappers import Simple115StateWrapper',
+                                            'from football_features import encode_observations')
+        agent_source = agent_source.replace('Simple115StateWrapper.convert_observation(observations, True)',
+                                            f'encode_observations(observations, action_mask={action_mask!r})')
+        agent_source = agent_source.replace('simple115v2 (115 floats)', 'enhanced139 (139 floats)')
+    (out / "agent.py").write_text(agent_source, encoding='utf-8')
     manifest = {
         "team": args_cli.team or run_dir.name,
         "members": [],

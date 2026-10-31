@@ -1,13 +1,8 @@
 """PPO (discrete actions) — ``initialize`` / ``train`` lifecycle.
 
-ASSIGNMENT: complete the three blocks marked "YOUR CODE HERE":
-    Part 1: compute_gae                   (this file)
-    Part 2: compute_clipped_policy_loss   (this file)
-    Part 3: approx_kl_and_clipfrac        (this file)
-The network is the one you completed in the A2C assignment
-(networks/discrete_actor_critic.py) — keep your version of it.
-Check your work with:   python -m pytest tests/test_ppo.py
-Then train with:        python train.py --config ppo_lunarlander
+Football project: completed PPO core, timeout bootstrap, local metrics,
+atomic checkpoints and graceful pause/resume at update boundaries.
+Check with: python -m pytest tests/test_ppo.py tests/test_football_training.py
 
 Everything else is a working training harness — you should not need to modify
 it, but you are encouraged to read it and compare it with algorithms/a2c.py:
@@ -25,6 +20,9 @@ Adapted from CleanRL (https://github.com/vwxyzjn/cleanrl),
 Copyright (c) 2019 CleanRL developers, MIT License (see LICENSE).
 """
 import time
+import json
+import signal
+from datetime import datetime, timezone
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -43,6 +41,8 @@ from envs.wrappers import discrete_control_wrappers
 from networks import get_network
 from core.checkpoint import save_checkpoint
 from core.base_config import RunConfig
+from core.football_metrics import FootballRewardMetrics
+from core.file_io import atomic_write_json, replace_with_retry
 from algorithms.base import Algorithm
 
 
@@ -55,6 +55,10 @@ class PPOConfig:
     """the number of steps to run in each environment per policy rollout"""
     anneal_lr: bool = True
     """Toggle learning rate annealing for policy and value networks"""
+    lr_schedule_steps: int = 0
+    """Optional total budget shared across curriculum phases; 0 uses this run's budget."""
+    lr_schedule_offset: int = 0
+    """Completed loop steps before this phase, for a shared linear learning-rate schedule."""
     gamma: float = 0.99
     """the discount factor gamma"""
     gae_lambda: float = 0.95
@@ -77,6 +81,8 @@ class PPOConfig:
     """the maximum norm for the gradient clipping"""
     target_kl: float | None = None
     """the target KL divergence threshold"""
+    checkpoint_interval_seconds: float = 300.0
+    """wall time between checkpoints, checked after each update; 0 disables the timer"""
 
 
 @dataclass
@@ -144,9 +150,15 @@ def compute_gae(
         r_t + gamma * nonterminal * V(s_{t+1}) - V(s_t)``, and ``returns =
         advantages + values`` (the critic's regression target).
     """
-    # ===================== YOUR CODE HERE (Part 1) =====================
-    raise NotImplementedError("Implement compute_gae")
-    # ===================================================================
+    advantages = torch.zeros_like(rewards)
+    last_advantage = torch.zeros_like(next_value)
+    for t in reversed(range(rewards.shape[0])):
+        next_nonterminal = 1.0 - (next_done if t == rewards.shape[0] - 1 else dones[t + 1])
+        following_value = next_value if t == rewards.shape[0] - 1 else values[t + 1]
+        delta = rewards[t] + gamma * next_nonterminal * following_value - values[t]
+        last_advantage = delta + gamma * gae_lambda * next_nonterminal * last_advantage
+        advantages[t] = last_advantage
+    return advantages, advantages + values
 
 
 def compute_clipped_policy_loss(
@@ -161,9 +173,9 @@ def compute_clipped_policy_loss(
     Returns a scalar whose gradient *descent* performs ascent on that
     objective.
     """
-    # ===================== YOUR CODE HERE (Part 2) =====================
-    raise NotImplementedError("Implement compute_clipped_policy_loss")
-    # ===================================================================
+    ratio = (newlogprob - oldlogprob.detach()).exp()
+    advantage = advantages.detach()
+    return -torch.minimum(ratio * advantage, ratio.clamp(1 - clip_coef, 1 + clip_coef) * advantage).mean()
 
 
 def approx_kl_and_clipfrac(
@@ -176,9 +188,23 @@ def approx_kl_and_clipfrac(
     ``(ratio - 1) - log(ratio)`` (http://joschu.net/blog/kl-approx.html);
     ``clipfrac`` is the fraction of samples with ``|ratio - 1| > clip_coef``.
     """
-    # ===================== YOUR CODE HERE (Part 3) =====================
-    raise NotImplementedError("Implement approx_kl_and_clipfrac")
-    # ===================================================================
+    with torch.no_grad():
+        logratio = newlogprob - oldlogprob
+        ratio = logratio.exp()
+        return ((ratio - 1) - logratio).mean(), ((ratio - 1).abs() > clip_coef).float().mean()
+
+
+def bootstrap_time_limits(rewards, terminal_values, terminations, truncations, gamma):
+    """Bootstrap time limits, but never true terminations (including both flags)."""
+    timeout = truncations.bool() & ~terminations.bool()
+    return rewards + gamma * torch.where(timeout, terminal_values, torch.zeros_like(terminal_values))
+
+
+def scheduled_learning_rate(cfg, phase_steps, completed_steps):
+    total = cfg.lr_schedule_steps or phase_steps
+    if total <= 0 or cfg.lr_schedule_offset < 0 or cfg.lr_schedule_offset + phase_steps > total:
+        raise ValueError("Learning-rate schedule must cover the entire phase")
+    return cfg.learning_rate * (1.0 - (cfg.lr_schedule_offset + completed_steps) / total)
 
 
 class PPO(Algorithm):
@@ -201,6 +227,11 @@ class PPO(Algorithm):
     def initialize(self):
         super().initialize()  # run dir, seeding, device, wrapper stack
         args = self.args
+        if self.resuming:
+            import yaml
+            original = yaml.safe_load((self.run_dir / "config.yml").read_text(encoding="utf-8"))
+            if original["num_envs"] != args.num_envs or original["ppo"]["num_steps"] != args.ppo.num_steps:
+                raise ValueError("Resume must preserve num_envs and ppo.num_steps (rollout size)")
 
         video_length_steps = resolve_training_video_schedule(
             env_id=self.env_id,
@@ -225,11 +256,28 @@ class PPO(Algorithm):
         )
         args.num_envs = effective_num_envs
 
+        if self.envs.autoreset_mode != gym.vector.AutoresetMode.NEXT_STEP:
+            self.envs.close()
+            raise ValueError("PPO requires NEXT_STEP autoreset for timeout bootstrapping")
+
         args.batch_size = int(args.num_envs * args.algo.num_steps)
-        args.minibatch_size = int(args.batch_size // args.algo.num_minibatches)
         args.num_iterations = int(args.total_timesteps) // args.batch_size
 
+        if args.num_iterations < 1 or not 1 <= args.algo.num_minibatches <= args.batch_size:
+            self.envs.close()
+            raise ValueError("Budget must cover a rollout and minibatch count must fit the batch")
+        if args.algo.anneal_lr:
+            scheduled_learning_rate(args.algo, args.num_iterations * args.batch_size, 0)
+        args.minibatch_size = int(args.batch_size // args.algo.num_minibatches)
+
         self._setup_logging_and_checkpoints()
+        # Monitoring and pause/resume are local and work without a wandb account.
+        self.run_dir.mkdir(parents=True, exist_ok=True)
+        self.checkpoints_keep = max(1, int(args.checkpoints_to_keep))
+        self.stop_requested = False
+        self.elapsed_before_session = 0.0
+        self.env_steps = 0
+        self.football_metrics = FootballRewardMetrics(args.num_envs)
 
         assert isinstance(self.envs.single_action_space, gym.spaces.Discrete), "only discrete action space is supported"
 
@@ -250,10 +298,13 @@ class PPO(Algorithm):
         self.dones = torch.zeros((T, N), device=self.device)
         self.values = torch.zeros((T, N), device=self.device)
 
-        # Log ~every 1000 env steps
-        self.log_every_iters = max(1, 1000 // args.batch_size)
+        # Flush local metrics every completed update.
+        self.log_every_iters = 1
 
         self.start_time = time.time()
+        self.last_checkpoint_time = time.monotonic()
+        self.iteration = self.last_iteration_resume
+        self.session_start_step = getattr(self, "global_step", 0)
         if not self.resuming:
             self.global_step = 0
             self.num_updates = 0
@@ -264,6 +315,13 @@ class PPO(Algorithm):
         self.next_obs, _ = self.envs.reset(seed=args.seed + self.global_step)
         self.next_obs = torch.as_tensor(self.next_obs, dtype=torch.float32, device=self.device)
         self.next_done = torch.zeros(N, device=self.device)
+        from core.checkpoint import write_run_config_yaml
+        # Persist overrides only after a successful restore/environment reset.
+        if self.resuming or not (self.run_dir / "config.yml").exists():
+            write_run_config_yaml(self.experiment_dir, self.run_name, args)
+        if not self.resuming:
+            (self.run_dir / "initial_config.yml").write_bytes((self.run_dir / "config.yml").read_bytes())
+        self._write_status("running")
 
     # ------------------------------------------------------------------
     # train — rollout → GAE → K epochs of clipped minibatch updates
@@ -281,7 +339,7 @@ class PPO(Algorithm):
             print(
                 f"Training already complete (last_iteration={self.last_iteration_resume} >= num_iterations={args.num_iterations})."
             )
-            envs.close()
+            self._write_status("completed")
             return
 
         with tqdm(range(iter_start, args.num_iterations + 1), desc="PPO iterations", unit="iter") as pbar:
@@ -290,8 +348,8 @@ class PPO(Algorithm):
 
                 # Annealing the rate if instructed to do so.
                 if cfg.anneal_lr:
-                    frac = 1.0 - (iteration - 1.0) / args.num_iterations
-                    self.optimizer.param_groups[0]["lr"] = frac * cfg.learning_rate
+                    self.optimizer.param_groups[0]["lr"] = scheduled_learning_rate(
+                        cfg, args.num_iterations * args.batch_size, (iteration - 1) * args.batch_size)
 
                 # ---------------- rollout: num_steps in every env ----------------
                 for step in range(cfg.num_steps):
@@ -308,10 +366,27 @@ class PPO(Algorithm):
                     self.logprobs[step] = logprob
 
                     next_obs, reward, terminations, truncations, infos = envs.step(action.cpu().numpy())
+                    self.env_steps += int((self.next_done == 0).sum().item())
                     next_done = np.logical_or(terminations, truncations)
+                    # Read raw components before timeout bootstrap modifies rewards.
+                    self.football_metrics.update(reward, infos, next_done)
                     self.rewards[step] = torch.as_tensor(reward, dtype=torch.float32, device=device)
                     self.next_obs = torch.as_tensor(next_obs, dtype=torch.float32, device=device)
                     self.next_done = torch.as_tensor(next_done, dtype=torch.float32, device=device)
+
+                    # NEXT_STEP returns the terminal observation, not a reset
+                    # observation. Bootstrap timeouts, then cut GAE at the boundary.
+                    timeout = np.logical_and(truncations, ~terminations)
+                    if timeout.any():
+                        with torch.no_grad():
+                            terminal_values = torch.zeros(args.num_envs, device=device)
+                            mask = torch.as_tensor(timeout, device=device)
+                            terminal_values[mask] = agent.get_value(self.next_obs[mask]).flatten()
+                            self.rewards[step] = bootstrap_time_limits(
+                                self.rewards[step], terminal_values,
+                                torch.as_tensor(terminations, device=device),
+                                torch.as_tensor(truncations, device=device), cfg.gamma,
+                            )
 
                     completed_returns, completed_lengths, _ = episode_completions_from_vector_infos(
                         terminations, truncations, infos
@@ -346,6 +421,8 @@ class PPO(Algorithm):
                 for epoch in range(cfg.update_epochs):
                     np.random.shuffle(b_inds)
                     for mb_inds in np.array_split(b_inds, cfg.num_minibatches):
+                        if len(mb_inds) == 0:
+                            continue
                         _, newlogprob, entropy, newvalue = agent.get_action_and_value(
                             b_obs[mb_inds], b_actions[mb_inds]
                         )
@@ -358,7 +435,7 @@ class PPO(Algorithm):
 
                         mb_advantages = b_advantages[mb_inds]
                         if cfg.norm_adv:
-                            mb_advantages = (mb_advantages - mb_advantages.mean()) / (mb_advantages.std() + 1e-8)
+                            mb_advantages = (mb_advantages - mb_advantages.mean()) / (mb_advantages.std(unbiased=False) + 1e-8)
 
                         # Policy loss
                         pg_loss = compute_clipped_policy_loss(
@@ -408,16 +485,51 @@ class PPO(Algorithm):
                         b_advantages=b_advantages[keep],
                     )
 
-                if self.checkpoint_every > 0 and self.global_step >= self.next_checkpoint_step:
+                step_due = self.checkpoint_every > 0 and self.global_step >= self.next_checkpoint_step
+                time_due = cfg.checkpoint_interval_seconds > 0 and time.monotonic() - self.last_checkpoint_time >= cfg.checkpoint_interval_seconds
+                stop_file = self.run_dir / "STOP"
+                paused = self.stop_requested or stop_file.exists()
+                if step_due:
                     while self.next_checkpoint_step <= self.global_step:
                         self.next_checkpoint_step += self.checkpoint_every
-                    save_checkpoint(
-                        self.run_dir, self.global_step,
-                        self.checkpoint_state_dict(), self.checkpoints_keep,
-                    )
+                if step_due or time_due or paused:
+                    self._save_progress()
+                if paused:
+                    stop_file.unlink(missing_ok=True)
+                    self._write_status("paused")
+                    print(f"Paused safely. Resume: python train.py --resume {self.run_dir}")
+                    return
 
+        self._save_progress()
         self._post_training_eval()
-        envs.close()
+        self._write_status("completed")
+
+    def _save_progress(self):
+        path = save_checkpoint(self.run_dir, self.global_step, self.checkpoint_state_dict(), self.checkpoints_keep)
+        self.last_checkpoint_time = time.monotonic()
+        print(f"Checkpoint: {path}")
+        self._write_status("running")
+        return path
+
+    def _write_status(self, state):
+        from core.checkpoint import latest_checkpoint_path
+        path = latest_checkpoint_path(self.run_dir)
+        data = {"state": state, "global_step": self.global_step, "env_steps": self.env_steps,
+                "total_timesteps": self.args.total_timesteps, "iteration": self.iteration,
+                "checkpoint": path.name if path else None,
+                "updated_at": datetime.now(timezone.utc).isoformat()}
+        atomic_write_json(self.run_dir / "status.json", data)
+
+    def _post_training_eval(self):
+        """Keep resumable checkpoints even after the final policy is exported."""
+        if not self.args.save_model:
+            return
+        path = self.run_dir / "model.pt"
+        temporary = path.with_suffix(".pt.tmp")
+        torch.save(self.agent.state_dict(), temporary)
+        replace_with_retry(temporary, path)
+        results = self.evaluate(str(path), deterministic=True)
+        (self.run_dir / "final_evaluation.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
 
     # ------------------------------------------------------------------
     # Logging — periodic diagnostics (tqdm postfix + wandb)
@@ -429,21 +541,21 @@ class PPO(Algorithm):
     ) -> None:
         """Pure diagnostics — nothing here affects training."""
         args = self.args
-        sps = int(self.global_step / (time.time() - self.start_time)) if self.global_step else 0
+        sps = int((self.global_step - self.session_start_step) / max(time.time() - self.start_time, 1e-6))
         postfix: dict = {"sps": sps, "gs": self.global_step, "kl": round(float(approx_kl), 4)}
         if len(self.recent_ep_returns) > 0:
             postfix["r_last100"] = round(float(np.mean(self.recent_ep_returns)), 1)
         pbar.set_postfix(postfix, refresh=False)
-
-        if not args.track:
-            return
-        import wandb
 
         y_pred, y_true = b_values.cpu().numpy(), b_returns.cpu().numpy()
         var_y = np.var(y_true)
         explained_var = np.nan if var_y == 0 else 1 - np.var(y_true - y_pred) / var_y
 
         metrics_dict = {
+            "elapsed_seconds": self.elapsed_before_session + time.time() - self.start_time,
+            "env_steps": self.env_steps,
+            "iteration": self.iteration,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "charts/learning_rate": self.optimizer.param_groups[0]["lr"],
             "losses/policy_loss": pg_loss.item(),
             "losses/value_loss": v_loss.item(),
@@ -469,7 +581,18 @@ class PPO(Algorithm):
                     "charts/num_episodes": self.global_ep_counter,
                 }
             )
-        wandb.log(metrics_dict, step=self.global_step)
+        metrics_dict.update(self.football_metrics.metrics())
+        # A resumed run may redo updates newer than its last checkpoint. Keep
+        # the raw history; the viewer selects the latest entry for each step.
+        native = {k: (v.item() if isinstance(v, np.generic) else v) for k, v in metrics_dict.items()}
+        serializable = {k: (None if isinstance(v, float) and not np.isfinite(v) else v)
+                        for k, v in native.items()}
+        with (self.run_dir / "metrics.jsonl").open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(serializable, allow_nan=False) + "\n")
+        self._write_status("running")
+        if args.track:
+            import wandb
+            wandb.log(metrics_dict, step=self.global_step)
 
     # ------------------------------------------------------------------
     # Checkpoint contract — on-policy, so only network/optimizer/counters
@@ -477,6 +600,8 @@ class PPO(Algorithm):
 
     def checkpoint_state_dict(self) -> dict:
         return {
+            "env_steps": self.env_steps,
+            "elapsed_seconds": self.elapsed_before_session + time.time() - self.start_time,
             "agent_state_dict": self.agent.state_dict(),
             "optimizer_state_dict": self.optimizer.state_dict(),
             "last_iteration": int(self.iteration),
@@ -487,12 +612,15 @@ class PPO(Algorithm):
             "global_ep_counter": int(self.global_ep_counter),
             "recent_ep_returns": list(self.recent_ep_returns),
             "recent_ep_lengths": list(self.recent_ep_lengths),
+            "football_metrics": self.football_metrics.state_dict(),
         }
 
     def load_checkpoint_state_dict(self, state: dict) -> None:
         self.agent.load_state_dict(state["agent_state_dict"])
         self.optimizer.load_state_dict(state["optimizer_state_dict"])
         self.global_step = int(state.get("global_step", 0))
+        self.env_steps = int(state.get("env_steps", self.global_step))
+        self.elapsed_before_session = float(state.get("elapsed_seconds", 0.0))
         self.last_iteration_resume = int(state["last_iteration"])
         self.num_updates = int(state["num_updates"])
         self.next_special_log_step = int(state["next_special_log_step"])
@@ -501,10 +629,34 @@ class PPO(Algorithm):
         self.global_ep_counter = int(state["global_ep_counter"])
         self.recent_ep_returns = deque(state["recent_ep_returns"], maxlen=100)
         self.recent_ep_lengths = deque(state["recent_ep_lengths"], maxlen=100)
+        self.football_metrics.load_state_dict(state.get("football_metrics", {}))
 
 
 def main(args: Args, resume_run_dir: Path | None = None):
     """Entry point — dispatched by ``train.py``."""
     ppo = PPO(args, resume_run_dir)
-    ppo.initialize()
-    ppo.train()
+    try:
+        ppo.initialize()
+    except BaseException:
+        if hasattr(ppo, "envs"):
+            ppo.envs.close()
+        raise
+    previous_handlers = {}
+
+    def request_stop(signum, frame):
+        ppo.stop_requested = True
+        print("Pause requested: finishing the current PPO update before saving. Please wait.")
+
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        previous_handlers[sig] = signal.signal(sig, request_stop)
+    try:
+        ppo.train()
+    except BaseException:
+        # Never serialize a half-updated optimizer after an error. Resume from
+        # the most recent complete checkpoint instead.
+        ppo._write_status("failed")
+        raise
+    finally:
+        for sig, handler in previous_handlers.items():
+            signal.signal(sig, handler)
+        ppo.envs.close()

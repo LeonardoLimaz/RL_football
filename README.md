@@ -1,140 +1,82 @@
-# t-zero
+# RL_football
 
-A readable starting point for reinforcement-learning research, built on
-[CleanRL](https://github.com/vwxyzjn/cleanrl)'s single-file implementations.
+Projeto de aprendizado por reforço para **Google Research Football**, com treino,
+checkpoints, diagnóstico de comportamento e submissões para o torneio **5 × 5**.
+Estado publicado: **31/10/2026, E0–E9**.
 
-**t-zero is not a library.** It is a codebase you clone, read, and modify. It is
-meant as the *time step zero* of your RL project: a working, tested foundation
-where developers, researchers, and students apply RL to **new environments,
-experiments, and algorithms**. Our goal is to give full control over, and clear visibility into everything that happens. Nothing is hidden behind a convenient function call.
+## Comece aqui
 
-## Built on CleanRL
+- [Instalação, execução, pausa, retomada e avaliação](docs/guia-execucao.md)
+- [Estado atual e resultados E8/E9](docs/estado-publicado.md)
+- [Histórico do projeto e índice dos experimentos](PROJETO.md)
+- [Modelos e dados para download](https://github.com/LeonardoLimaz/RL_football/releases/tag/snapshot-2026-10-31)
+- [README da base e documentação original](README.upstream.md)
 
-The algorithms are taken directly from **CleanRL**
-([Huang et al., 2022](https://www.jmlr.org/papers/v23/21-1342.html)), for
-example, the training loop, network initialization, and all code-level
-optimizations in
-[algorithms/ppo_continuous_action.py](algorithms/ppo_continuous_action.py)
-follow CleanRL's `ppo_continuous_action.py` (see
-[The 37 Implementation Details of PPO](https://iclr-blog-track.github.io/2022/03/25/ppo-implementation-details/)).
-What t-zero adds is the scaffolding around the algorithm: YAML configs with
-strict validation, an environment factory with adapters and wrapper stacks,
-checkpoint/resume semantics, evaluation and video tooling, cluster scripts,
-and a test suite that picks up your extensions automatically.
+O Git contém código, configurações, testes, documentação e resumos de resultados.
+A release contém **checkpoints, métricas, jogos, diagnósticos, submissões e vídeos**.
+Restaure esses artefatos para reproduzir E8/E9 ou usar os agentes treinados.
 
-## Quickstart
+## Instalação e primeiro teste
 
-```bash
-pip install -r requirements.txt
-python train.py --config ppo_pendulum      # ~3 minutes on CPU
+Use Git e Docker Desktop com contêineres Linux (WSL2 no Windows). Execute na raiz
+do clone. O motor GRF roda no Linux; Python nativo serve para ferramentas e monitor.
+
+```powershell
+git clone https://github.com/LeonardoLimaz/RL_football.git
+cd RL_football
+# Só na primeira instalação; preserve seu .env caso já exista.
+"MUJOCO_GL=egl`nWANDB_MODE=disabled" | Set-Content .env
+docker compose build gfootball
+docker compose run --rm gfootball python train.py --config ppo_football_smoke
 ```
 
-Any config field can be overridden from the CLI, and typos abort at startup
-instead of silently training with defaults:
+Esse teste usa CPU, gol vazio e 4.096 passos. Confirma a instalação; não é
+evidência de desempenho. Para GPU, agentes treinados e continuação dos experimentos,
+siga o [guia completo](docs/guia-execucao.md). Não são necessárias chaves de serviços.
 
-```bash
-python train.py --config ppo_halfcheetah --override seed=7 algo.gamma=0.95
-```
+## Como funciona
 
-Interrupt and resume any run:
+E0–E7 exploraram PPO com um jogador, recompensas, currículo, observação e máscaras.
+E8 passou para **IPPO com rede compartilhada por quatro jogadores de linha**,
+mantendo o goleiro com a IA do jogo. Cada jogador recebe 114 features e uma máscara
+de 19 ações do encoder `basic_5`, adaptado do DB-Football. A rede usa LayerNorm,
+MLPs de 256/128/64 unidades e PopArt no valor; o treino combina builtin, E6 e
+snapshots próprios. Não há crítico centralizado nem rede recorrente.
 
-```bash
-python train.py --resume runs/ppo_pendulum/<run_dir>
-```
+E9 continuou o E8 em dois braços: controle e potencial ofensivo com redução
+gradual da entropia. Ambos concluíram 2.097.152 passos adicionais. **A seleção
+manteve o checkpoint inicial nos dois braços: a melhora pretendida não foi
+demonstrada.** Gols no placar não comprovam comandos de chute ou passes úteis.
+Veja os dados e limites no [resumo publicado](docs/estado-publicado.md).
 
-Evaluate and record videos:
+## Organização
 
-```bash
-MUJOCO_GL=egl python evaluate.py runs/ppo_pendulum/<run_dir> --deterministic
-```
+| Caminho | Conteúdo |
+|---|---|
+| `algorithms/`, `networks/`, `core/` | PPO, redes, encoder, recompensas, eventos e checkpoints |
+| `scripts/train_db5.py`, `scripts/train_db5_attack.py` | Treinos E8 e E9 |
+| `scripts/run_db5_attack_experiment.py` | Comparação E9, avaliação e retomada |
+| `scripts/monitor_training.py` | Painel local de progresso |
+| `configs/` | Configurações YAML de PPO e atividades da base |
+| `arena/` | Interface e verificador oficial da submissão |
+| `docs/`, `reports/` | Protocolos, análises, resumos JSON e proveniência |
+| `runs/`, `results/`, `submissions/`, `videos/` | Artefatos da release, ignorados pelo Git |
 
-The full walkthrough: install, what lands on disk, overrides, resume,
-evaluation are in [docs/quickstart-training.md](docs/quickstart-training.md).
+A2C, DQN e SAC preservados da base incluem exercícios incompletos e não fazem
+parte do agente de futebol. A CI exclui esses três exercícios. Testes com GRF
+precisam de Docker; CI comum não substitui `arena.check`. O relatório final de
+seis páginas e os slides ainda não foram produzidos.
 
-## What's inside
+## Créditos e licenças
 
-| | |
-| --- | --- |
-| [algorithms/](algorithms/) | Algorithm implementations, new algorithms register here |
-| [configs/](configs/) | Benchmark and example configs (see below) |
-| [envs/](envs/) | Env factory, wrapper stacks, adapters (Meta-World), custom envs (AntDir, AntDirGoal, HalfCheetahVel, HalfCheetahVelGoal) |
-| [networks/](networks/) | Agent network architectures |
-| [core/](core/) | Config dataclasses, YAML loader/overrides, checkpointing, run naming |
-| [train.py](train.py) / [evaluate.py](evaluate.py) | Entry points |
-| [tests/](tests/) | Contract + smoke tests (`pytest`, ~4s fast tier) |
-| [docker/](docker/) / [cluster/](cluster/) | Docker Compose setup and SLURM/Apptainer scripts |
+Base: [BrunoBSM/t-zero-learning](https://github.com/BrunoBSM/t-zero-learning),
+commit `6729aa1cf97aebd7be3b774b0462755210f247f3`; histórico e
+[README original](README.upstream.md) preservados. Licença da base: [MIT](LICENSE).
 
-
-
-## Configs: benchmarks and examples
-
-Configs are complete, runnable experiments; the name of the config becomes the
-experiment name.
-
-**CleanRL benchmarks** — hyperparameters match CleanRL's
-`ppo_continuous_action.py` benchmark suite (MuJoCo v4, 1M steps), so results
-can be checked against the
-[published reference returns](https://docs.cleanrl.dev/rl-algorithms/ppo/#experiment-results_2)
-(noted in each file's header):
-
-- [configs/ppo_halfcheetah.yml](configs/ppo_halfcheetah.yml)
-- [configs/ppo_hopper.yml](configs/ppo_hopper.yml)
-- [configs/ppo_walker2d.yml](configs/ppo_walker2d.yml)
-- [configs/ppo_humanoid.yml](configs/ppo_humanoid.yml)
-
-**Examples** — each demonstrates one capability of the scaffolding:
-
-- [configs/ppo_pendulum.yml](configs/ppo_pendulum.yml) — commented quickstart, minutes on CPU
-- [configs/ppo_halfcheetahvel.yml](configs/ppo_halfcheetahvel.yml) — custom env with `env_kwargs`
-- [configs/ppo_antdir.yml](configs/ppo_antdir.yml) — custom env, vectorized GPU training
-- [configs/ppo_antdir_goal.yml](configs/ppo_antdir_goal.yml) — non-stationary goals (mid-episode switches)
-- [configs/ppo_metaworld_mt10.yml](configs/ppo_metaworld_mt10.yml) — multi-task benchmark via an env adapter + split-optimizer PPO
-
-## Documentation
-
-Start with the quickstart, then read the guide that matches what you want to
-change:
-
-- [docs/quickstart-training.md](docs/quickstart-training.md) — fresh clone to trained, evaluated policy
-- [docs/config-reference.md](docs/config-reference.md) — every config key (generated from the dataclasses)
-- [docs/adding-a-new-environment.md](docs/adding-a-new-environment.md) — from stock Gymnasium ids to custom envs with their own vectoriser
-- [docs/adding-a-new-algorithm.md](docs/adding-a-new-algorithm.md) — the `Algorithm` lifecycle and registration
-- [docs/adding-metrics.md](docs/adding-metrics.md) — logging new quantities
-- [docs/checkpoint-semantics.md](docs/checkpoint-semantics.md) — exactly what resume does and doesn't restore
-- [docs/arena.md](docs/arena.md) — GFootball arena: match setup, anchors, check / match / tournament options
-- [docs/testing.md](docs/testing.md) — what the suite guarantees and what you owe it when extending
-- [docs/t-zero-design-principles.md](docs/t-zero-design-principles.md) — design principles
-
-## Running with Docker
-
-```bash
-docker-compose run --rm t-zero python train.py --config ppo_halfcheetah
-```
-
-Run from the repo root (not from inside the devcontainer) so the volume
-mapping keeps results on the host.
-
-## Running on a SLURM cluster
-
-[cluster/](cluster/) contains an Apptainer/Singularity definition and sbatch
-scripts:
-
-```bash
-apptainer build --fakeroot t-zero.sif cluster/t-zero.def
-sbatch --export=ALL,WORKDIR=/path/to/t-zero,CONFIG=ppo_antdir_goal cluster/run_seeds_parallel.sh
-```
-
-`scripts/run_seeds.sh` runs one config for multiple seeds (sequentially or in
-parallel) on any machine; the cluster scripts wrap it for SLURM. Adjust the
-`#SBATCH --partition=...` lines to your cluster.
-
-## Testing
-
-```bash
-pytest                  # full suite (~4s fast tier + tiny CPU training runs)
-pytest -m "not slow"    # fast tier only
-```
-
-Extensions are tested automatically: registering a config, algorithm, wrapper
-stack, or custom env opts it into the corresponding contract tests. See
-[docs/testing.md](docs/testing.md).
+Encoder adaptado de [DB-Football](https://github.com/Shanghai-Digital-Brain-Laboratory/DB-Football),
+revisão `a89b2c230e68e37752be6bb912c39d87796039da`, com
+[licença Apache 2.0 e atribuição](core/DB_FOOTBALL_LICENSE.md).
+Também analisamos [cuju](https://github.com/AndreKoraleski/cuju):
+[comparação e limites de adaptação](docs/analise-db-football-cuju.md).
+O motor [Google Research Football](https://github.com/google-research/football)
+é uma dependência externa compilada pela imagem Docker.

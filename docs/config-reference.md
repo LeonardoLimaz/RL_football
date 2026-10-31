@@ -89,6 +89,8 @@ Defined in `algorithms/ppo.py::PPOConfig`. Default `network`: `DiscreteActorCrit
 | `learning_rate` | `float` | `0.00025` | the learning rate of the optimizer |
 | `num_steps` | `int` | `128` | the number of steps to run in each environment per policy rollout |
 | `anneal_lr` | `bool` | `True` | Toggle learning rate annealing for policy and value networks |
+| `lr_schedule_steps` | `int` | `0` | Optional total budget shared across curriculum phases; 0 uses this run's budget. |
+| `lr_schedule_offset` | `int` | `0` | Completed loop steps before this phase, for a shared linear learning-rate schedule. |
 | `gamma` | `float` | `0.99` | the discount factor gamma |
 | `gae_lambda` | `float` | `0.95` | the lambda for the general advantage estimation |
 | `num_minibatches` | `int` | `4` | the number of mini-batches |
@@ -100,6 +102,7 @@ Defined in `algorithms/ppo.py::PPOConfig`. Default `network`: `DiscreteActorCrit
 | `vf_coef` | `float` | `0.5` | coefficient of the value function |
 | `max_grad_norm` | `float` | `0.5` | the maximum norm for the gradient clipping |
 | `target_kl` | `float | None` | `None` | the target KL divergence threshold |
+| `checkpoint_interval_seconds` | `float` | `300.0` | wall time between checkpoints, checked after each update; 0 disables the timer |
 
 ## `ppo_continuous_action:` section
 

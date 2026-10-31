@@ -1,7 +1,6 @@
 """Categorical actor-critic MLP for discrete actions (A2C assignment network).
 
-ASSIGNMENT (Part 3): complete ``DiscreteActorCritic.get_action_and_value``.
-Check your work with:   python -m pytest tests/test_a2c.py
+Categorical policy shared by the PPO and A2C interfaces.
 """
 import numpy as np
 import torch
@@ -24,11 +23,18 @@ class DiscreteActorCritic(nn.Module):
         hidden_layers_size: width of each hidden layer in the actor and critic MLPs.
     """
 
-    def __init__(self, envs, activation: str = "Tanh", hidden_layers_size: int = 64):
+    def __init__(self, envs, activation: str = "Tanh", hidden_layers_size: int = 64,
+                 action_mask: bool = False):
         super().__init__()
         h = int(hidden_layers_size)
         obs_dim = int(np.array(envs.single_observation_space.shape).prod())
         n_actions = int(envs.single_action_space.n)
+        self.action_mask = bool(action_mask)
+        if self.action_mask:
+            if obs_dim != 158 or n_actions != 19:
+                raise ValueError('Football mask expects enhanced139 + 19 availability flags')
+            obs_dim -= n_actions
+        self.obs_dim = obs_dim
         act = getattr(nn, activation)
         self.critic = nn.Sequential(
             layer_init(nn.Linear(obs_dim, h)),
@@ -47,7 +53,19 @@ class DiscreteActorCritic(nn.Module):
 
     def get_value(self, x):
         """State value V(s), shape (B, 1)."""
-        return self.critic(x)
+        return self.critic(x[..., :self.obs_dim])
+
+    def policy_logits(self, x):
+        """Use the recorded mask for rollout, PPO log-probs and export alike.
+
+        Availability is stored with the observation, but never fed to the MLPs;
+        the masked ablation has exactly the same parameters as enhanced139.
+        The encoder guarantees at least one available action (idle).
+        """
+        logits = self.actor(x[..., :self.obs_dim])
+        if self.action_mask:
+            logits = logits.masked_fill(x[..., self.obs_dim:] <= 0, -1e9)
+        return logits
 
     def get_action_and_value(self, x, action=None, deterministic: bool = False):
         """Policy distribution + value for a batch of observations.
@@ -65,11 +83,15 @@ class DiscreteActorCritic(nn.Module):
         Hint: ``torch.distributions.Categorical(logits=...)`` gives you
         ``sample()``, ``log_prob(action)`` and ``entropy()``.
         """
-        # ===================== YOUR CODE HERE (Part 3) =====================
-        raise NotImplementedError("Implement DiscreteActorCritic.get_action_and_value")
-        # ===================================================================
+        logits = self.policy_logits(x)
+        distribution = Categorical(logits=logits)
+        if action is None:
+            action = logits.argmax(dim=-1) if deterministic else distribution.sample()
+        return action, distribution.log_prob(action), distribution.entropy(), self.get_value(x)
 
     def act(self, x, deterministic: bool = False):
         """Action selection for evaluation (uniform policy interface)."""
-        action, _, _, _ = self.get_action_and_value(x, deterministic=deterministic)
-        return action
+        # Arena inference needs only the actor; avoid the critic and distribution
+        # diagnostics, and keep deterministic TorchScript tracing tensor-only.
+        logits = self.policy_logits(x)
+        return logits.argmax(dim=-1) if deterministic else Categorical(logits=logits).sample()

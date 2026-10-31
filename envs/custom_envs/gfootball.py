@@ -115,6 +115,8 @@ class GFootballEnv(gym.Env):
         render_resolution: tuple[int, int] = (640, 360),
         controlled_players: int = 1,
         opponent=None,
+        features: str | None = None,
+        action_mask: str | None = None,
         **create_kwargs,
     ):
         if render_mode not in (None, "rgb_array"):
@@ -125,6 +127,16 @@ class GFootballEnv(gym.Env):
         self.render_mode = render_mode
         self._scenario = scenario
         self._representation = representation
+        if features not in (None, 'enhanced139'):
+            raise ValueError(f'Unsupported features: {features}')
+        if features and (representation != 'simple115v2' or create_kwargs.get('stacked', False)):
+            raise ValueError('enhanced139 requires unstacked simple115v2')
+        self._features = features
+        if action_mask not in (None, 'conservative_v1'):
+            raise ValueError(f'Unsupported action mask: {action_mask}')
+        if action_mask and features != 'enhanced139':
+            raise ValueError('Action masks require enhanced139 observations')
+        self._action_mask = action_mask
         self._rewards = rewards
         self._render_resolution = tuple(int(v) for v in render_resolution)
         self._n_left = int(controlled_players)
@@ -147,6 +159,11 @@ class GFootballEnv(gym.Env):
         low = self._learner_rows(np.asarray(obs_space.low, dtype=np.float32))
         high = self._learner_rows(np.asarray(obs_space.high, dtype=np.float32))
         self.observation_space = gym.spaces.Box(low=low, high=high, dtype=np.float32)
+        if self._features:
+            from core.football_features import FEATURE_DIM, ACTION_MASK_DIM
+            dimension = FEATURE_DIM + (ACTION_MASK_DIM if self._action_mask else 0)
+            shape = (dimension,) if self._n_left == 1 else (self._n_left, dimension)
+            self.observation_space = gym.spaces.Box(-np.inf, np.inf, shape, np.float32)
         engine_actions = self._env.action_space
         n_actions = int(getattr(engine_actions, "n", 0) or engine_actions.nvec[0])
         self.action_space = (
@@ -227,6 +244,13 @@ class GFootballEnv(gym.Env):
         """Raw per-player observations of the learner's players (arena ``act`` format)."""
         return self._raw_all()[: self._n_left]
 
+    def _encode_learner_observation(self, obs):
+        if self._features:
+            from core.football_features import encode_observations
+            rows = encode_observations(self.raw_observations(), self._action_mask)
+            return rows[0] if self._n_left == 1 else rows
+        return self._learner_rows(np.asarray(obs, dtype=np.float32))
+
     # ------------------------------------------------------------------
     # Gymnasium API
     # ------------------------------------------------------------------
@@ -252,7 +276,7 @@ class GFootballEnv(gym.Env):
         if self._opponent is not None:
             self._opponent.reset()
             self._opponent_obs = self._raw_all()[self._n_left:]
-        return self._learner_rows(np.asarray(obs, dtype=np.float32)), {}
+        return self._encode_learner_observation(obs), {}
 
     def step(self, action):
         self._maybe_disable_render()
@@ -281,7 +305,7 @@ class GFootballEnv(gym.Env):
             terminated = not truncated
         else:
             terminated = truncated = False
-        obs = self._learner_rows(np.asarray(obs, dtype=np.float32))
+        obs = self._encode_learner_observation(obs)
         return obs, float(reward), terminated, truncated, info
 
     def render(self):

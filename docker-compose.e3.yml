@@ -1,0 +1,5 @@
+services:
+  gfootball:
+    image: t-zero-gfootball:gpu-e3
+    build:
+      dockerfile: docker/Dockerfile.gfootball-e3

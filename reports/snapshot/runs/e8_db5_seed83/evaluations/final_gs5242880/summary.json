@@ -1,0 +1,30 @@
+{
+  "builtin": {
+    "games": 40,
+    "wins": 4,
+    "draws": 15,
+    "goals_for": 30,
+    "goals_against": 58
+  },
+  "random": {
+    "games": 40,
+    "wins": 23,
+    "draws": 17,
+    "goals_for": 36,
+    "goals_against": 0
+  },
+  "submissions/e6_credit_seed1_credit": {
+    "games": 40,
+    "wins": 4,
+    "draws": 36,
+    "goals_for": 4,
+    "goals_against": 0
+  },
+  "submissions/e2_seed1_final": {
+    "games": 40,
+    "wins": 7,
+    "draws": 24,
+    "goals_for": 21,
+    "goals_against": 23
+  }
+}
