@@ -1,0 +1,128 @@
+{
+  "verdict": "PASS",
+  "findings": [
+    {
+      "level": "PASS",
+      "check": "manifest",
+      "message": "team 'gs5242880', controlled_players=4, deterministic=True"
+    },
+    {
+      "level": "PASS",
+      "check": "size",
+      "message": "3.1 MB (limit 100 MB)"
+    },
+    {
+      "level": "PASS",
+      "check": "load",
+      "message": "Agent loaded in 1.80 s (limit 30 s)"
+    },
+    {
+      "level": "PASS",
+      "check": "probe",
+      "message": "2400/2400 recorded actions reproduced (100.0%)"
+    },
+    {
+      "level": "PASS",
+      "check": "matches vs random",
+      "message": "1W 0D 0L, goals 1-0"
+    },
+    {
+      "level": "PASS",
+      "check": "matches vs builtin",
+      "message": "0W 0D 1L, goals 0-1"
+    },
+    {
+      "level": "PASS",
+      "check": "speed",
+      "message": "act() mean 0.71 ms, max 35.2 ms (limit: mean 20 ms)"
+    },
+    {
+      "level": "WARN",
+      "check": "behaviour",
+      "message": "action 5 is 97% of all actions \u2014 the probe matched, so this is the policy itself (e.g. trained on another scenario)"
+    }
+  ],
+  "matches": [
+    {
+      "left": "gs5242880",
+      "right": "random",
+      "seed": 481393365,
+      "goals_left": 1,
+      "goals_right": 0,
+      "steps": 3001,
+      "forfeit": "",
+      "forfeit_reason": "",
+      "score_at_forfeit": "",
+      "wall_seconds": 15.34,
+      "act_ms_mean": {
+        "gs5242880": 0.727,
+        "random": 0.028
+      },
+      "act_ms_max": {
+        "gs5242880": 35.198,
+        "random": 0.281
+      },
+      "action_counts": {
+        "gs5242880": {
+          "0": 104,
+          "4": 10,
+          "5": 11793,
+          "7": 7,
+          "8": 1,
+          "13": 85,
+          "14": 4
+        },
+        "random": {
+          "0": 154,
+          "1": 161,
+          "2": 167,
+          "3": 179,
+          "4": 170,
+          "5": 146,
+          "6": 157,
+          "7": 171,
+          "8": 163,
+          "9": 145,
+          "10": 149,
+          "11": 160,
+          "12": 166,
+          "13": 151,
+          "14": 128,
+          "15": 159,
+          "16": 153,
+          "17": 157,
+          "18": 165
+        }
+      }
+    },
+    {
+      "left": "gs5242880",
+      "right": "builtin",
+      "seed": 2058534082,
+      "goals_left": 0,
+      "goals_right": 1,
+      "steps": 3001,
+      "forfeit": "",
+      "forfeit_reason": "",
+      "score_at_forfeit": "",
+      "wall_seconds": 14.08,
+      "act_ms_mean": {
+        "gs5242880": 0.714
+      },
+      "act_ms_max": {
+        "gs5242880": 34.883
+      },
+      "action_counts": {
+        "gs5242880": {
+          "0": 452,
+          "4": 15,
+          "5": 11408,
+          "7": 21,
+          "13": 106,
+          "14": 2
+        },
+        "builtin": {}
+      }
+    }
+  ]
+}
