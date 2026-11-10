@@ -1,0 +1,23 @@
+{
+  "base": "03bfc8faeb142a4a3113eaffcbb04e5848dd1283",
+  "b0_steps": 524288,
+  "workers": 4,
+  "rollout": 256,
+  "checkpoint_every": 8192,
+  "seeds": [
+    97,
+    113,
+    167
+  ],
+  "pilot_seed": 71,
+  "pilot_round_steps": 16384,
+  "round_steps": 65536,
+  "rounds": 4,
+  "adapt_seed_count": 2,
+  "validation_seed_count": 4,
+  "test_seed_count": 12,
+  "eval_workers": 4,
+  "adoption_margin": 0.05,
+  "max_anchor_drop": 0.05,
+  "held_out": "arena/template"
+}

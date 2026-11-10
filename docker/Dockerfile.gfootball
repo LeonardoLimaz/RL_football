@@ -42,7 +42,9 @@ RUN python3 -m pip install --upgrade pip setuptools wheel psutil
 # hence the explicit assert.
 ARG GFOOTBALL_REPO=https://github.com/google-research/football.git
 ARG GFOOTBALL_REF=master
-RUN git clone --depth 1 --branch ${GFOOTBALL_REF} ${GFOOTBALL_REPO} /opt/football \
+RUN git init /opt/football \
+    && git -C /opt/football fetch --depth 1 "${GFOOTBALL_REPO}" "${GFOOTBALL_REF}" \
+    && git -C /opt/football checkout --detach FETCH_HEAD \
     && python3 -m pip install --no-deps --no-build-isolation /opt/football \
     && python3 -c "import gfootball_engine, glob, os; assert glob.glob(os.path.dirname(gfootball_engine.__file__) + '/_gameplayfootball*'), 'gfootball engine was not built'" \
     && rm -rf /opt/football/third_party/gfootball_engine/CMakeFiles

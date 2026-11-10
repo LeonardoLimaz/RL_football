@@ -1,0 +1,32 @@
+# Standalone: a clean clone requires no .env, wandb credentials or archived models.
+x-common: &common
+  working_dir: /t-zero
+  volumes:
+    - .:/t-zero
+  environment:
+    HOME: /tmp/home
+    OMP_NUM_THREADS: "1"
+    MKL_NUM_THREADS: "1"
+    WANDB_MODE: disabled
+services:
+  cpu:
+    <<: *common
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.gfootball
+      args:
+        GFOOTBALL_REF: 3d9e754720a95621bba6475c4d3b0d56fe919014
+    command: python -u -m scripts.run_front_c --device cpu
+  gpu:
+    <<: *common
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.gfootball
+      args:
+        GFOOTBALL_REF: 3d9e754720a95621bba6475c4d3b0d56fe919014
+        TORCH_INDEX_URL: ""
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]
+    command: python -u -m scripts.run_front_c --device cuda

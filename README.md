@@ -6,6 +6,8 @@ Estado publicado: **31/10/2026, E0–E9**.
 
 ## Comece aqui
 
+- [Frente C: reproduzir a liga do zero, avaliar e retomar](docs/frente-c.md)
+
 - [Instalação, execução, pausa, retomada e avaliação](docs/guia-execucao.md)
 - [Estado atual e resultados E8/E9](docs/estado-publicado.md)
 - [Histórico do projeto e índice dos experimentos](PROJETO.md)
