@@ -174,7 +174,15 @@ def report(root):
         events = row['football_counters']
         lines.append(f"| {label} | {row['wins']} | {row['draws']} | {row['losses']} | {row['goals_for']} | "
                      f"{row['goals_against']} | {row['score']:.3f} | {events['owned_pass_commands']} | {events['owned_shot_commands']} |")
+    frozen = [selected_test[p] for p in panel[1:]]
+    reserved = selected_test[cfg['held_out']]
+    counters = reserved['football_counters']
     lines.extend(['', 'Score = (vitórias + 0,5 × empates) / partidas. Os comandos são decisões da política enquanto o jogador controlado tem a bola.',
+        '', f"Contra as duas versões de B0, o agente venceu {sum(r['wins'] for r in frozen)} de {sum(r['games'] for r in frozen)} partidas. "
+            f"Contra o adversário de regras reservado, venceu {reserved['wins']} de {reserved['games']}, "
+            f"com saldo de {reserved['goals_for'] - reserved['goals_against']:+d} gols. "
+            f"Nesse confronto, chegou à região avançada em {counters['advanced_owned_steps']} de {counters['owned_steps']} decisões com posse. "
+            "Esse adversário controla um jogador e usa os companheiros da IA do jogo. O teste mede a transferência para esse estilo específico.",
         '',f'{games} jogos de avaliação distintos. A matriz inclui o marco selecionado e o último, ambos os lados, random e o adversário reservado arena/template.',
         '', '![Amostragem](sampling.png)','', '![Adversários](opponents.png)','',
         'Os testes A/B+C dependem dos candidatos congelados das outras frentes. Os mesmos jogos reaproveitados entre braços não ampliam o tamanho da amostra independente.'])
