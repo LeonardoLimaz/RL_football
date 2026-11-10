@@ -134,6 +134,16 @@ def report(root):
             stream.write(json.dumps(dict(bank=p.relative_to(root).parts[1],**item))+'\n')
             games+=1
             game_seconds+=item['wall_seconds']
+    overlap = dict(games=0, differing_results=0, wall_seconds_sum=0.)
+    for extra in (root / 'parallel-test').glob('*/match_*.json'):
+        canonical = root / 'games' / 'test' / extra.parent.name / extra.name
+        if not canonical.is_file():
+            continue
+        left, right = read(extra), read(canonical)
+        keys = ('schedule_sha256', 'goals_for', 'goals_against', 'football_counters', 'steps', 'forfeit')
+        overlap['games'] += 1
+        overlap['differing_results'] += int(any(left[k] != right[k] for k in keys))
+        overlap['wall_seconds_sum'] += left['wall_seconds']
     winner=read(root/'selected.json')
     selected_test = None
     for schedule_file in (root / 'games' / 'test').glob('*/schedule.json'):
@@ -146,6 +156,7 @@ def report(root):
                  selected_step=winner['step'],official=read(root/'final_check.json')['verdict'],
                  selected_test=selected_test,
                  distinct_evaluation_games=games,game_seconds_sum=game_seconds,
+                 parallel_test_replays=overlap,
                  study_training_segment_seconds_sum=sum(cost.values()),
                  seed_scores=[dict(seed=s,arm=a,policy=l,score=float(v)) for (s,a,l),v in ranked.items()])
     atomic_write_json(out/'summary.json',summary)
@@ -186,6 +197,10 @@ def report(root):
         '',f'{games} jogos de avaliação distintos. A matriz inclui o marco selecionado e o último, ambos os lados, random e o adversário reservado arena/template.',
         '', '![Amostragem](sampling.png)','', '![Adversários](opponents.png)','',
         'Os testes A/B+C dependem dos candidatos congelados das outras frentes. Os mesmos jogos reaproveitados entre braços não ampliam o tamanho da amostra independente.'])
+    if overlap['games']:
+        lines.append(f"Na avaliação paralela, {overlap['games']} partidas também foram executadas pelo processo principal. "
+                     f"Em {overlap['differing_results']} delas houve divergência de agenda, placar ou contadores. "
+                     "A matriz conta cada confronto uma vez. O custo adicional consta em summary.json.")
     (out/'README.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
     return out
 
