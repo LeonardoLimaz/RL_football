@@ -34,6 +34,17 @@ def read_run(run_dir: Path) -> dict:
             if experiment.get('experiment') == 'Frente C':
                 current = data['status']
                 experiment.update(arm_steps=current.get('global_step', 0), arm_budget=current.get('total_timesteps', 0))
+                if experiment.get('arm') == 'test' or experiment.get('state') == 'completed':
+                    plan = json.loads((run_dir / 'plan.json').read_text(encoding='utf-8'))
+                    policies = set()
+                    for pick in (run_dir / 'study').glob('seed*/C*/selection.json'):
+                        selection = json.loads(pick.read_text(encoding='utf-8'))
+                        policies.update(selection[label]['submission'] for label in ('best', 'last'))
+                    matches = {(p.parent.name, p.name) for folder in ('parallel-test', 'games/test')
+                               for p in (run_dir / folder).glob('*/match_*.json')}
+                    opponents = len(plan['bootstrap']['opponents']) + 3
+                    experiment['test_total'] = len(policies) * opponents * plan['config']['test_seed_count'] * 2
+                    experiment['test_done'] = len(matches)
                 if experiment.get('state') == 'running' and current.get('updated_at'):
                     experiment['updated_at'] = current['updated_at']
         else:
@@ -136,6 +147,7 @@ async function update(){try{
  if(s.agent_samples!==undefined)cards.push(['Decisões dos quatro jogadores',fmt(s.agent_samples)]);
  if(s.evaluation_total!==undefined)cards.push(['Partidas desta avaliação',`${fmt(s.evaluation_done||0)} / ${fmt(s.evaluation_total)}`]);
  if(shown.matches_total!==undefined)cards.push(['Partidas desta avaliação',`${fmt(shown.matches_done||0)} / ${fmt(shown.matches_total)}`]);
+ if(shown.test_total!==undefined)cards.push(['Teste final · todos os candidatos',`${fmt(shown.test_done)} / ${fmt(shown.test_total)} partidas`]);
  for(const [label,value] of cards){
  const card=document.createElement('div');card.className='card';card.textContent=label;const strong=document.createElement('strong');strong.textContent=value;card.append(strong);$('cards').append(card);}
  const shownSeries=s.agent_samples?series.filter(([key])=>rows.some(r=>Number.isFinite(r[key]))):series.filter(([key])=>!key.startsWith('db5/')&&!key.startsWith('e9/'));

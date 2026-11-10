@@ -227,3 +227,5 @@ docs/plans
 # directory names (runs/results) are ignored elsewhere.
 !reports/
 !reports/**
+reports/**/__pycache__/
+reports/**/*.pyc
