@@ -21,6 +21,7 @@ import torch
 import yaml
 from core.checkpoint import save_checkpoint, latest_checkpoint_path, load_checkpoint, apply_rng_state, gather_rng_state
 from core.file_io import atomic_write_json
+from core.ppo_diagnostics import explained_variance
 from networks.db5_ippo import DB5Policy, gae
 from scripts.db5_runtime import worker, export_policy, evaluate_match, validate_export, sha
 
@@ -60,6 +61,9 @@ def update(model, optimizer, obs, actions, old_logp, advantages, returns, cfg):
     flat = lambda x: x.reshape((-1,) + x.shape[3:])
     obs, actions, old_logp = flat(obs), flat(actions), flat(old_logp)
     adv, targets = advantages.flatten(), returns.flatten()
+    with torch.no_grad():
+        # Physical-scale critic quality on this batch, before any update.
+        ev = explained_variance(model.value(obs), targets)
     model.update_popart(targets, optimizer)
     targets = (targets - model.value_mean) / model.value_std
     adv = (adv - adv.mean()) / (adv.std(unbiased=False) + 1e-8)
@@ -91,8 +95,10 @@ def update(model, optimizer, obs, actions, old_logp, advantages, returns, cfg):
                 break
         if stop:
             break
-    return dict(zip(('losses/value_loss', 'losses/entropy', 'losses/approx_kl', 'losses/clipfrac'),
-                    np.mean(metrics, axis=0).tolist()))
+    out = dict(zip(('losses/value_loss', 'losses/entropy', 'losses/approx_kl', 'losses/clipfrac'),
+                   np.mean(metrics, axis=0).tolist()))
+    out['losses/explained_variance'] = ev
+    return out
 
 
 def gate(run, candidate, previous, cfg, step, status, final=False):
