@@ -65,7 +65,8 @@ def run(root, cfg, bootstrap_data, device, stop):
         engine=subprocess.check_output(['git','-c','safe.directory=/opt/football','-C','/opt/football','rev-parse','HEAD'],text=True).strip()
     except (OSError,subprocess.CalledProcessError):
         engine='unavailable'
-    provenance=dict(torch=str(torch.__version__),python=platform.python_version(),engine=engine,device=device)
+    provenance=dict(torch=str(torch.__version__),python=platform.python_version(),engine=engine,device=device,
+                    gpu=torch.cuda.get_device_name(0) if device=='cuda' else None)
     protocol=dict(experiment='Frente C: IPPO 5x5',config=cfg,bootstrap=bootstrap_data,ids=oids,
                   source={f:sha(f) for f in sorted(sources)},environment=provenance)
     fixture(root/'plan.json',protocol)
@@ -125,9 +126,12 @@ def run(root, cfg, bootstrap_data, device, stop):
                     if arm=='C2':
                         official(folder,segment/'official.json')
                         duplicate=actor_id(folder) in {actor_id(s) for s in refs+recent}
+                        before_slots=list(recent)
                         if not duplicate:
                             recent=(recent+[str(folder)])[-2:]
                         history[-1]['own_snapshot_admitted']=not duplicate
+                        history[-1]['admission_reason']='duplicate actor' if duplicate else 'new actor, arena PASS'
+                        history[-1]['retired_oldest']=[s for s in before_slots if s not in recent]
                     probs=distribution(base,scores if arm!='C0' else None,recent if arm=='C2' else ())
                 if index+1 in (nrounds//2,nrounds):
                     val=assess(folder,panel,8100000,cfg['validation_seed_count'],'validation',segment)

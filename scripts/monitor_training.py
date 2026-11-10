@@ -31,6 +31,11 @@ def read_run(run_dir: Path) -> dict:
             relative = active.removeprefix('/t-zero/')
             path = Path(__file__).resolve().parents[1] / relative
             data = read_run(path)
+            if experiment.get('experiment') == 'Frente C':
+                current = data['status']
+                experiment.update(arm_steps=current.get('global_step', 0), arm_budget=current.get('total_timesteps', 0))
+                if experiment.get('state') == 'running' and current.get('updated_at'):
+                    experiment['updated_at'] = current['updated_at']
         else:
             data = {'run': run_dir.name, 'status': {}, 'metrics': [], 'checkpoints': []}
         data['experiment'] = experiment
@@ -121,7 +126,7 @@ async function update(){try{
  $('experiment').textContent=d.experiment?`${d.experiment.experiment||'Experimento'} · ${d.experiment.arm||''} · fase ${d.experiment.phase||'—'} · ${d.experiment.scenario||''} · ${fmt(d.experiment.arm_steps||0)} / ${fmt(d.experiment.arm_budget||0)} passos · ${labels[d.experiment.state]||d.experiment.state}`:'';
  const shown=d.experiment||s;
  $('status').textContent=`${labels[shown.state]||'Aguardando início'} · última atualização: ${shown.updated_at?new Date(shown.updated_at).toLocaleString('pt-BR'):'—'}`;
- const progressTime=Date.parse(s.updated_at||shown.updated_at||'');
+ const progressTime=Date.parse((shown.matches_total!==undefined?shown.updated_at:s.updated_at)||shown.updated_at||'');
  const stale=Number.isFinite(progressTime)&&Date.now()-progressTime>120000&&['running','evaluating','arena'].includes(shown.state);
  if(stale)$('status').textContent=`Sem atualização de progresso há ${Math.floor((Date.now()-progressTime)/60000)} min — o último estado era “${labels[shown.state]}”. Verifique o processo; esta página não confirma que o treino continua ativo.`;
  $('status').style.color=stale?'#ffba69':'';
@@ -130,6 +135,7 @@ async function update(){try{
  ['Interações reais',fmt(s.env_steps||0)],['Última velocidade',`${fmt(last['charts/SPS']||0)} passos/s`]];
  if(s.agent_samples!==undefined)cards.push(['Decisões dos quatro jogadores',fmt(s.agent_samples)]);
  if(s.evaluation_total!==undefined)cards.push(['Partidas desta avaliação',`${fmt(s.evaluation_done||0)} / ${fmt(s.evaluation_total)}`]);
+ if(shown.matches_total!==undefined)cards.push(['Partidas desta avaliação',`${fmt(shown.matches_done||0)} / ${fmt(shown.matches_total)}`]);
  for(const [label,value] of cards){
  const card=document.createElement('div');card.className='card';card.textContent=label;const strong=document.createElement('strong');strong.textContent=value;card.append(strong);$('cards').append(card);}
  const shownSeries=s.agent_samples?series.filter(([key])=>rows.some(r=>Number.isFinite(r[key]))):series.filter(([key])=>!key.startsWith('db5/')&&!key.startsWith('e9/'));
