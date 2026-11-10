@@ -3,3 +3,4 @@
 *.py -text
 *.yml -text
 reports/snapshot/** -text
+reports/frente-c-*/** -text
