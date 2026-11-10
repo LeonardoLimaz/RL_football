@@ -18,6 +18,7 @@ from scripts.db5_runtime import sha
 from scripts.evaluate_population import evaluate, fingerprint
 from scripts.front_c_bootstrap import bootstrap, TRAIN_FILES
 from scripts.front_c_train import train_segment, Paused
+from scripts.front_c_identity import actor_id, compare_histories
 from scripts.train_db5 import lock_run
 
 
@@ -55,7 +56,7 @@ def choose(candidates, panel):
 
 def run(root, cfg, bootstrap_data, device, stop):
     sources = set(TRAIN_FILES) | {'scripts/run_front_c.py','scripts/evaluate_population.py',
-        'scripts/db5_attack_runtime.py','core/population.py'}
+        'scripts/db5_attack_runtime.py','core/population.py','scripts/front_c_identity.py'}
     refs = bootstrap_data['opponents']
     base = dict(zip(['builtin']+refs,[.5,.25,.25]))
     panel=list(base)
@@ -83,6 +84,10 @@ def run(root, cfg, bootstrap_data, device, stop):
 
     for folder in refs:
         official(folder,Path(folder).parent/'official.json')
+    diversity=compare_histories(*refs)
+    atomic_write_json(root/'b0_diversity.json',diversity)
+    if diversity['actor_ids'][0] == diversity['actor_ids'][1]:
+        raise ValueError('Training did not produce two distinct frozen actors')
     b0=refs[-1]
     b0_val=assess(b0,panel,8100000,cfg['validation_seed_count'],'validation',Path(b0).parent)
     def series(tag,seed,length,nrounds,arms):
@@ -119,7 +124,7 @@ def run(root, cfg, bootstrap_data, device, stop):
                     history[-1]['scores_observed']=current
                     if arm=='C2':
                         official(folder,segment/'official.json')
-                        duplicate=sha(folder/'policy.pt') in {sha(Path(s)/'policy.pt') for s in refs+recent}
+                        duplicate=actor_id(folder) in {actor_id(s) for s in refs+recent}
                         if not duplicate:
                             recent=(recent+[str(folder)])[-2:]
                         history[-1]['own_snapshot_admitted']=not duplicate

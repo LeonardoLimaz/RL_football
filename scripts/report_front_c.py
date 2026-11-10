@@ -127,7 +127,7 @@ def package(root, destination):
     destination.mkdir(parents=True,exist_ok=False)
     for p in out.iterdir():
         shutil.copy2(p,destination/p.name)
-    for name in ('plan.json','selected.json','final_check.json','bootstrap.json','pause-test.json'):
+    for name in ('plan.json','selected.json','final_check.json','bootstrap.json','pause-test.json','b0_diversity.json'):
         if (root/name).exists(): shutil.copy2(root/name,destination/name)
     submission=Path(read(root/'selected.json')['submission'])
     shutil.copytree(submission,destination/'agent',ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
