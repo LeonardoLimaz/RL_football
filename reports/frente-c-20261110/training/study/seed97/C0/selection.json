@@ -1,0 +1,400 @@
+{
+  "arm": "C0",
+  "seed": 97,
+  "best": {
+    "step": 262144,
+    "submission": "runs/front_c/study/seed97/C0/r4/submission",
+    "summary": {
+      "builtin": {
+        "games": 8,
+        "wins": 0,
+        "draws": 6,
+        "losses": 2,
+        "goals_for": 0,
+        "goals_against": 2,
+        "score": 0.375,
+        "goal_diff": -0.25,
+        "football_counters": {
+          "owned_steps": 22055,
+          "advanced_owned_steps": 0,
+          "pass_opportunities": 22055,
+          "shot_opportunities": 0,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 0
+        }
+      },
+      "runs/front_c/B0/r1/submission": {
+        "games": 8,
+        "wins": 1,
+        "draws": 7,
+        "losses": 0,
+        "goals_for": 1,
+        "goals_against": 0,
+        "score": 0.5625,
+        "goal_diff": 0.125,
+        "football_counters": {
+          "owned_steps": 8356,
+          "advanced_owned_steps": 12,
+          "pass_opportunities": 8356,
+          "shot_opportunities": 12,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 2
+        }
+      },
+      "runs/front_c/B0/r2/submission": {
+        "games": 8,
+        "wins": 2,
+        "draws": 6,
+        "losses": 0,
+        "goals_for": 2,
+        "goals_against": 0,
+        "score": 0.625,
+        "goal_diff": 0.25,
+        "football_counters": {
+          "owned_steps": 3669,
+          "advanced_owned_steps": 18,
+          "pass_opportunities": 3669,
+          "shot_opportunities": 18,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 6
+        }
+      }
+    }
+  },
+  "last": {
+    "step": 262144,
+    "submission": "runs/front_c/study/seed97/C0/r4/submission",
+    "summary": {
+      "builtin": {
+        "games": 8,
+        "wins": 0,
+        "draws": 6,
+        "losses": 2,
+        "goals_for": 0,
+        "goals_against": 2,
+        "score": 0.375,
+        "goal_diff": -0.25,
+        "football_counters": {
+          "owned_steps": 22055,
+          "advanced_owned_steps": 0,
+          "pass_opportunities": 22055,
+          "shot_opportunities": 0,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 0
+        }
+      },
+      "runs/front_c/B0/r1/submission": {
+        "games": 8,
+        "wins": 1,
+        "draws": 7,
+        "losses": 0,
+        "goals_for": 1,
+        "goals_against": 0,
+        "score": 0.5625,
+        "goal_diff": 0.125,
+        "football_counters": {
+          "owned_steps": 8356,
+          "advanced_owned_steps": 12,
+          "pass_opportunities": 8356,
+          "shot_opportunities": 12,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 2
+        }
+      },
+      "runs/front_c/B0/r2/submission": {
+        "games": 8,
+        "wins": 2,
+        "draws": 6,
+        "losses": 0,
+        "goals_for": 2,
+        "goals_against": 0,
+        "score": 0.625,
+        "goal_diff": 0.25,
+        "football_counters": {
+          "owned_steps": 3669,
+          "advanced_owned_steps": 18,
+          "pass_opportunities": 3669,
+          "shot_opportunities": 18,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 6
+        }
+      }
+    }
+  },
+  "history": [
+    {
+      "round": 1,
+      "step": 65536,
+      "submission": "runs/front_c/study/seed97/shared-r1/submission",
+      "checkpoint": "runs/front_c/study/seed97/shared-r1/checkpoint_gs65536.pt",
+      "weights": {
+        "builtin": 0.5,
+        "runs/front_c/B0/r1/submission": 0.25,
+        "runs/front_c/B0/r2/submission": 0.25
+      },
+      "ids": {
+        "builtin": "builtin",
+        "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+        "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+      },
+      "scores_used": null,
+      "segment": "runs/front_c/study/seed97/shared-r1",
+      "seconds": 149.2108585829999,
+      "scores_observed": {
+        "builtin": 0.5,
+        "runs/front_c/B0/r1/submission": 0.5,
+        "runs/front_c/B0/r2/submission": 0.5
+      }
+    },
+    {
+      "round": 2,
+      "step": 131072,
+      "submission": "runs/front_c/study/seed97/C0/r2/submission",
+      "checkpoint": "runs/front_c/study/seed97/C0/r2/checkpoint_gs65536.pt",
+      "weights": {
+        "builtin": 0.5,
+        "runs/front_c/B0/r1/submission": 0.25,
+        "runs/front_c/B0/r2/submission": 0.25
+      },
+      "ids": {
+        "builtin": "builtin",
+        "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+        "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+      },
+      "scores_used": null,
+      "segment": "runs/front_c/study/seed97/C0/r2",
+      "seconds": 147.3274759169999,
+      "scores_observed": {
+        "builtin": 0.5,
+        "runs/front_c/B0/r1/submission": 0.5,
+        "runs/front_c/B0/r2/submission": 0.5
+      }
+    },
+    {
+      "round": 3,
+      "step": 196608,
+      "submission": "runs/front_c/study/seed97/C0/r3/submission",
+      "checkpoint": "runs/front_c/study/seed97/C0/r3/checkpoint_gs65536.pt",
+      "weights": {
+        "builtin": 0.5,
+        "runs/front_c/B0/r1/submission": 0.25,
+        "runs/front_c/B0/r2/submission": 0.25
+      },
+      "ids": {
+        "builtin": "builtin",
+        "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+        "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+      },
+      "scores_used": null,
+      "segment": "runs/front_c/study/seed97/C0/r3",
+      "seconds": 152.1492043899998,
+      "scores_observed": {
+        "builtin": 0.5,
+        "runs/front_c/B0/r1/submission": 0.5,
+        "runs/front_c/B0/r2/submission": 0.5
+      }
+    },
+    {
+      "round": 4,
+      "step": 262144,
+      "submission": "runs/front_c/study/seed97/C0/r4/submission",
+      "checkpoint": "runs/front_c/study/seed97/C0/r4/checkpoint_gs65536.pt",
+      "weights": {
+        "builtin": 0.5,
+        "runs/front_c/B0/r1/submission": 0.25,
+        "runs/front_c/B0/r2/submission": 0.25
+      },
+      "ids": {
+        "builtin": "builtin",
+        "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+        "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+      },
+      "scores_used": null,
+      "segment": "runs/front_c/study/seed97/C0/r4",
+      "seconds": 146.56613884099988
+    }
+  ],
+  "milestones": [
+    {
+      "step": 0,
+      "submission": "runs/front_c/B0/r2/submission",
+      "summary": {
+        "builtin": {
+          "games": 8,
+          "wins": 0,
+          "draws": 4,
+          "losses": 4,
+          "goals_for": 0,
+          "goals_against": 5,
+          "score": 0.25,
+          "goal_diff": -0.625,
+          "football_counters": {
+            "owned_steps": 19644,
+            "advanced_owned_steps": 0,
+            "pass_opportunities": 19644,
+            "shot_opportunities": 0,
+            "owned_pass_commands": 0,
+            "owned_shot_commands": 0
+          }
+        },
+        "runs/front_c/B0/r1/submission": {
+          "games": 8,
+          "wins": 0,
+          "draws": 8,
+          "losses": 0,
+          "goals_for": 0,
+          "goals_against": 0,
+          "score": 0.5,
+          "goal_diff": 0.0,
+          "football_counters": {
+            "owned_steps": 12564,
+            "advanced_owned_steps": 2,
+            "pass_opportunities": 12564,
+            "shot_opportunities": 2,
+            "owned_pass_commands": 0,
+            "owned_shot_commands": 0
+          }
+        },
+        "runs/front_c/B0/r2/submission": {
+          "games": 8,
+          "wins": 0,
+          "draws": 8,
+          "losses": 0,
+          "goals_for": 0,
+          "goals_against": 0,
+          "score": 0.5,
+          "goal_diff": 0.0,
+          "football_counters": {
+            "owned_steps": 11335,
+            "advanced_owned_steps": 0,
+            "pass_opportunities": 11335,
+            "shot_opportunities": 0,
+            "owned_pass_commands": 0,
+            "owned_shot_commands": 0
+          }
+        }
+      }
+    },
+    {
+      "step": 131072,
+      "submission": "runs/front_c/study/seed97/C0/r2/submission",
+      "summary": {
+        "builtin": {
+          "games": 8,
+          "wins": 0,
+          "draws": 6,
+          "losses": 2,
+          "goals_for": 0,
+          "goals_against": 2,
+          "score": 0.375,
+          "goal_diff": -0.25,
+          "football_counters": {
+            "owned_steps": 22503,
+            "advanced_owned_steps": 0,
+            "pass_opportunities": 22503,
+            "shot_opportunities": 0,
+            "owned_pass_commands": 0,
+            "owned_shot_commands": 0
+          }
+        },
+        "runs/front_c/B0/r1/submission": {
+          "games": 8,
+          "wins": 0,
+          "draws": 8,
+          "losses": 0,
+          "goals_for": 0,
+          "goals_against": 0,
+          "score": 0.5,
+          "goal_diff": 0.0,
+          "football_counters": {
+            "owned_steps": 16017,
+            "advanced_owned_steps": 19,
+            "pass_opportunities": 16017,
+            "shot_opportunities": 19,
+            "owned_pass_commands": 0,
+            "owned_shot_commands": 0
+          }
+        },
+        "runs/front_c/B0/r2/submission": {
+          "games": 8,
+          "wins": 0,
+          "draws": 8,
+          "losses": 0,
+          "goals_for": 0,
+          "goals_against": 0,
+          "score": 0.5,
+          "goal_diff": 0.0,
+          "football_counters": {
+            "owned_steps": 12621,
+            "advanced_owned_steps": 0,
+            "pass_opportunities": 12621,
+            "shot_opportunities": 0,
+            "owned_pass_commands": 0,
+            "owned_shot_commands": 0
+          }
+        }
+      }
+    },
+    {
+      "step": 262144,
+      "submission": "runs/front_c/study/seed97/C0/r4/submission",
+      "summary": {
+        "builtin": {
+          "games": 8,
+          "wins": 0,
+          "draws": 6,
+          "losses": 2,
+          "goals_for": 0,
+          "goals_against": 2,
+          "score": 0.375,
+          "goal_diff": -0.25,
+          "football_counters": {
+            "owned_steps": 22055,
+            "advanced_owned_steps": 0,
+            "pass_opportunities": 22055,
+            "shot_opportunities": 0,
+            "owned_pass_commands": 0,
+            "owned_shot_commands": 0
+          }
+        },
+        "runs/front_c/B0/r1/submission": {
+          "games": 8,
+          "wins": 1,
+          "draws": 7,
+          "losses": 0,
+          "goals_for": 1,
+          "goals_against": 0,
+          "score": 0.5625,
+          "goal_diff": 0.125,
+          "football_counters": {
+            "owned_steps": 8356,
+            "advanced_owned_steps": 12,
+            "pass_opportunities": 8356,
+            "shot_opportunities": 12,
+            "owned_pass_commands": 0,
+            "owned_shot_commands": 2
+          }
+        },
+        "runs/front_c/B0/r2/submission": {
+          "games": 8,
+          "wins": 2,
+          "draws": 6,
+          "losses": 0,
+          "goals_for": 2,
+          "goals_against": 0,
+          "score": 0.625,
+          "goal_diff": 0.25,
+          "football_counters": {
+            "owned_steps": 3669,
+            "advanced_owned_steps": 18,
+            "pass_opportunities": 3669,
+            "shot_opportunities": 18,
+            "owned_pass_commands": 0,
+            "owned_shot_commands": 6
+          }
+        }
+      }
+    }
+  ],
+  "selection": "mean panel score, mean goal diff, earliest step"
+}

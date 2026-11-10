@@ -1,0 +1,256 @@
+{
+  "comparisons": {
+    "C1-C0": {
+      "paired": [
+        0.0,
+        0.01388888888888884,
+        -0.006944444444444531
+      ],
+      "mean": 0.0023148148148147696,
+      "bootstrap95": [
+        -0.006944444444444531,
+        0.01388888888888884
+      ],
+      "anchor_differences": {
+        "builtin": -0.006944444444444457,
+        "runs/front_c/B0/r2/submission": 0.0
+      },
+      "meets_screen": false
+    },
+    "C2-C1": {
+      "paired": [
+        0.11805555555555558,
+        -0.055555555555555525,
+        0.01388888888888895
+      ],
+      "mean": 0.025462962962963003,
+      "bootstrap95": [
+        -0.055555555555555525,
+        0.11805555555555558
+      ],
+      "anchor_differences": {
+        "builtin": -0.027777777777777773,
+        "runs/front_c/B0/r2/submission": 0.055555555555555546
+      },
+      "meets_screen": false
+    }
+  },
+  "seeds": [
+    97,
+    113,
+    167
+  ],
+  "selected": "runs/front_c/study/seed97/C2/r2/submission",
+  "selected_step": 131072,
+  "official": "PASS",
+  "selected_test": {
+    "arena/template": {
+      "games": 24,
+      "wins": 0,
+      "draws": 0,
+      "losses": 24,
+      "goals_for": 0,
+      "goals_against": 228,
+      "score": 0.0,
+      "goal_diff": -9.5,
+      "football_counters": {
+        "owned_steps": 20774,
+        "advanced_owned_steps": 0,
+        "pass_opportunities": 20774,
+        "shot_opportunities": 0,
+        "owned_pass_commands": 0,
+        "owned_shot_commands": 0
+      }
+    },
+    "builtin": {
+      "games": 24,
+      "wins": 0,
+      "draws": 20,
+      "losses": 4,
+      "goals_for": 0,
+      "goals_against": 4,
+      "score": 0.4166666666666667,
+      "goal_diff": -0.16666666666666666,
+      "football_counters": {
+        "owned_steps": 68386,
+        "advanced_owned_steps": 2677,
+        "pass_opportunities": 68386,
+        "shot_opportunities": 2677,
+        "owned_pass_commands": 0,
+        "owned_shot_commands": 2677
+      }
+    },
+    "random": {
+      "games": 24,
+      "wins": 2,
+      "draws": 22,
+      "losses": 0,
+      "goals_for": 2,
+      "goals_against": 0,
+      "score": 0.5416666666666666,
+      "goal_diff": 0.08333333333333333,
+      "football_counters": {
+        "owned_steps": 63743,
+        "advanced_owned_steps": 107,
+        "pass_opportunities": 63743,
+        "shot_opportunities": 107,
+        "owned_pass_commands": 0,
+        "owned_shot_commands": 103
+      }
+    },
+    "runs/front_c/B0/r1/submission": {
+      "games": 24,
+      "wins": 9,
+      "draws": 15,
+      "losses": 0,
+      "goals_for": 9,
+      "goals_against": 0,
+      "score": 0.6875,
+      "goal_diff": 0.375,
+      "football_counters": {
+        "owned_steps": 44796,
+        "advanced_owned_steps": 240,
+        "pass_opportunities": 44796,
+        "shot_opportunities": 240,
+        "owned_pass_commands": 0,
+        "owned_shot_commands": 238
+      }
+    },
+    "runs/front_c/B0/r2/submission": {
+      "games": 24,
+      "wins": 12,
+      "draws": 12,
+      "losses": 0,
+      "goals_for": 12,
+      "goals_against": 0,
+      "score": 0.75,
+      "goal_diff": 0.5,
+      "football_counters": {
+        "owned_steps": 35002,
+        "advanced_owned_steps": 253,
+        "pass_opportunities": 35002,
+        "shot_opportunities": 253,
+        "owned_pass_commands": 0,
+        "owned_shot_commands": 252
+      }
+    }
+  },
+  "distinct_evaluation_games": 2472,
+  "game_seconds_sum": 54654.69000000004,
+  "parallel_test_replays": {
+    "games": 120,
+    "differing_results": 0,
+    "wall_seconds_sum": 3420.640000000001
+  },
+  "study_training_segment_seconds_sum": 4657.175386974,
+  "seed_scores": [
+    {
+      "seed": 97,
+      "arm": "C0",
+      "policy": "best",
+      "score": 0.5
+    },
+    {
+      "seed": 97,
+      "arm": "C0",
+      "policy": "last",
+      "score": 0.5
+    },
+    {
+      "seed": 97,
+      "arm": "C1",
+      "policy": "best",
+      "score": 0.5
+    },
+    {
+      "seed": 97,
+      "arm": "C1",
+      "policy": "last",
+      "score": 0.5
+    },
+    {
+      "seed": 97,
+      "arm": "C2",
+      "policy": "best",
+      "score": 0.6180555555555556
+    },
+    {
+      "seed": 97,
+      "arm": "C2",
+      "policy": "last",
+      "score": 0.375
+    },
+    {
+      "seed": 113,
+      "arm": "C0",
+      "policy": "best",
+      "score": 0.47222222222222227
+    },
+    {
+      "seed": 113,
+      "arm": "C0",
+      "policy": "last",
+      "score": 0.4861111111111111
+    },
+    {
+      "seed": 113,
+      "arm": "C1",
+      "policy": "best",
+      "score": 0.4861111111111111
+    },
+    {
+      "seed": 113,
+      "arm": "C1",
+      "policy": "last",
+      "score": 0.4861111111111111
+    },
+    {
+      "seed": 113,
+      "arm": "C2",
+      "policy": "best",
+      "score": 0.4305555555555556
+    },
+    {
+      "seed": 113,
+      "arm": "C2",
+      "policy": "last",
+      "score": 0.40277777777777785
+    },
+    {
+      "seed": 167,
+      "arm": "C0",
+      "policy": "best",
+      "score": 0.4791666666666667
+    },
+    {
+      "seed": 167,
+      "arm": "C0",
+      "policy": "last",
+      "score": 0.4305555555555556
+    },
+    {
+      "seed": 167,
+      "arm": "C1",
+      "policy": "best",
+      "score": 0.47222222222222215
+    },
+    {
+      "seed": 167,
+      "arm": "C1",
+      "policy": "last",
+      "score": 0.47222222222222215
+    },
+    {
+      "seed": 167,
+      "arm": "C2",
+      "policy": "best",
+      "score": 0.4861111111111111
+    },
+    {
+      "seed": 167,
+      "arm": "C2",
+      "policy": "last",
+      "score": 0.40277777777777785
+    }
+  ]
+}

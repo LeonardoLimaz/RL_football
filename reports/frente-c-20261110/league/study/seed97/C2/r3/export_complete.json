@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "checkpoint_sha256": "9ca79e4b1cc4067c6bd15b3084b815214e74ac7a3344695fffcc5021cc7d18e0",
+  "files_sha256": {
+    "DB_FOOTBALL_LICENSE.md": "401925a0c0d0e4991dd19a17771f7a34397c8dc2579d53450edce1dbf215af1e",
+    "agent.py": "f59aa0764f6dc4ec17069459316cbd1a51f8ca057ce8c54879736225c8147005",
+    "db5_encoder.py": "2d244fe7b74e6e0417070d9351174ac3ae2501b8d004d7fcfe57845b8cfa4390",
+    "manifest.yml": "c3ca6f03b25cc470c8962a6c7b633de68d2971a840b5eb49921aa77d09d80a7a",
+    "policy.pt": "54049be2ae85f4d491ad8547edd5a275281414d2435a6f545c7a836282362fe0",
+    "source.json": "0bd822804afb3342651bcbc3838d40274f0c2d8f4b9aada8ff98cd18aa064959"
+  }
+}

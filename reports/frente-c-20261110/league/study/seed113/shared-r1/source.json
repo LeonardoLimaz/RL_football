@@ -1,0 +1,7 @@
+{
+  "checkpoint": "runs/front_c/study/seed113/shared-r1/checkpoint_gs65536.pt",
+  "checkpoint_sha256": "affaf164872d41e337248281c85d87b138b07a3e2bbed8efab1a964f0e8c575a",
+  "upstream": "a89b2c230e68e37752be6bb912c39d87796039da",
+  "encoder_sha256": "2d244fe7b74e6e0417070d9351174ac3ae2501b8d004d7fcfe57845b8cfa4390",
+  "policy_sha256": "5fd3e3025a9ce64a4b2e07b719396f0ff28798db1126fc8a3c7e3d876ab7d764"
+}

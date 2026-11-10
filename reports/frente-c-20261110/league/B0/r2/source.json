@@ -1,0 +1,7 @@
+{
+  "checkpoint": "runs/front_c/B0/r2/checkpoint_gs262144.pt",
+  "checkpoint_sha256": "a613582fbe1c7cb349c01fbafb737fb0876ad49043cc13a48c9f5b6822a58543",
+  "upstream": "a89b2c230e68e37752be6bb912c39d87796039da",
+  "encoder_sha256": "2d244fe7b74e6e0417070d9351174ac3ae2501b8d004d7fcfe57845b8cfa4390",
+  "policy_sha256": "49876e5ff8c5bc8d409449ca216ddcb2f6081a24a62e194d0af91d17183a47e6"
+}

@@ -1,0 +1,46 @@
+checkpoint_every: 8192
+device: cuda
+gae_lambda: 0.95
+gamma: 0.9995
+lr: 0.0005
+pool:
+- - builtin
+  - 0.5
+- - runs/front_c/B0/r1/submission
+  - 0.25
+- - runs/front_c/B0/r2/submission
+  - 0.25
+population_hashes:
+  builtin: builtin
+  runs/front_c/B0/r1/submission: f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed
+  runs/front_c/B0/r2/submission: 34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1
+ppo:
+  clip: 0.2
+  entropy_coef: 0.01
+  epochs: 5
+  max_grad_norm: 0.5
+  minibatch: 1024
+  target_kl: 0.03
+  value_coef: 1.0
+rollout: 256
+round: 4
+seed: 30188
+source_code:
+  core/checkpoint.py: 2f61f6e3365343ccb02d2a83e76635f76ac5b4b271bf6d24921eb1a0ad4d658e
+  core/db5_encoder.py: 2d244fe7b74e6e0417070d9351174ac3ae2501b8d004d7fcfe57845b8cfa4390
+  core/population.py: b8daf1ab52a60451db9ccb5af4d0ef4c0658e6cee53a94ca63a0b4c725175494
+  envs/custom_envs/gfootball.py: 4f58bb26334ec2aa5eb7cc5c72033fcd4462a570f5ced0b0463a236dfaecda4a
+  networks/db5_ippo.py: 5994fab0ac78795fdb2354106c0834eef61fed8ca8bd309e6091afb62dde3c5d
+  scripts/db5_attack_runtime.py: cf15d669bd056c39705df44bdd548badbd50ed9f491bc3fcaf28a5c086f31e8f
+  scripts/db5_export_io.py: 38c114205e082c7dc658d7f9f25af54f3c76d4ef44bd2ae0c9df994fd388eab9
+  scripts/db5_runtime.py: 4cf7d26e32ad513f1bb17f60d473df064fbcf81608d4ca89569eefa350ed971a
+  scripts/evaluate_population.py: 2a09778d654ec66bc1cecc01261f66f54f28e4d4eb8f7a0cd51ce82571445b6b
+  scripts/front_c_bootstrap.py: 61d0c17905c4f85015b0bc49ea6c3a651d4a63183a4be1ba0b4d8453f30ab34d
+  scripts/front_c_identity.py: d713f1ee040e4aacc95020c0ab1a465fc62bbc53b9b47a385b7db09131310675
+  scripts/front_c_train.py: 31226e3bd53ebf6c5a3f9f45b338f9a04ac53f7b8861860c706ebb0b0f7fe67c
+  scripts/run_front_c.py: 4508f6e02428be214de34e5c50d9544e45ce6dd1401f1d3aa184c8f4d6f9de1e
+  scripts/train_db5.py: c71e4a996977cc9b4db617d4aa4829b9be058da3c1fcd773486b46d1613cf498
+source_sha256: 1f42942482d2e7339430909d63f01e05ec66c62a6e4f9e642a7336137f04f161
+steps: 65536
+total_timesteps: 65536
+workers: 4

@@ -1,0 +1,5 @@
+team: submission
+controlled_players: 4
+deterministic: true
+members: []
+description: Shared IPPO with DB-Football basic_5 features and masks

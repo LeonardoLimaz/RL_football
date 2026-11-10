@@ -1,0 +1,23 @@
+{
+  "opponents": [
+    "builtin",
+    "reports/frente-c-20261110/league/B0/r1",
+    "reports/frente-c-20261110/league/B0/r2",
+    "random",
+    "arena/template"
+  ],
+  "seeds": [
+    8300000,
+    8300001,
+    8300002,
+    8300003,
+    8300004,
+    8300005,
+    8300006,
+    8300007,
+    8300008,
+    8300009,
+    8300010,
+    8300011
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "state": "paused",
+  "global_step": 8192,
+  "total_timesteps": 262144,
+  "latest_checkpoint": "runs/front_c/B0/r1/checkpoint_gs8192.pt",
+  "updated_at": "2026-11-10T18:00:53.450149+00:00"
+}

@@ -1,0 +1,1256 @@
+[
+  {
+    "seed": 97,
+    "arm": "C0",
+    "actual_episodes": {
+      "runs/front_c/B0/r1/submission": 6,
+      "builtin": 11,
+      "runs/front_c/B0/r2/submission": 3
+    },
+    "mean_update_sps": 480.2104156723923,
+    "round": 1,
+    "step": 65536,
+    "submission": "runs/front_c/study/seed97/shared-r1/submission",
+    "checkpoint": "runs/front_c/study/seed97/shared-r1/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": null,
+    "segment": "runs/front_c/study/seed97/shared-r1",
+    "seconds": 149.2108585829999,
+    "scores_observed": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    }
+  },
+  {
+    "seed": 97,
+    "arm": "C0",
+    "actual_episodes": {
+      "runs/front_c/B0/r2/submission": 5,
+      "builtin": 11,
+      "runs/front_c/B0/r1/submission": 4
+    },
+    "mean_update_sps": 488.9941610664985,
+    "round": 2,
+    "step": 131072,
+    "submission": "runs/front_c/study/seed97/C0/r2/submission",
+    "checkpoint": "runs/front_c/study/seed97/C0/r2/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": null,
+    "segment": "runs/front_c/study/seed97/C0/r2",
+    "seconds": 147.3274759169999,
+    "scores_observed": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    }
+  },
+  {
+    "seed": 97,
+    "arm": "C0",
+    "actual_episodes": {
+      "builtin": 12,
+      "runs/front_c/B0/r1/submission": 3,
+      "runs/front_c/B0/r2/submission": 5
+    },
+    "mean_update_sps": 472.41591175780957,
+    "round": 3,
+    "step": 196608,
+    "submission": "runs/front_c/study/seed97/C0/r3/submission",
+    "checkpoint": "runs/front_c/study/seed97/C0/r3/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": null,
+    "segment": "runs/front_c/study/seed97/C0/r3",
+    "seconds": 152.1492043899998,
+    "scores_observed": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    }
+  },
+  {
+    "seed": 97,
+    "arm": "C0",
+    "actual_episodes": {
+      "runs/front_c/B0/r1/submission": 5,
+      "builtin": 13,
+      "runs/front_c/B0/r2/submission": 2
+    },
+    "mean_update_sps": 490.22068567081925,
+    "round": 4,
+    "step": 262144,
+    "submission": "runs/front_c/study/seed97/C0/r4/submission",
+    "checkpoint": "runs/front_c/study/seed97/C0/r4/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": null,
+    "segment": "runs/front_c/study/seed97/C0/r4",
+    "seconds": 146.56613884099988
+  },
+  {
+    "seed": 97,
+    "arm": "C1",
+    "actual_episodes": {
+      "runs/front_c/B0/r1/submission": 6,
+      "builtin": 11,
+      "runs/front_c/B0/r2/submission": 3
+    },
+    "mean_update_sps": 480.2104156723923,
+    "round": 1,
+    "step": 65536,
+    "submission": "runs/front_c/study/seed97/shared-r1/submission",
+    "checkpoint": "runs/front_c/study/seed97/shared-r1/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": null,
+    "segment": "runs/front_c/study/seed97/shared-r1",
+    "seconds": 149.2108585829999,
+    "scores_observed": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    }
+  },
+  {
+    "seed": 97,
+    "arm": "C1",
+    "actual_episodes": {
+      "runs/front_c/B0/r2/submission": 5,
+      "builtin": 11,
+      "runs/front_c/B0/r1/submission": 4
+    },
+    "mean_update_sps": 488.6518025742746,
+    "round": 2,
+    "step": 131072,
+    "submission": "runs/front_c/study/seed97/C1/r2/submission",
+    "checkpoint": "runs/front_c/study/seed97/C1/r2/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "segment": "runs/front_c/study/seed97/C1/r2",
+    "seconds": 147.9247759499999,
+    "scores_observed": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    }
+  },
+  {
+    "seed": 97,
+    "arm": "C1",
+    "actual_episodes": {
+      "builtin": 12,
+      "runs/front_c/B0/r1/submission": 3,
+      "runs/front_c/B0/r2/submission": 5
+    },
+    "mean_update_sps": 457.4905340693431,
+    "round": 3,
+    "step": 196608,
+    "submission": "runs/front_c/study/seed97/C1/r3/submission",
+    "checkpoint": "runs/front_c/study/seed97/C1/r3/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "segment": "runs/front_c/study/seed97/C1/r3",
+    "seconds": 157.6516612360001,
+    "scores_observed": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    }
+  },
+  {
+    "seed": 97,
+    "arm": "C1",
+    "actual_episodes": {
+      "runs/front_c/B0/r1/submission": 5,
+      "builtin": 13,
+      "runs/front_c/B0/r2/submission": 2
+    },
+    "mean_update_sps": 470.2583476360413,
+    "round": 4,
+    "step": 262144,
+    "submission": "runs/front_c/study/seed97/C1/r4/submission",
+    "checkpoint": "runs/front_c/study/seed97/C1/r4/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "segment": "runs/front_c/study/seed97/C1/r4",
+    "seconds": 153.32512300899998
+  },
+  {
+    "seed": 97,
+    "arm": "C2",
+    "actual_episodes": {
+      "runs/front_c/B0/r1/submission": 6,
+      "builtin": 11,
+      "runs/front_c/B0/r2/submission": 3
+    },
+    "mean_update_sps": 480.2104156723923,
+    "round": 1,
+    "step": 65536,
+    "submission": "runs/front_c/study/seed97/shared-r1/submission",
+    "checkpoint": "runs/front_c/study/seed97/shared-r1/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": null,
+    "segment": "runs/front_c/study/seed97/shared-r1",
+    "seconds": 149.2108585829999,
+    "scores_observed": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "own_snapshot_admitted": true,
+    "admission_reason": "new actor, arena PASS",
+    "retired_oldest": []
+  },
+  {
+    "seed": 97,
+    "arm": "C2",
+    "actual_episodes": {
+      "runs/front_c/study/seed97/shared-r1/submission": 4,
+      "runs/front_c/B0/r2/submission": 4,
+      "builtin": 8,
+      "runs/front_c/B0/r1/submission": 4
+    },
+    "mean_update_sps": 462.4987331046725,
+    "round": 2,
+    "step": 131072,
+    "submission": "runs/front_c/study/seed97/C2/r2/submission",
+    "checkpoint": "runs/front_c/study/seed97/C2/r2/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.4,
+      "runs/front_c/B0/r1/submission": 0.2,
+      "runs/front_c/B0/r2/submission": 0.2,
+      "runs/front_c/study/seed97/shared-r1/submission": 0.2
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1",
+      "runs/front_c/study/seed97/shared-r1/submission": "28cd0f7d16f9bc1db54e5667f5b98bed86720a2cc149ba6db9937cb5a62e9cfd"
+    },
+    "scores_used": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "segment": "runs/front_c/study/seed97/C2/r2",
+    "seconds": 155.05310268599987,
+    "scores_observed": {
+      "builtin": 0.375,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.75
+    },
+    "own_snapshot_admitted": true,
+    "admission_reason": "new actor, arena PASS",
+    "retired_oldest": []
+  },
+  {
+    "seed": 97,
+    "arm": "C2",
+    "actual_episodes": {
+      "builtin": 11,
+      "runs/front_c/B0/r2/submission": 3,
+      "runs/front_c/study/seed97/shared-r1/submission": 2,
+      "runs/front_c/B0/r1/submission": 2,
+      "runs/front_c/study/seed97/C2/r2/submission": 2
+    },
+    "mean_update_sps": 466.87925997076684,
+    "round": 3,
+    "step": 196608,
+    "submission": "runs/front_c/study/seed97/C2/r3/submission",
+    "checkpoint": "runs/front_c/study/seed97/C2/r3/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.43959131545338437,
+      "runs/front_c/B0/r1/submission": 0.19808429118773946,
+      "runs/front_c/B0/r2/submission": 0.16232439335887613,
+      "runs/front_c/study/seed97/shared-r1/submission": 0.1,
+      "runs/front_c/study/seed97/C2/r2/submission": 0.1
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1",
+      "runs/front_c/study/seed97/shared-r1/submission": "28cd0f7d16f9bc1db54e5667f5b98bed86720a2cc149ba6db9937cb5a62e9cfd",
+      "runs/front_c/study/seed97/C2/r2/submission": "da0beb8171923ceddfd9c65ed493856d59ffe435023db6837669e40316bbccce"
+    },
+    "scores_used": {
+      "builtin": 0.4375,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.625
+    },
+    "segment": "runs/front_c/study/seed97/C2/r3",
+    "seconds": 154.11089802199967,
+    "scores_observed": {
+      "builtin": 0.375,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "own_snapshot_admitted": true,
+    "admission_reason": "new actor, arena PASS",
+    "retired_oldest": [
+      "runs/front_c/study/seed97/shared-r1/submission"
+    ]
+  },
+  {
+    "seed": 97,
+    "arm": "C2",
+    "actual_episodes": {
+      "runs/front_c/B0/r1/submission": 3,
+      "builtin": 13,
+      "runs/front_c/B0/r2/submission": 3,
+      "runs/front_c/study/seed97/C2/r2/submission": 1
+    },
+    "mean_update_sps": 470.0455310437595,
+    "round": 4,
+    "step": 262144,
+    "submission": "runs/front_c/study/seed97/C2/r4/submission",
+    "checkpoint": "runs/front_c/study/seed97/C2/r4/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.4569476082004556,
+      "runs/front_c/B0/r1/submission": 0.1874715261958998,
+      "runs/front_c/B0/r2/submission": 0.15558086560364465,
+      "runs/front_c/study/seed97/C2/r2/submission": 0.1,
+      "runs/front_c/study/seed97/C2/r3/submission": 0.1
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1",
+      "runs/front_c/study/seed97/C2/r2/submission": "da0beb8171923ceddfd9c65ed493856d59ffe435023db6837669e40316bbccce",
+      "runs/front_c/study/seed97/C2/r3/submission": "75fee70b7bc4be6961e275973dcead08009d85b3a341454b678c1977d23bb01e"
+    },
+    "scores_used": {
+      "builtin": 0.375,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.625
+    },
+    "segment": "runs/front_c/study/seed97/C2/r4",
+    "seconds": 152.93678678500055
+  },
+  {
+    "seed": 113,
+    "arm": "C0",
+    "actual_episodes": {
+      "builtin": 8,
+      "runs/front_c/B0/r2/submission": 4,
+      "runs/front_c/B0/r1/submission": 8
+    },
+    "mean_update_sps": 459.6636641825871,
+    "round": 1,
+    "step": 65536,
+    "submission": "runs/front_c/study/seed113/shared-r1/submission",
+    "checkpoint": "runs/front_c/study/seed113/shared-r1/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": null,
+    "segment": "runs/front_c/study/seed113/shared-r1",
+    "seconds": 156.1479994069996,
+    "scores_observed": {
+      "builtin": 0.375,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    }
+  },
+  {
+    "seed": 113,
+    "arm": "C0",
+    "actual_episodes": {
+      "builtin": 11,
+      "runs/front_c/B0/r2/submission": 8,
+      "runs/front_c/B0/r1/submission": 1
+    },
+    "mean_update_sps": 462.19728449133385,
+    "round": 2,
+    "step": 131072,
+    "submission": "runs/front_c/study/seed113/C0/r2/submission",
+    "checkpoint": "runs/front_c/study/seed113/C0/r2/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": null,
+    "segment": "runs/front_c/study/seed113/C0/r2",
+    "seconds": 155.43062831099996,
+    "scores_observed": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.625,
+      "runs/front_c/B0/r2/submission": 0.5
+    }
+  },
+  {
+    "seed": 113,
+    "arm": "C0",
+    "actual_episodes": {
+      "runs/front_c/B0/r2/submission": 4,
+      "runs/front_c/B0/r1/submission": 10,
+      "builtin": 6
+    },
+    "mean_update_sps": 447.20294185538586,
+    "round": 3,
+    "step": 196608,
+    "submission": "runs/front_c/study/seed113/C0/r3/submission",
+    "checkpoint": "runs/front_c/study/seed113/C0/r3/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": null,
+    "segment": "runs/front_c/study/seed113/C0/r3",
+    "seconds": 159.86795738399996,
+    "scores_observed": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.625,
+      "runs/front_c/B0/r2/submission": 0.5
+    }
+  },
+  {
+    "seed": 113,
+    "arm": "C0",
+    "actual_episodes": {
+      "builtin": 12,
+      "runs/front_c/B0/r1/submission": 5,
+      "runs/front_c/B0/r2/submission": 3
+    },
+    "mean_update_sps": 465.2320152697497,
+    "round": 4,
+    "step": 262144,
+    "submission": "runs/front_c/study/seed113/C0/r4/submission",
+    "checkpoint": "runs/front_c/study/seed113/C0/r4/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": null,
+    "segment": "runs/front_c/study/seed113/C0/r4",
+    "seconds": 154.46933598299984
+  },
+  {
+    "seed": 113,
+    "arm": "C1",
+    "actual_episodes": {
+      "builtin": 8,
+      "runs/front_c/B0/r2/submission": 4,
+      "runs/front_c/B0/r1/submission": 8
+    },
+    "mean_update_sps": 459.6636641825871,
+    "round": 1,
+    "step": 65536,
+    "submission": "runs/front_c/study/seed113/shared-r1/submission",
+    "checkpoint": "runs/front_c/study/seed113/shared-r1/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": null,
+    "segment": "runs/front_c/study/seed113/shared-r1",
+    "seconds": 156.1479994069996,
+    "scores_observed": {
+      "builtin": 0.375,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    }
+  },
+  {
+    "seed": 113,
+    "arm": "C1",
+    "actual_episodes": {
+      "builtin": 11,
+      "runs/front_c/B0/r2/submission": 6,
+      "runs/front_c/B0/r1/submission": 3
+    },
+    "mean_update_sps": 460.3246180302288,
+    "round": 2,
+    "step": 131072,
+    "submission": "runs/front_c/study/seed113/C1/r2/submission",
+    "checkpoint": "runs/front_c/study/seed113/C1/r2/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5474683544303798,
+      "runs/front_c/B0/r1/submission": 0.2262658227848101,
+      "runs/front_c/B0/r2/submission": 0.2262658227848101
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": {
+      "builtin": 0.375,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "segment": "runs/front_c/study/seed113/C1/r2",
+    "seconds": 155.76932532499995,
+    "scores_observed": {
+      "builtin": 0.25,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    }
+  },
+  {
+    "seed": 113,
+    "arm": "C1",
+    "actual_episodes": {
+      "runs/front_c/B0/r2/submission": 3,
+      "runs/front_c/B0/r1/submission": 10,
+      "builtin": 7
+    },
+    "mean_update_sps": 441.4340945056994,
+    "round": 3,
+    "step": 196608,
+    "submission": "runs/front_c/study/seed113/C1/r3/submission",
+    "checkpoint": "runs/front_c/study/seed113/C1/r3/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5676638176638177,
+      "runs/front_c/B0/r1/submission": 0.21616809116809116,
+      "runs/front_c/B0/r2/submission": 0.21616809116809116
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": {
+      "builtin": 0.3125,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "segment": "runs/front_c/study/seed113/C1/r3",
+    "seconds": 162.96832294400065,
+    "scores_observed": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    }
+  },
+  {
+    "seed": 113,
+    "arm": "C1",
+    "actual_episodes": {
+      "builtin": 13,
+      "runs/front_c/B0/r1/submission": 4,
+      "runs/front_c/B0/r2/submission": 3
+    },
+    "mean_update_sps": 480.6329369952079,
+    "round": 4,
+    "step": 262144,
+    "submission": "runs/front_c/study/seed113/C1/r4/submission",
+    "checkpoint": "runs/front_c/study/seed113/C1/r4/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5474683544303798,
+      "runs/front_c/B0/r1/submission": 0.2262658227848101,
+      "runs/front_c/B0/r2/submission": 0.2262658227848101
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": {
+      "builtin": 0.375,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "segment": "runs/front_c/study/seed113/C1/r4",
+    "seconds": 149.6833208879998
+  },
+  {
+    "seed": 113,
+    "arm": "C2",
+    "actual_episodes": {
+      "builtin": 8,
+      "runs/front_c/B0/r2/submission": 4,
+      "runs/front_c/B0/r1/submission": 8
+    },
+    "mean_update_sps": 459.6636641825871,
+    "round": 1,
+    "step": 65536,
+    "submission": "runs/front_c/study/seed113/shared-r1/submission",
+    "checkpoint": "runs/front_c/study/seed113/shared-r1/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": null,
+    "segment": "runs/front_c/study/seed113/shared-r1",
+    "seconds": 156.1479994069996,
+    "scores_observed": {
+      "builtin": 0.375,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "own_snapshot_admitted": true,
+    "admission_reason": "new actor, arena PASS",
+    "retired_oldest": []
+  },
+  {
+    "seed": 113,
+    "arm": "C2",
+    "actual_episodes": {
+      "builtin": 9,
+      "runs/front_c/B0/r1/submission": 3,
+      "runs/front_c/B0/r2/submission": 3,
+      "runs/front_c/study/seed113/shared-r1/submission": 5
+    },
+    "mean_update_sps": 455.8411787725745,
+    "round": 2,
+    "step": 131072,
+    "submission": "runs/front_c/study/seed113/C2/r2/submission",
+    "checkpoint": "runs/front_c/study/seed113/C2/r2/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.43797468354430386,
+      "runs/front_c/B0/r1/submission": 0.1810126582278481,
+      "runs/front_c/B0/r2/submission": 0.1810126582278481,
+      "runs/front_c/study/seed113/shared-r1/submission": 0.2
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1",
+      "runs/front_c/study/seed113/shared-r1/submission": "be228b72fc56ceb8487ce652147dde7db4ed74ab7a0ba0134ab6859322e80953"
+    },
+    "scores_used": {
+      "builtin": 0.375,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "segment": "runs/front_c/study/seed113/C2/r2",
+    "seconds": 157.38130892199933,
+    "scores_observed": {
+      "builtin": 0.125,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "own_snapshot_admitted": true,
+    "admission_reason": "new actor, arena PASS",
+    "retired_oldest": []
+  },
+  {
+    "seed": 113,
+    "arm": "C2",
+    "actual_episodes": {
+      "runs/front_c/study/seed113/shared-r1/submission": 2,
+      "runs/front_c/B0/r2/submission": 9,
+      "builtin": 6,
+      "runs/front_c/study/seed113/C2/r2/submission": 1,
+      "runs/front_c/B0/r1/submission": 2
+    },
+    "mean_update_sps": 441.7275184193755,
+    "round": 3,
+    "step": 196608,
+    "submission": "runs/front_c/study/seed113/C2/r3/submission",
+    "checkpoint": "runs/front_c/study/seed113/C2/r3/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.4492845786963434,
+      "runs/front_c/B0/r1/submission": 0.16104928457869636,
+      "runs/front_c/B0/r2/submission": 0.18966613672496024,
+      "runs/front_c/study/seed113/shared-r1/submission": 0.1,
+      "runs/front_c/study/seed113/C2/r2/submission": 0.1
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1",
+      "runs/front_c/study/seed113/shared-r1/submission": "be228b72fc56ceb8487ce652147dde7db4ed74ab7a0ba0134ab6859322e80953",
+      "runs/front_c/study/seed113/C2/r2/submission": "98aa5670bf92f87a944f4071fd155d1f754bd7e1120d64b48d4c807c67902f3a"
+    },
+    "scores_used": {
+      "builtin": 0.25,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.375
+    },
+    "segment": "runs/front_c/study/seed113/C2/r3",
+    "seconds": 161.78674575599962,
+    "scores_observed": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "own_snapshot_admitted": true,
+    "admission_reason": "new actor, arena PASS",
+    "retired_oldest": [
+      "runs/front_c/study/seed113/shared-r1/submission"
+    ]
+  },
+  {
+    "seed": 113,
+    "arm": "C2",
+    "actual_episodes": {
+      "builtin": 11,
+      "runs/front_c/B0/r2/submission": 3,
+      "runs/front_c/B0/r1/submission": 3,
+      "runs/front_c/study/seed113/C2/r2/submission": 3
+    },
+    "mean_update_sps": 473.4322103044598,
+    "round": 4,
+    "step": 262144,
+    "submission": "runs/front_c/study/seed113/C2/r4/submission",
+    "checkpoint": "runs/front_c/study/seed113/C2/r4/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.4341207349081366,
+      "runs/front_c/B0/r1/submission": 0.16719160104986877,
+      "runs/front_c/B0/r2/submission": 0.19868766404199475,
+      "runs/front_c/study/seed113/C2/r2/submission": 0.1,
+      "runs/front_c/study/seed113/C2/r3/submission": 0.1
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1",
+      "runs/front_c/study/seed113/C2/r2/submission": "98aa5670bf92f87a944f4071fd155d1f754bd7e1120d64b48d4c807c67902f3a",
+      "runs/front_c/study/seed113/C2/r3/submission": "93707d1ca67e87e9cfd3297a25a41cd6562fce0fbce3035b26754436a36dad88"
+    },
+    "scores_used": {
+      "builtin": 0.3125,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.375
+    },
+    "segment": "runs/front_c/study/seed113/C2/r4",
+    "seconds": 151.97369702500055
+  },
+  {
+    "seed": 167,
+    "arm": "C0",
+    "actual_episodes": {
+      "builtin": 10,
+      "runs/front_c/B0/r1/submission": 6,
+      "runs/front_c/B0/r2/submission": 4
+    },
+    "mean_update_sps": 459.21174766200954,
+    "round": 1,
+    "step": 65536,
+    "submission": "runs/front_c/study/seed167/shared-r1/submission",
+    "checkpoint": "runs/front_c/study/seed167/shared-r1/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": null,
+    "segment": "runs/front_c/study/seed167/shared-r1",
+    "seconds": 155.2295646450002,
+    "scores_observed": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    }
+  },
+  {
+    "seed": 167,
+    "arm": "C0",
+    "actual_episodes": {
+      "builtin": 8,
+      "runs/front_c/B0/r1/submission": 5,
+      "runs/front_c/B0/r2/submission": 7
+    },
+    "mean_update_sps": 462.5322058958766,
+    "round": 2,
+    "step": 131072,
+    "submission": "runs/front_c/study/seed167/C0/r2/submission",
+    "checkpoint": "runs/front_c/study/seed167/C0/r2/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": null,
+    "segment": "runs/front_c/study/seed167/C0/r2",
+    "seconds": 156.68602150800052,
+    "scores_observed": {
+      "builtin": 0.375,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    }
+  },
+  {
+    "seed": 167,
+    "arm": "C0",
+    "actual_episodes": {
+      "builtin": 13,
+      "runs/front_c/B0/r1/submission": 3,
+      "runs/front_c/B0/r2/submission": 4
+    },
+    "mean_update_sps": 465.7275213480543,
+    "round": 3,
+    "step": 196608,
+    "submission": "runs/front_c/study/seed167/C0/r3/submission",
+    "checkpoint": "runs/front_c/study/seed167/C0/r3/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": null,
+    "segment": "runs/front_c/study/seed167/C0/r3",
+    "seconds": 154.91099043800023,
+    "scores_observed": {
+      "builtin": 0.0,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.625
+    }
+  },
+  {
+    "seed": 167,
+    "arm": "C0",
+    "actual_episodes": {
+      "runs/front_c/B0/r2/submission": 6,
+      "builtin": 6,
+      "runs/front_c/B0/r1/submission": 8
+    },
+    "mean_update_sps": 441.46388288608455,
+    "round": 4,
+    "step": 262144,
+    "submission": "runs/front_c/study/seed167/C0/r4/submission",
+    "checkpoint": "runs/front_c/study/seed167/C0/r4/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": null,
+    "segment": "runs/front_c/study/seed167/C0/r4",
+    "seconds": 162.50400846500088
+  },
+  {
+    "seed": 167,
+    "arm": "C1",
+    "actual_episodes": {
+      "builtin": 10,
+      "runs/front_c/B0/r1/submission": 6,
+      "runs/front_c/B0/r2/submission": 4
+    },
+    "mean_update_sps": 459.21174766200954,
+    "round": 1,
+    "step": 65536,
+    "submission": "runs/front_c/study/seed167/shared-r1/submission",
+    "checkpoint": "runs/front_c/study/seed167/shared-r1/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": null,
+    "segment": "runs/front_c/study/seed167/shared-r1",
+    "seconds": 155.2295646450002,
+    "scores_observed": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    }
+  },
+  {
+    "seed": 167,
+    "arm": "C1",
+    "actual_episodes": {
+      "builtin": 8,
+      "runs/front_c/B0/r1/submission": 5,
+      "runs/front_c/B0/r2/submission": 7
+    },
+    "mean_update_sps": 457.0823805736636,
+    "round": 2,
+    "step": 131072,
+    "submission": "runs/front_c/study/seed167/C1/r2/submission",
+    "checkpoint": "runs/front_c/study/seed167/C1/r2/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "segment": "runs/front_c/study/seed167/C1/r2",
+    "seconds": 157.6979872869997,
+    "scores_observed": {
+      "builtin": 0.375,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    }
+  },
+  {
+    "seed": 167,
+    "arm": "C1",
+    "actual_episodes": {
+      "builtin": 13,
+      "runs/front_c/B0/r1/submission": 3,
+      "runs/front_c/B0/r2/submission": 4
+    },
+    "mean_update_sps": 460.5660310087312,
+    "round": 3,
+    "step": 196608,
+    "submission": "runs/front_c/study/seed167/C1/r3/submission",
+    "checkpoint": "runs/front_c/study/seed167/C1/r3/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5249120750293084,
+      "runs/front_c/B0/r1/submission": 0.23754396248534584,
+      "runs/front_c/B0/r2/submission": 0.23754396248534584
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": {
+      "builtin": 0.4375,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "segment": "runs/front_c/study/seed167/C1/r3",
+    "seconds": 156.5934007270007,
+    "scores_observed": {
+      "builtin": 0.0,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.625
+    }
+  },
+  {
+    "seed": 167,
+    "arm": "C1",
+    "actual_episodes": {
+      "runs/front_c/B0/r2/submission": 5,
+      "builtin": 10,
+      "runs/front_c/B0/r1/submission": 5
+    },
+    "mean_update_sps": 449.8435761421948,
+    "round": 4,
+    "step": 262144,
+    "submission": "runs/front_c/study/seed167/C1/r4/submission",
+    "checkpoint": "runs/front_c/study/seed167/C1/r4/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.6120071684587813,
+      "runs/front_c/B0/r1/submission": 0.20146356033452806,
+      "runs/front_c/B0/r2/submission": 0.18652927120669055
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": {
+      "builtin": 0.1875,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5625
+    },
+    "segment": "runs/front_c/study/seed167/C1/r4",
+    "seconds": 159.88219024599857
+  },
+  {
+    "seed": 167,
+    "arm": "C2",
+    "actual_episodes": {
+      "builtin": 10,
+      "runs/front_c/B0/r1/submission": 6,
+      "runs/front_c/B0/r2/submission": 4
+    },
+    "mean_update_sps": 459.21174766200954,
+    "round": 1,
+    "step": 65536,
+    "submission": "runs/front_c/study/seed167/shared-r1/submission",
+    "checkpoint": "runs/front_c/study/seed167/shared-r1/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.25,
+      "runs/front_c/B0/r2/submission": 0.25
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1"
+    },
+    "scores_used": null,
+    "segment": "runs/front_c/study/seed167/shared-r1",
+    "seconds": 155.2295646450002,
+    "scores_observed": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "own_snapshot_admitted": true,
+    "admission_reason": "new actor, arena PASS",
+    "retired_oldest": []
+  },
+  {
+    "seed": 167,
+    "arm": "C2",
+    "actual_episodes": {
+      "builtin": 7,
+      "runs/front_c/B0/r2/submission": 2,
+      "runs/front_c/study/seed167/shared-r1/submission": 7,
+      "runs/front_c/B0/r1/submission": 4
+    },
+    "mean_update_sps": 464.37114848139345,
+    "round": 2,
+    "step": 131072,
+    "submission": "runs/front_c/study/seed167/C2/r2/submission",
+    "checkpoint": "runs/front_c/study/seed167/C2/r2/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.4,
+      "runs/front_c/B0/r1/submission": 0.2,
+      "runs/front_c/B0/r2/submission": 0.2,
+      "runs/front_c/study/seed167/shared-r1/submission": 0.2
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1",
+      "runs/front_c/study/seed167/shared-r1/submission": "c2f9f11437619ef25d75e59b7c5a61465870f7362d562893e5cc9422681be4d5"
+    },
+    "scores_used": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "segment": "runs/front_c/study/seed167/C2/r2",
+    "seconds": 154.79675780599973,
+    "scores_observed": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "own_snapshot_admitted": true,
+    "admission_reason": "new actor, arena PASS",
+    "retired_oldest": []
+  },
+  {
+    "seed": 167,
+    "arm": "C2",
+    "actual_episodes": {
+      "builtin": 13,
+      "runs/front_c/B0/r2/submission": 4,
+      "runs/front_c/study/seed167/shared-r1/submission": 1,
+      "runs/front_c/study/seed167/C2/r2/submission": 2
+    },
+    "mean_update_sps": 468.53493655825775,
+    "round": 3,
+    "step": 196608,
+    "submission": "runs/front_c/study/seed167/C2/r3/submission",
+    "checkpoint": "runs/front_c/study/seed167/C2/r3/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.4,
+      "runs/front_c/B0/r1/submission": 0.2,
+      "runs/front_c/B0/r2/submission": 0.2,
+      "runs/front_c/study/seed167/shared-r1/submission": 0.1,
+      "runs/front_c/study/seed167/C2/r2/submission": 0.1
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1",
+      "runs/front_c/study/seed167/shared-r1/submission": "c2f9f11437619ef25d75e59b7c5a61465870f7362d562893e5cc9422681be4d5",
+      "runs/front_c/study/seed167/C2/r2/submission": "b404449ded7a4abe4980ef26d647db90e7458a5250ea2c11fe79dfa98948b5aa"
+    },
+    "scores_used": {
+      "builtin": 0.5,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "segment": "runs/front_c/study/seed167/C2/r3",
+    "seconds": 153.7947928930007,
+    "scores_observed": {
+      "builtin": 0.25,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "own_snapshot_admitted": true,
+    "admission_reason": "new actor, arena PASS",
+    "retired_oldest": [
+      "runs/front_c/study/seed167/shared-r1/submission"
+    ]
+  },
+  {
+    "seed": 167,
+    "arm": "C2",
+    "actual_episodes": {
+      "runs/front_c/study/seed167/C2/r2/submission": 3,
+      "builtin": 6,
+      "runs/front_c/B0/r2/submission": 4,
+      "runs/front_c/B0/r1/submission": 5,
+      "runs/front_c/study/seed167/C2/r3/submission": 2
+    },
+    "mean_update_sps": 439.46387622458974,
+    "round": 4,
+    "step": 262144,
+    "submission": "runs/front_c/study/seed167/C2/r4/submission",
+    "checkpoint": "runs/front_c/study/seed167/C2/r4/checkpoint_gs65536.pt",
+    "weights": {
+      "builtin": 0.43797468354430386,
+      "runs/front_c/B0/r1/submission": 0.1810126582278481,
+      "runs/front_c/B0/r2/submission": 0.1810126582278481,
+      "runs/front_c/study/seed167/C2/r2/submission": 0.1,
+      "runs/front_c/study/seed167/C2/r3/submission": 0.1
+    },
+    "ids": {
+      "builtin": "builtin",
+      "runs/front_c/B0/r1/submission": "f469ff561d7d9025b5f1f327486ec00b100133bae5be55fdf50cfd05e579e6ed",
+      "runs/front_c/B0/r2/submission": "34f006de9e42005711eac9963518312ebfc21cd853180af35ddc5fe18b7312c1",
+      "runs/front_c/study/seed167/C2/r2/submission": "b404449ded7a4abe4980ef26d647db90e7458a5250ea2c11fe79dfa98948b5aa",
+      "runs/front_c/study/seed167/C2/r3/submission": "9c83707a4cf335a85a884e9838f75804569eac0a88329eb83e1e0eb5abe7bc14"
+    },
+    "scores_used": {
+      "builtin": 0.375,
+      "runs/front_c/B0/r1/submission": 0.5,
+      "runs/front_c/B0/r2/submission": 0.5
+    },
+    "segment": "runs/front_c/study/seed167/C2/r4",
+    "seconds": 163.34500559499975
+  }
+]
