@@ -21,6 +21,8 @@ O piloto (seed 71) executa 32.768 passos por braço C0/C1. A série usa três se
 
 O banco de adaptação tem duas seeds por oponente e rodada; o de validação tem quatro; o teste tem doze. Cada seed de jogo é disputada dos dois lados. Em todos os braços, em validação, escolhemos entre B0, marco intermediário e último pelo score médio dos três adversários com pesos iguais, depois saldo e depois marco mais cedo. O teste contém também random e o `arena/template` reservado, com políticas exportadas em modo determinístico para os candidatos da frente. O teste avalia tanto selecionados como últimos. Comandos de passe/chute com posse, oportunidades e placares são registrados segundo o contador da main.
 
+Quando os nove arquivos `study/seed*/C*/selection.json` já existem, uma máquina com CPUs livres pode antecipar dois painéis em paralelo ao processo principal. Use a mesma imagem do treino. Por exemplo, com o serviço GPU, rode em outro terminal `docker compose -f compose.frente-c.yml run --rm gpu python -m scripts.parallel_front_c_test --panels 2`. Cada painel usa quatro workers e as mesmas políticas, seeds e lados do teste sequencial. O processo principal também pode concluir sozinho.
+
 O relatório calcula diferenças C1−C0 e C2−C1 por seed e intervalo bootstrap descritivo de 95% (10.000 reamostragens de pares de seeds). O critério estabelecido é ganho médio de pelo menos 0,05, limite inferior positivo e queda média de no máximo 0,05 contra builtin e B0 final. Três seeds dão pouca precisão. O relatório mostra todos os valores individuais, inclusive se nenhum método atingir o critério. A submissão representativa usa somente a classificação de validação.
 
 ## Acompanhamento e retomada
@@ -64,3 +66,13 @@ docker compose -f compose.frente-c.yml run --rm cpu python -m arena.check report
 ```
 
 A pasta de pacote inclui pesos de inferência, probe, dados, figuras e checksums. Para repetir o aprendizado em outro clone basta o primeiro comando de execução. Os arquivos de retomada ficam nos diretórios de blocos de `runs/front_c`.
+
+O pacote de referência da equipe fica em `reports/frente-c-20261110`. Ele inclui os checkpoints completos `checkpoints/b0.pt` e `checkpoints/selected.pt`, os registros de treino em `training/` e as políticas congeladas que efetivamente entraram no sorteio em `league/`. O arquivo `league.json` associa os identificadores da execução às pastas portáteis. Um colega pode conferir o agente e repetir as 120 partidas do teste da política selecionada diretamente na raiz de um clone da branch:
+
+```powershell
+docker compose -f compose.frente-c.yml build cpu
+docker compose -f compose.frente-c.yml run --rm cpu python -m arena.check reports/frente-c-20261110/agent
+docker compose -f compose.frente-c.yml run --rm cpu python -m scripts.evaluate_population --candidate reports/frente-c-20261110/agent --schedule reports/frente-c-20261110/test-schedule.json --out results/frente-c-replay
+```
+
+A mesma agenda aceita outra pasta de submissão no argumento `--candidate`. Para um novo teste confirmatório com A/B, copie a agenda e substitua as seeds por um banco inédito antes da primeira partida.

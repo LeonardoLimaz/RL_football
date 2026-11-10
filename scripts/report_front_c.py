@@ -16,6 +16,45 @@ def read(path):
     return json.loads(path.read_text(encoding='utf-8'))
 
 
+def package_league(root, destination, selected):
+    """Ship the actual opponents, source checkpoints and lightweight run logs with the result."""
+    plan = read(root / 'plan.json')
+    base = plan['bootstrap']['opponents']
+    snapshots = set(base)
+    for history in (root / 'study').glob('seed*/C*/population_history.json'):
+        for entry in read(history):
+            snapshots.update(key for key in entry['weights'] if key != 'builtin')
+    references = {}
+    ignore = shutil.ignore_patterns('__pycache__', '*.pyc')
+    for source in sorted(snapshots):
+        original = Path(source)
+        target = destination / 'league' / original.relative_to(root).parent
+        shutil.copytree(original, target, ignore=ignore)
+        shutil.copy2(original.parent / 'official.json', target.parent / (target.name + '-arena.json'))
+        references[source] = target.relative_to(destination).as_posix()
+    atomic_write_json(destination / 'league.json', references)
+    # The evaluator resolves paths relative to the repository working directory.
+    opponents = ['builtin', *[(destination / references[p]).as_posix() for p in base],
+                 'random', plan['config']['held_out']]
+    count = plan['config']['test_seed_count']
+    atomic_write_json(destination / 'test-schedule.json',
+                      dict(opponents=opponents, seeds=list(range(8300000, 8300000 + count))))
+    checkpoint_dir = destination / 'checkpoints'
+    checkpoint_dir.mkdir()
+    for name, submission in [('b0', base[-1]), ('selected', selected)]:
+        info = read(Path(submission) / 'source.json')
+        source = Path(info['checkpoint'])
+        if sha(source) != info['checkpoint_sha256']:
+            raise ValueError(f'Checkpoint changed for {submission}')
+        shutil.copy2(source, checkpoint_dir / (name + '.pt'))
+    for group in ('B0', 'pilot', 'study'):
+        for filename in ('config.yml', 'metrics.jsonl', 'episodes.jsonl', 'done.json', 'selection.json'):
+            for source in (root / group).rglob(filename):
+                target = destination / 'training' / source.relative_to(root)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, target)
+
+
 def report(root):
     root=Path(root)
     plan=read(root/'plan.json')
@@ -96,8 +135,16 @@ def report(root):
             games+=1
             game_seconds+=item['wall_seconds']
     winner=read(root/'selected.json')
+    selected_test = None
+    for schedule_file in (root / 'games' / 'test').glob('*/schedule.json'):
+        if read(schedule_file)['candidate'] == winner['submission']:
+            selected_test = read(schedule_file.parent / 'summary.json')
+            break
+    if selected_test is None:
+        raise ValueError('Held-out games for the validation winner are missing')
     summary=dict(comparisons=comparisons,seeds=cfg['seeds'],selected=winner['submission'],
                  selected_step=winner['step'],official=read(root/'final_check.json')['verdict'],
+                 selected_test=selected_test,
                  distinct_evaluation_games=games,game_seconds_sum=game_seconds,
                  study_training_segment_seconds_sum=sum(cost.values()),
                  seed_scores=[dict(seed=s,arm=a,policy=l,score=float(v)) for (s,a,l),v in ranked.items()])
@@ -113,6 +160,21 @@ def report(root):
                      ('sim' if c['meets_screen'] else 'não')+' |')
     lines.extend(['','*Bootstrap dos pares de seeds de treino. Poucas sementes limitam a precisão. Todas as continuações compartilham a mesma inicialização B0.',
         '',f'Submissão escolhida por validação: `{winner["submission"]}`. Verificador oficial: {summary["official"]}.',
+        '', '## O que integrar', ''])
+    for name, change in [('C1-C0', 'o sorteio adaptativo'), ('C2-C1', 'a inclusão de snapshots próprios sobre C1')]:
+        if comparisons[name]['meets_screen']:
+            lines.append(f'- {name} atingiu o critério pré-fixado. Levar {change} ao teste integrado.')
+        else:
+            lines.append(f'- {name} ficou abaixo do critério pré-fixado. Os dados desta série não justificam adotar {change}.')
+    lines.extend(['', '## Agente selecionado no teste reservado', '',
+                  '| Adversário | V | E | D | Gols pró | Gols contra | Score | Comandos de passe com posse | Comandos de chute com posse |',
+                  '|---|---:|---:|---:|---:|---:|---:|---:|---:|'])
+    for opponent, label in zip(targets, ('builtin','B0 intermediário','B0 final','random','template')):
+        row = selected_test[opponent]
+        events = row['football_counters']
+        lines.append(f"| {label} | {row['wins']} | {row['draws']} | {row['losses']} | {row['goals_for']} | "
+                     f"{row['goals_against']} | {row['score']:.3f} | {events['owned_pass_commands']} | {events['owned_shot_commands']} |")
+    lines.extend(['', 'Score = (vitórias + 0,5 × empates) / partidas. Os comandos são decisões da política enquanto o jogador controlado tem a bola.',
         '',f'{games} jogos de avaliação distintos. A matriz inclui o marco selecionado e o último, ambos os lados, random e o adversário reservado arena/template.',
         '', '![Amostragem](sampling.png)','', '![Adversários](opponents.png)','',
         'Os testes A/B+C dependem dos candidatos congelados das outras frentes. Os mesmos jogos reaproveitados entre braços não ampliam o tamanho da amostra independente.'])
@@ -131,6 +193,7 @@ def package(root, destination):
         if (root/name).exists(): shutil.copy2(root/name,destination/name)
     submission=Path(read(root/'selected.json')['submission'])
     shutil.copytree(submission,destination/'agent',ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
+    package_league(root, destination, str(submission))
     hashes={p.relative_to(destination).as_posix():sha(p) for p in sorted(destination.rglob('*')) if p.is_file()}
     atomic_write_json(destination/'sha256.json',hashes)
 
