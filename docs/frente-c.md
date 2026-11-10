@@ -11,6 +11,12 @@ docker compose -f compose.frente-c.yml run --rm gpu
 
 Em máquina sem NVIDIA substitua as duas ocorrências de `gpu` por `cpu`. Use o mesmo dispositivo para retomar um run. O arquivo Compose da frente dispensa `.env`. Reserve espaço para o Docker e os checkpoints. O mesmo clone/configuração permite repetir o procedimento e os confrontos pareados; hardware, bibliotecas e interrupções podem alterar a trajetória.
 
+Em 10/11/2026 conferimos o caminho GPU em outro clone baixado do GitHub no commit `ae6ebc7`, com uma RTX 4060 Ti. Após o build, o comando abaixo treinou dois blocos de 4.096 passos a partir do zero. Os dois checkpoints foram gravados, as políticas exportadas foram distintas e cada exportação reproduziu 2.400 de 2.400 ações no probe. Esta verificação usa uma pasta separada da série científica.
+
+```powershell
+docker compose -f compose.frente-c.yml run --rm gpu python -m scripts.front_c_bootstrap --root runs/front_c_verification/smoke --steps 8192 --device cuda
+```
+
 ## Contrato da comparação
 
 A configuração versionada é `configs/frente_c.json`. B0 usa seed 83 e dois blocos de 262.144 transições contra builtin. O segundo bloco parte dos pesos, Adam e PopArt do primeiro. Os dois snapshots são os adversários históricos e o checkpoint do segundo inicia as continuações. Cada bloco começa com novos simuladores e sementes derivadas da seed de treino e do índice do bloco. Todos os braços seguem a mesma política de reinício na fronteira de blocos, assim como o reinício aproximado após uma pausa. O engine descarta o restante da partida parcial nesses pontos.
