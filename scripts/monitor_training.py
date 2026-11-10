@@ -13,6 +13,16 @@ from pathlib import Path
 
 def read_run(run_dir: Path) -> dict:
     experiment_path = run_dir / 'experiment_status.json'
+    if not experiment_path.exists() and (run_dir/'bootstrap-plan.json').exists():
+        segment = run_dir/'B0'/'r2'
+        if not (segment/'config.yml').exists():
+            segment = run_dir/'B0'/'r1'
+        data = read_run(segment)
+        state = data['status']
+        data['experiment'] = dict(experiment='Frente C', arm='B0', phase=segment.name,
+            state=state.get('state', 'running'), arm_steps=state.get('global_step', 0),
+            arm_budget=state.get('total_timesteps', 0), updated_at=state.get('updated_at'))
+        return data
     if experiment_path.exists():
         experiment = json.loads(experiment_path.read_text(encoding='utf-8'))
         active = experiment.get('active_run')
@@ -136,7 +146,7 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     run_dir = args.run_dir.resolve()
-    if not (run_dir / "config.yml").is_file() and not (run_dir / 'plan.json').is_file():
+    if not any((run_dir / p).is_file() for p in ('config.yml', 'plan.json', 'bootstrap-plan.json')):
         parser.error("Escolha um run com config.yml ou um experimento com plan.json")
 
     class Handler(BaseHTTPRequestHandler):

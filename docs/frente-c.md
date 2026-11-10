@@ -25,13 +25,15 @@ O relatório calcula diferenças C1−C0 e C2−C1 por seed e intervalo bootstra
 
 ## Acompanhamento e retomada
 
-Após a criação do plano principal, em outro terminal execute:
+Desde o início de B0, em outro terminal execute:
 
 ```powershell
 python scripts/monitor_training.py runs/front_c --port 8774
 ```
 
-Durante B0 pode apontar diretamente para `runs/front_c/B0/r1` ou `r2` assim que existir `config.yml`. O painel lê os dados locais. `experiment_status.json` indica o bloco ativo. Na avaliação há contagem de jogos. `metrics.jsonl`, `episodes.jsonl` e `status.json` ficam por bloco. As configurações são verificadas antes de retomar.
+O painel segue o bloco ativo de B0 e depois o do experimento. `metrics.jsonl`, `episodes.jsonl` e `status.json` ficam por bloco. As configurações são verificadas antes de retomar.
+
+A execução de referência fez um teste de pausa no passo 8.192 de B0. Para repetir essa sequência em um clone novo, execute primeiro `docker compose -f compose.frente-c.yml run --rm gpu python -m scripts.front_c_bootstrap --root runs/front_c --steps 524288 --device cuda --pause-at 8192` e depois o comando normal da série. O teste por `--pause-at` grava o checkpoint e termina, dispensando remover um arquivo STOP.
 
 ```powershell
 New-Item -ItemType File -Path runs/front_c/STOP -Force
