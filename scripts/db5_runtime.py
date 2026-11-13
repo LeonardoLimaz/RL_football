@@ -13,6 +13,25 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def encode_team(raw, goalkeeper=False):
+    """basic_5 rows of the controlled players; optional AI keeper row for MAPPO.
+
+    The keeper row is critic context only (never acted on). It is encoded from
+    the same frame with ``active`` set to the role-0 player. Sticky actions in a
+    raw observation belong to the active controlled player, so they are zeroed.
+    """
+    rows = encode_raw(raw)
+    if not goalkeeper:
+        return rows
+    keeper = dict(raw[0])
+    index = np.flatnonzero(np.asarray(keeper['left_team_roles']) == 0)
+    if len(index) != 1:
+        raise ValueError('Expected exactly one left goalkeeper (role 0)')
+    keeper['active'] = int(index[0])
+    keeper['sticky_actions'] = np.zeros_like(np.asarray(keeper['sticky_actions']))
+    return np.concatenate([rows, encode_raw([keeper])])
+
+
 def export_policy(model, folder, checkpoint=None):
     folder = Path(folder)
     if folder.exists():
@@ -50,8 +69,11 @@ class Agent:
     return str(folder)
 
 
-def worker(connection, seed, saved=None):
-    """One engine per process. Restart partial matches on resume, preserving RNG stream."""
+def worker(connection, seed, saved=None, goalkeeper=False):
+    """One engine per process. Restart partial matches on resume, preserving RNG stream.
+
+    ``goalkeeper=True`` (MAPPO critic) appends the AI keeper as a fifth row.
+    """
     torch.set_num_threads(1)
     from envs.custom_envs.gfootball import GFootballEnv
     rng = np.random.default_rng(seed)
@@ -76,7 +98,7 @@ def worker(connection, seed, saved=None):
             episodes += 1
             counters = dict(steps=0, own_possession=0, advanced_possession=0,
                             owned_pass_requests=0, owned_shot_requests=0, owned_left=0)
-            return encode_raw(env.raw_observations())
+            return encode_team(env.raw_observations(), goalkeeper)
         while True:
             command, payload = connection.recv()
             if command == 'init':
@@ -107,7 +129,7 @@ def worker(connection, seed, saved=None):
                     record = dict(counters, score=score, opponent=current, episode=episodes)
                     features = reset()
                 else:
-                    features = encode_raw(env.raw_observations())
+                    features = encode_team(env.raw_observations(), goalkeeper)
                 connection.send((features, reward * 5.0, done, record))
             elif command == 'close':
                 break

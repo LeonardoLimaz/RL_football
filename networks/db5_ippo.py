@@ -4,9 +4,9 @@ import torch
 from torch import nn
 
 
-def mlp(output, gain):
-    layers = [nn.LayerNorm(114)]
-    previous = 114
+def mlp(output, gain, inputs=114):
+    layers = [nn.LayerNorm(inputs)]
+    previous = inputs
     for width in (256, 128, 64):
         linear = nn.Linear(previous, width)
         nn.init.orthogonal_(linear.weight, np.sqrt(2))
@@ -20,19 +20,31 @@ def mlp(output, gain):
     return nn.Sequential(*layers)
 
 
+def masked_logits(actor, observations):
+    # Upstream's first 19 entries are availability, not physical features.
+    logits = actor(observations[..., 19:])
+    return logits.masked_fill(observations[..., :19] < 0.5, -1e9)
+
+
 class DB5Policy(nn.Module):
-    def __init__(self):
+    def __init__(self, critic_inputs=114):
         super().__init__()
         self.actor = mlp(19, 0.01)
-        self.critic = mlp(1, 1.0)
+        self.critic = mlp(1, 1.0, critic_inputs)
         self.register_buffer('value_mean', torch.zeros(()))
         self.register_buffer('value_second', torch.ones(()))
         self.register_buffer('value_std', torch.ones(()))
 
     def forward(self, observations):
-        # Upstream's first 19 entries are availability, not physical features.
-        logits = self.actor(observations[..., 19:])
-        return logits.masked_fill(observations[..., :19] < 0.5, -1e9)
+        return masked_logits(self.actor, observations)
+
+    def critic_input(self, features):
+        """Local critic: each player's own row. ``features`` is [..., rows, 133]."""
+        return features[..., :4, :]
+
+    def export_module(self):
+        """E8 exports the full module; only forward (the actor) is traced/used."""
+        return self
 
     def normalized_value(self, observations):
         return self.critic(observations[..., 19:]).squeeze(-1)

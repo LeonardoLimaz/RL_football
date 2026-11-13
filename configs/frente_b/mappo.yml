@@ -1,0 +1,14 @@
+# Frente B — MAPPO arm (scripts.train_db5 --config). Only the critic differs from ippo.yml.
+# seed/steps are development values (E8 budget); final budget and seeds follow issue #1.
+# The run directory is passed on the CLI: --run runs/frente_b/mappo_seed<N>
+critic: mappo
+critic_goalkeeper: true   # AI keeper as critic context (encoder exposes it from the same frame)
+seed: 1
+steps: 5242880
+workers: 4
+rollout: 256
+eval_every: 524288
+eval_seeds: 2
+final_eval_seeds: 20
+checkpoint_every: 16384
+device: cuda
