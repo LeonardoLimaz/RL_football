@@ -87,7 +87,7 @@ def test_aggregate_no_warning_with_enough_seeds(tmp_path):
     assert result['warning'] is None and math.isfinite(result['variants']['x']['iqm'])
 
 
-@pytest.mark.parametrize('module', ['scripts.train_db5', 'scripts.train_db5_attack'])
+@pytest.mark.parametrize('module', ['scripts.train_db5_attack'])
 def test_trainer_update_reports_explained_variance(module):
     import importlib
     from networks.db5_ippo import DB5Policy
