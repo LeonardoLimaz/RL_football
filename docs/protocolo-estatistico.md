@@ -50,8 +50,9 @@ ela é invariante). Métricas isoladas enganam: leia-as junto da avaliação.
 
 ## Aviso: hash do código nos runs
 
-O `cfg` dos treinadores inclui o SHA-256 de `scripts/train_db5.py` e
-`scripts/train_db5_attack.py`. A adição de `explained_variance` altera esses
-arquivos: **runs iniciados antes desta mudança não retomam** (`Run
+O `cfg` dos treinadores inclui o SHA-256 do código-fonte. A adição de
+`explained_variance` a `scripts/train_db5_attack.py` altera esse arquivo:
+**runs E9 iniciados antes desta mudança não retomam** (`Run
 configuration/source changed`). Os runs publicados (E8, E9) estão concluídos;
-novos treinos usam pastas novas.
+novos treinos usam pastas novas. O mesmo diagnóstico em `scripts/train_db5.py`
+vem da Frente B (PR #6); esta PR não altera esse arquivo para evitar conflito.
