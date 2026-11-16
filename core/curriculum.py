@@ -164,11 +164,14 @@ class CurriculumController:
                     transitions=len(self.transitions))
 
 
-def next_is_exercise(full_steps, exercise_steps, full_fraction):
-    """Deterministic step-share mixing: run an exercise while full games are ahead of quota.
+def next_is_exercise(full_steps, exercise_steps, full_fraction, jitter=0.0):
+    """Run an exercise while full games are ahead of the step quota.
 
-    Keeps the long-run fraction of engine steps spent in full 5v5 games at
-    ``full_fraction`` without randomness, so pause/resume cannot change the mix.
+    Keeps the long-run fraction of engine steps spent in full 5v5 games near
+    ``full_fraction``. ``jitter`` (a signed offset the caller draws from the
+    worker's own RNG) moves the switching point so that workers sharing the
+    same rule do not switch in lockstep: lockstep makes whole PPO batches pure
+    exercise or pure full game (seen in the E10 pilot, seed 97).
     """
     total = full_steps + exercise_steps
-    return total > 0 and full_steps / total >= full_fraction
+    return total > 0 and full_steps / total >= full_fraction + jitter

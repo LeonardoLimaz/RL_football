@@ -253,7 +253,7 @@ def train(args):
     try:
         for i in range(args.workers):
             parent, child = ctx.Pipe()
-            process = ctx.Process(target=worker, args=(child, args.seed + i * 1000, saved_workers[i], full_fraction), daemon=True)
+            process = ctx.Process(target=worker, args=(child, args.seed + i * 1000, saved_workers[i], full_fraction, i * 1500), daemon=True)
             process.start(); child.close()
             pipes.append(parent); processes.append(process)
         pool_spec = opponent_pool(snapshots, cfg['reference'])

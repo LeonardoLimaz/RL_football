@@ -13,15 +13,22 @@ from core.db5_encoder import encode_raw
 from scripts.db5_attack_runtime import evaluate_match  # noqa: F401  (re-exported)
 
 
-def worker(connection, seed, saved=None, full_fraction=1.0):
-    """One engine per scenario per process. Partial matches restart on resume."""
+JITTER = 0.0  # quota jitter biases the long-run share (sim: 0.15 -> 36% instead of 50%); stagger alone halves the swing
+
+
+def worker(connection, seed, saved=None, full_fraction=1.0, stagger=0):
+    """One engine per scenario per process. Partial matches restart on resume.
+
+    ``stagger`` is a deterministic head start (in engine steps of full-game
+    credit) that puts workers at different points of the exercise/full cycle.
+    """
     torch.set_num_threads(1)
     from envs.custom_envs.gfootball import GFootballEnv
     from scripts.validate_event_counterfactuals import register_fixtures
     register_fixtures()
     rng = np.random.default_rng(seed)
     episodes = 0
-    full_steps = exercise_steps = 0
+    full_steps, exercise_steps = (stagger if full_fraction < 1.0 else 0), 0
     if saved:
         rng.bit_generator.state = saved['rng']
         episodes = saved['episodes']
@@ -36,7 +43,8 @@ def worker(connection, seed, saved=None, full_fraction=1.0):
         def reset():
             nonlocal episodes, current, counters, scenario
             exercise = (full_fraction < 1.0 and phase_scenario is not None
-                        and next_is_exercise(full_steps, exercise_steps, full_fraction))
+                        and next_is_exercise(full_steps, exercise_steps, full_fraction,
+                                             (float(rng.uniform(-JITTER, JITTER)) if JITTER else 0.0)))
             scenario = phase_scenario if exercise else FULL_GAME
             if scenario == FULL_GAME:
                 choices, probabilities = zip(*pool)

@@ -111,3 +111,34 @@ def test_step_share_mixing_is_deterministic_and_hits_target():
             full_steps += 3000
     assert full_steps / (full_steps + exercise_steps) == pytest.approx(.5, abs=.05)
     assert not next_is_exercise(0, 0, .5)  # always start with a full game
+
+
+def simulate_batches(jitter, stagger, workers=4, windows=40, window_steps=16384, seed=0):
+    """Share of exercise steps per global window, replaying the worker's mixing rule."""
+    import numpy as np
+    shares = np.zeros(windows); totals = np.zeros(windows)
+    for w in range(workers):
+        rng = np.random.default_rng(seed + 1000 * w)
+        full_steps, ex_steps = (stagger * w if stagger else 0), 0
+        t = 0
+        while t < windows * window_steps // workers:
+            j = float(rng.uniform(-jitter, jitter)) if jitter else 0.0
+            if next_is_exercise(full_steps, ex_steps, .5, j):
+                n = int(rng.integers(20, 100)); ex_steps += n; kind = 1
+            else:
+                n = int(rng.integers(2500, 3001)); full_steps += n; kind = 0
+            k = min(windows - 1, t * workers // window_steps)
+            shares[k] += n * kind; totals[k] += n; t += n
+    return shares / np.maximum(totals, 1)
+
+
+def test_stagger_halves_the_batch_composition_swing():
+    # Lockstep workers alternate together: the exercise share of a window swings
+    # between ~25% and ~75% (E10 pilot, seed 97). A per-worker head start keeps
+    # the long-run share at 50% and halves the swing.
+    import numpy as np
+    amp = lambda **kw: float(np.mean([np.ptp(simulate_batches(seed=7 * k, windows=16, **kw)) for k in range(8)]))
+    mean = lambda **kw: float(np.mean([simulate_batches(seed=7 * k, windows=16, **kw).mean() for k in range(8)]))
+    assert amp(jitter=0.0, stagger=0) > .4
+    assert amp(jitter=0.0, stagger=1500) < .35
+    assert mean(jitter=0.0, stagger=1500) == pytest.approx(.5, abs=.06)
