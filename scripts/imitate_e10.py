@@ -28,7 +28,7 @@ GAMMA = 0.9995
 SHOOT = 12
 
 
-def collect_task(task):
+def collect_task(task):  # task seeds already include the --demo-offset
     kind, name, seed = task
     from arena.agents import BuiltinAI
     from arena.match import _make_engine, play_match
@@ -66,8 +66,9 @@ def collect_task(task):
 
 
 def collect(args):
-    tasks = [('exercise', s, DEMO_SEED + 1000 * i + j) for i, s in enumerate(SCENARIOS) for j in range(args.episodes)]
-    tasks += [('game', 'builtin', DEMO_SEED + 100_000 + j) for j in range(args.full_games)]
+    base = DEMO_SEED + args.demo_offset
+    tasks = [('exercise', s, base + 1000 * i + j) for i, s in enumerate(SCENARIOS) for j in range(args.episodes)]
+    tasks += [('game', 'builtin', base + 100_000 + j) for j in range(args.full_games)]
     results = []
     with ProcessPoolExecutor(max_workers=args.workers, mp_context=mp.get_context('spawn')) as pool:
         for done, result in enumerate(pool.map(collect_task, tasks), 1):
@@ -77,7 +78,7 @@ def collect(args):
     return results
 
 
-def train_bc(results, args):
+def train_bc(results, args, init=None, epochs=None):
     import torch
     from networks.db5_ippo import DB5Policy
     torch.manual_seed(args.seed)
@@ -97,10 +98,12 @@ def train_bc(results, args):
     labelled = ~torch.isnan(train_r)
     mean, std = float(train_r[labelled].mean()), float(train_r[labelled].std().clamp(min=0.5))
     model = DB5Policy()
+    if init is not None:
+        model.load_state_dict(init)
     model.value_mean.fill_(mean); model.value_second.fill_(mean ** 2 + std ** 2); model.value_std.fill_(std)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
     history = []
-    for epoch in range(args.epochs):
+    for epoch in range(epochs or args.epochs):
         order = torch.randperm(len(train_y))
         total = 0.0
         for start in range(0, len(order), args.batch):
@@ -131,6 +134,7 @@ def main():
     parser.add_argument('--seed', type=int, default=97)
     parser.add_argument('--episodes', type=int, default=150, help='scripted episodes per exercise')
     parser.add_argument('--full-games', type=int, default=0, help='scripted full games vs builtin')
+    parser.add_argument('--demo-offset', type=int, default=0, help='shifts the demonstration seed bank (one per BC seed)')
     parser.add_argument('--workers', type=int, default=5)
     parser.add_argument('--epochs', type=int, default=30)
     parser.add_argument('--batch', type=int, default=1024)
