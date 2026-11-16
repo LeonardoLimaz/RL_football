@@ -39,7 +39,7 @@ Episódios terminam em gol, bola fora ou troca de posse. Posições da bola
 variam por seed do motor. Fase 2 é a "passe sob pressão" do plano; **não há
 critério de passe**: o sucesso do exercício é marcar.
 
-## Regras de fase (fixas, `core/curriculum.py`)
+## Regras de fase v1 (usadas no piloto; fixas em `core/curriculum.py`)
 
 - **Avançar:** após ≥ 40 episódios de exercício na fase, taxa de gol nos
   últimos 40 ≥ **0,60**. A última fase não avança.
@@ -52,6 +52,66 @@ critério de passe**: o sucesso do exercício é marcar.
   `transitions.jsonl` com passo, fases, motivo e números. O estado do
   controlador é salvo no checkpoint (teste de retomada).
 - Os limiares são escolhas de orçamento, não valores ótimos demonstrados.
+
+## Revisão dos limiares após o piloto (v2, registrada em 16/11/2026)
+
+**Status: proposta registrada; o código ainda tem os valores v1.** A seed 97
+passa a ser declarada **piloto de calibração**: os limiares v2 foram escolhidos
+olhando seus dados e **não podem ser avaliados com ela**. As seeds de
+confirmação serão outras (banco a definir, sem a 97) e os valores v2 devem
+estar congelados em `CurriculumConfig` e neste arquivo antes da primeira.
+
+**Por que revisar.** Em três treinos reais (controle, currículo v1, currículo
+v2 com a mistura corrigida) o currículo ficou na fase 0 e **nenhuma transição
+ocorreu**: o registro de motivos só foi exercitado em testes unitários. Dados
+que motivam a mudança (40 episódios por exercício, sementes disjuntas do
+treino, `results/e10/eval_baselines`):
+
+| Agente | `finish` | `approach` | `pass` |
+|---|---:|---:|---:|
+| Script (corre e chuta) | 21/40 = 0,53 | 10/40 = 0,25 | 10/40 = 0,25 |
+| E8, amostrando | 9/40 = 0,23 | 0/40 | 0/40 |
+| E8, argmax | 0/40 | 0/40 | 0/40 |
+
+1. **Avanço:** o limiar 0,60 fica acima até do agente com script em `finish`
+   (0,53), então não é alcançável com a política atual nem com uma razoável.
+2. **Recuo por dificuldade:** com taxa ≤ 0,20 em 40 episódios, o E8 (0/40 em
+   `approach`) recuaria assim que entrasse na fase 1.
+3. **Recuo por retenção:** o desvio-padrão do saldo por partida completa é
+   **1,33 gol** (170 partidas dos 3 treinos). Com janela de 8, a diferença
+   entre duas médias tem desvio de 0,67; o limiar de 1,0 gol equivale a ~1,5
+   desvios e dispara por ruído. Com janela de 16, o desvio cai para 0,47 (1,0
+   gol ≈ 2,1 desvios).
+
+**Valores propostos (v2):**
+
+| Regra | v1 | v2 proposta | Base |
+|---|---|---|---|
+| Avançar `finish` → `approach` | taxa ≥ 0,60 | taxa ≥ **0,40** | entre E8 amostrando (0,23) e o script (0,53) |
+| Avançar `approach` → `pass` | taxa ≥ 0,60 | taxa ≥ **0,20** | abaixo do script (0,25), acima do E8 (0,00) |
+| Recuo por dificuldade | taxa ≤ 0,20 em 40 | **0 gols em 80 episódios** da fase | evita recuar um E8 que parte de ~0 |
+| Janela de retenção | 8 partidas | **16 partidas** | reduz o ruído (ver acima) |
+| Queda de retenção | > 1,0 gol | > 1,0 gol (≈ 2,1 desvios com 16) | idem |
+| Episódios mínimos / janela de exercício | 40 / 40 | 40 / 40 | sem mudança |
+
+**Condições e riscos.**
+- Janela de retenção de 16 exige ~32 partidas completas (baseline mais
+  verificação), cerca de 190 mil passos com 50% em 5v5: use orçamento de pelo
+  menos **524.288 passos** nas seeds de confirmação.
+- Mesmo com v2, com 12 partidas por janela de exercício e 40 episódios a taxa
+  tem intervalo largo (Wilson 95% em 0,40 com n = 40: ~0,26 a 0,56): as
+  transições seguirão ruidosas. Isso é limitação, não correção.
+- Os limiares continuam escolhas de orçamento, não valores ótimos.
+- Não houve demonstrações nem imitação, e o rastreador de eventos V2 não foi
+  aplicado (validado para 1 jogador; adaptá-lo a 4 seria não validado).
+
+## Pré-requisito da issue #1
+
+As issues #2 a #4 citam `issues/1` como pré-requisito dos treinos comparativos,
+mas ela não existe no repositório. **Suposição registrada:** é a base já
+publicada (E0–E9, release `snapshot-2026-10-31`, avaliação reproduzível). O
+documento de design da Frente B a descreve como "protocolo e orçamento
+comuns", que ainda não foi fixado pela equipe. A confirmar com a equipe.
 
 ## Detecção de eventos e métricas
 
