@@ -40,6 +40,8 @@ class CurriculumConfig:
     advance_rate: float = 0.6
     regress_rate: float = 0.2
     retention_drop: float = 1.0     # goals per full game
+    advance_rates: tuple = ()       # v2: per-phase advance thresholds (len = phases - 1); () = use advance_rate
+    regress_zero_episodes: int = 0  # v2: >0 replaces regress_rate: back one phase after this many goalless episodes
 
     def validate(self):
         if not self.phases:
@@ -52,11 +54,25 @@ class CurriculumConfig:
             raise ValueError('min_episodes must be >= window >= 1')
         if not 0 <= self.regress_rate < self.advance_rate <= 1:
             raise ValueError('Need 0 <= regress_rate < advance_rate <= 1')
+        if self.advance_rates and (len(self.advance_rates) != len(self.phases) - 1
+                                   or any(not 0 < r <= 1 for r in self.advance_rates)):
+            raise ValueError('advance_rates needs one rate in (0, 1] per phase except the last')
+        if self.regress_zero_episodes < 0:
+            raise ValueError('regress_zero_episodes must be >= 0')
         return self
+
+    @classmethod
+    def v2(cls):
+        """Thresholds revised after the seed 97 pilot (docs/experimento-e10.md, 'Revisão dos limiares')."""
+        return cls(advance_rate=0.40, advance_rates=(0.40, 0.20), regress_rate=0.0, regress_zero_episodes=80, retention_window=16)
+
+    def advance_threshold(self, phase):
+        return self.advance_rates[phase] if self.advance_rates else self.advance_rate
 
     def to_dict(self):
         out = asdict(self)
         out['phases'] = list(self.phases)
+        out['advance_rates'] = list(self.advance_rates)
         return out
 
 
@@ -74,6 +90,7 @@ class CurriculumController:
     # ------------------------------------------------------------------ state
     def _reset_windows(self):
         self._exercise = deque(maxlen=self.config.window)
+        self._zero_window = deque(maxlen=max(1, self.config.regress_zero_episodes))
         self._exercise_in_phase = 0
         self._full = deque(maxlen=self.config.retention_window)
 
@@ -84,7 +101,7 @@ class CurriculumController:
     def state_dict(self):
         return dict(phase=self.phase, transitions=list(self.transitions), baseline=self.baseline,
                     baseline_buffer=list(self._baseline_buffer), exercise=list(self._exercise),
-                    exercise_in_phase=self._exercise_in_phase, full=list(self._full),
+                    exercise_in_phase=self._exercise_in_phase, full=list(self._full), zero_window=list(self._zero_window),
                     exercise_total=self._exercise_total, full_total=self._full_total,
                     config=self.config.to_dict())
 
@@ -97,6 +114,7 @@ class CurriculumController:
         self._baseline_buffer = list(state['baseline_buffer'])
         self._reset_windows()
         self._exercise.extend(state['exercise'])
+        self._zero_window.extend(state['zero_window'])
         self._exercise_in_phase = state['exercise_in_phase']
         self._full.extend(state['full'])
         self._exercise_total = state['exercise_total']
@@ -120,6 +138,7 @@ class CurriculumController:
         self._exercise_total += 1
         self._exercise_in_phase += 1
         self._exercise.append(int(score[0] > score[1]))
+        self._zero_window.append(int(score[0] > score[1]))
         return self._decide_exercise(global_step)
 
     # ---------------------------------------------------------------- decisions
@@ -131,9 +150,12 @@ class CurriculumController:
         if self._exercise_in_phase < cfg.min_episodes or len(self._exercise) < cfg.window:
             return None
         rate = self._rate()
-        if rate >= cfg.advance_rate and self.phase < len(cfg.phases) - 1:
+        if self.phase < len(cfg.phases) - 1 and rate >= cfg.advance_threshold(self.phase):
             return self._move(+1, 'advance', global_step, scoring_rate=rate)
-        if rate <= cfg.regress_rate and self.phase > 0:
+        if cfg.regress_zero_episodes:
+            if (self.phase > 0 and len(self._zero_window) == cfg.regress_zero_episodes and sum(self._zero_window) == 0):
+                return self._move(-1, 'exercise_no_goals', global_step, goalless_episodes=cfg.regress_zero_episodes)
+        elif rate <= cfg.regress_rate and self.phase > 0:
             return self._move(-1, 'exercise_too_hard', global_step, scoring_rate=rate)
         return None
 

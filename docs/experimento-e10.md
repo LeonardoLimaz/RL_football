@@ -105,6 +105,39 @@ treino, `results/e10/eval_baselines`):
 - Não houve demonstrações nem imitação, e o rastreador de eventos V2 não foi
   aplicado (validado para 1 jogador; adaptá-lo a 4 seria não validado).
 
+## Rodada de confirmação (fixada em 16/11/2026, antes dos resultados dos diagnósticos)
+
+Objetivo: tirar o resultado do regime de uma seed. A seed 97 é piloto de
+calibração e **não entra** nesta rodada.
+
+**1. Diagnóstico do aprendizado (só `finish`, seed 97, 262.144 passos).** Cinco
+treinos de `finish_only` mudando um fator do padrão E8: `d1` lr 0,002; `d2`
+adam eps 1e-8; `d3` entropia 0,001; `d4` rede do zero; `d5` lr 0,002 e eps 1e-8.
+(Um defeito corrigido antes: `optimizer.load_state_dict` restaurava o lr e o eps
+do E8 por cima dos valores pedidos; os dois primeiros diagnósticos iniciais,
+idênticos ao baseline, foram descartados e refeitos.)
+
+**2. Regra de escolha do ajuste (fixa).** Métrica: taxa de gol de treino no
+último quarto dos episódios. Linha de base do E8: 0,211. Se a melhor variante
+tiver taxa ≥ **0,35**, o ajuste dela (lr, eps, entropia, inicialização) passa a
+valer para os dois braços da confirmação; caso contrário valem os parâmetros do
+E8. Nenhuma variante é escolhida por outro critério.
+
+**3. Confirmação.** Controle e currículo com limiares **v2**, mesmas seeds, mesmo
+ponto de partida e mesma população, em seeds **113, 167, 211, 307, 401**
+(o piloto automático para de iniciar novas seeds depois de 3,8 h) com 524.288
+passos por braço.
+
+**4. Avaliação e decisão (fixas).** Checkpoint final de cada treino, argmax,
+24 jogos contra o builtin (pareados por seed e lado) e 40 episódios por
+exercício. Métrica primária: score contra o builtin. Diferença pareada
+(currículo − controle) por seed, IQM e IC 95% por bootstrap sobre seeds
+(`scripts/aggregate_seeds.py`). **Recomendar** só se a diferença for ≥ +0,05, o
+limite inferior do IC for > 0 e houver ≥ 5 seeds; com menos de 5 seeds o
+resultado é **exploratório**, qualquer que seja o valor. Secundárias: score
+amostrando, taxa de gol por exercício, posse avançada, oportunidades e comandos
+de chute. Ao fim, relatar também o resultado negativo.
+
 ## Pré-requisito da issue #1
 
 As issues #2 a #4 citam `issues/1` como pré-requisito dos treinos comparativos,

@@ -151,17 +151,18 @@ def gate(run, candidate, previous, cfg, step, status, final=False):
 
 def train(args):
     run = args.run
+    curriculum_config = CurriculumConfig.v2() if args.thresholds == 'v2' else CurriculumConfig()
     run.mkdir(parents=True, exist_ok=True)
     cfg = dict(algorithm='shared-IPPO-DB5-E10-v1', arm=args.arm, seed=args.seed, workers=args.workers,
         total_timesteps=args.steps, rollout=args.rollout, checkpoint_every=args.checkpoint_every,
         eval_every=args.eval_every, eval_seeds=args.eval_seeds, final_eval_seeds=args.final_eval_seeds, device=args.device,
-        gamma=0.9995, gae_lambda=0.95, learning_rate=0.0005, epochs=5, minibatch=1024,
-        clip=0.2, entropy_coef=0.01, value_coef=1.0, max_grad_norm=0.5, target_kl=0.03,
+        gamma=0.9995, gae_lambda=0.95, learning_rate=args.lr, adam_eps=args.adam_eps, init=args.init, epochs=5, minibatch=1024,
+        clip=0.2, entropy_coef=args.entropy_coef, value_coef=1.0, max_grad_norm=0.5, target_kl=0.03,
         reference=REFERENCE, source=str(SOURCE), source_checkpoint_sha256=sha(SOURCE),
         diagnostic_sha256=sha('results/d7_db5_attack/summary.json'),
         reward='5 * scoring (no shaping, no command rewards) in both arms',
         entropy_schedule='constant .01',
-        curriculum=(CurriculumConfig().to_dict() if args.arm == 'curriculum' else None),
+        curriculum=(curriculum_config.to_dict() if args.arm == 'curriculum' else None), thresholds=args.thresholds,
         exercise_only=('e10_finish' if args.arm == 'finish_only' else None),
         frozen_pool=[list(p) for p in FROZEN_POOL],
         players=4, scenario='5_vs_5', feature_normalization='LayerNorm114', popart_beta=0.99999,
@@ -196,13 +197,18 @@ def train(args):
         raise RuntimeError('CUDA requested but unavailable')
     device = torch.device(args.device)
     model = DB5Policy().to(device)
-    optimizer = torch.optim.Adam(model.parameters(), lr=cfg['learning_rate'], eps=1e-5)
-    initial = load_checkpoint(SOURCE)['algorithm']
-    model.load_state_dict(initial['model'])
-    optimizer.load_state_dict(initial['optimizer'])
-    controller = CurriculumController(CurriculumConfig()) if args.arm == 'curriculum' else None
+    optimizer = torch.optim.Adam(model.parameters(), lr=cfg['learning_rate'], eps=cfg['adam_eps'])
+    if args.init == 'e8':  # default: continue the E8 weights, Adam state and PopArt
+        initial = load_checkpoint(SOURCE)['algorithm']
+        model.load_state_dict(initial['model'])
+        optimizer.load_state_dict(initial['optimizer'])
+        # load_state_dict also restores the E8 hyperparameters (lr, eps): re-apply this run's.
+        for group in optimizer.param_groups:
+            group['lr'], group['eps'] = cfg['learning_rate'], cfg['adam_eps']
+    # args.init == 'scratch': random init, fresh Adam (diagnostic: can this network learn the task at all?)
+    controller = CurriculumController(curriculum_config) if args.arm == 'curriculum' else None
     exercise_only = 'e10_finish' if args.arm == 'finish_only' else None  # diagnostic arm: 100% of episodes in one exercise
-    full_fraction = CurriculumConfig().full_fraction if controller else (0.0 if exercise_only else 1.0)
+    full_fraction = curriculum_config.full_fraction if controller else (0.0 if exercise_only else 1.0)
     step = updates = 0
     snapshots = []
     best = None
@@ -429,6 +435,11 @@ def main():
     parser.add_argument('--run', type=Path, required=True)
     parser.add_argument('--arm', choices=['control', 'curriculum', 'finish_only'], required=True)
     parser.add_argument('--seed', type=int, default=97)
+    parser.add_argument('--lr', type=float, default=0.0005, help='PPO learning rate (default = E8)')
+    parser.add_argument('--entropy-coef', type=float, default=0.01, help='entropy bonus (default = E8)')
+    parser.add_argument('--adam-eps', type=float, default=1e-5, help='Adam epsilon (default = E8)')
+    parser.add_argument('--thresholds', choices=['v1', 'v2'], default='v1', help='curriculum phase thresholds (v2 = revised after the seed 97 pilot)')
+    parser.add_argument('--init', choices=['e8', 'scratch'], default='e8', help='e8 = continue the E8 checkpoint')
     parser.add_argument('--steps', type=int, default=262144)
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--rollout', type=int, default=256)

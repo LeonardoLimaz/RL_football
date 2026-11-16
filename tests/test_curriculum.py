@@ -142,3 +142,62 @@ def test_stagger_halves_the_batch_composition_swing():
     assert amp(jitter=0.0, stagger=0) > .4
     assert amp(jitter=0.0, stagger=1500) < .35
     assert mean(jitter=0.0, stagger=1500) == pytest.approx(.5, abs=.06)
+
+
+V2 = CurriculumConfig.v2()
+
+
+def test_v2_config_is_valid_and_per_phase():
+    V2.validate()
+    assert V2.advance_threshold(0) == .40 and V2.advance_threshold(1) == .20
+    assert CurriculumConfig().advance_threshold(0) == .60 and CurriculumConfig().advance_threshold(1) == .60
+    with pytest.raises(ValueError):
+        CurriculumConfig(advance_rates=(.4,)).validate()      # needs len(phases) - 1 = 2 entries
+    with pytest.raises(ValueError):
+        CurriculumConfig(regress_zero_episodes=-1).validate()
+
+
+def test_v2_advances_with_the_lower_per_phase_rates():
+    c = CurriculumController(V2)
+    for k in range(40):
+        c.observe(dict(scenario='e10_finish', score=[int(k < 17), 0]))   # 17/40 = 0.425 >= 0.40
+    assert c.phase == 1 and c.transitions[-1]['reason'] == 'advance'
+    for k in range(40):
+        c.observe(dict(scenario='e10_approach', score=[int(k < 8), 0]))  # 8/40 = 0.20 >= 0.20
+    assert c.phase == 2
+    old = CurriculumController(CurriculumConfig())
+    for k in range(40):
+        old.observe(dict(scenario='e10_finish', score=[int(k < 17), 0]))
+    assert old.phase == 0                                               # v1 would not advance at 0.425
+
+
+def test_v2_regresses_only_after_80_goalless_episodes_and_logs_why():
+    c = CurriculumController(V2)
+    c.phase = 1
+    c._reset_windows()
+    event = None
+    for i in range(79):
+        assert c.observe(dict(scenario='e10_approach', score=[0, 0])) is None   # 40 goalless is not enough in v2
+    event = c.observe(dict(scenario='e10_approach', score=[0, 0]))
+    assert event['reason'] == 'exercise_no_goals' and event['goalless_episodes'] == 80 and c.phase == 0
+
+
+def test_v2_a_single_goal_resets_the_goalless_count():
+    c = CurriculumController(V2)
+    c.phase = 1
+    c._reset_windows()
+    for i in range(70):
+        c.observe(dict(scenario='e10_approach', score=[0, 0]))
+    c.observe(dict(scenario='e10_approach', score=[1, 0]))
+    for i in range(40):
+        assert c.observe(dict(scenario='e10_approach', score=[0, 0])) is None
+    assert c.phase == 1
+
+
+def test_v2_state_roundtrip():
+    a = CurriculumController(V2)
+    for i in range(30):
+        a.observe(dict(scenario='e10_finish', score=[i % 5 == 0, 0]))
+    b = CurriculumController(V2)
+    b.load_state_dict(a.state_dict())
+    assert b.state_dict() == a.state_dict()
