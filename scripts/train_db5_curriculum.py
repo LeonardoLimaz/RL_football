@@ -163,7 +163,7 @@ def train(args):
         reward='5 * scoring (no shaping, no command rewards) in both arms',
         entropy_schedule='constant .01',
         curriculum=(curriculum_config.to_dict() if args.arm == 'curriculum' else None), thresholds=args.thresholds,
-        exercise_only=('e10_finish' if args.arm == 'finish_only' else None),
+        exercise_only=(args.exercise if args.arm == 'finish_only' else None), init_checkpoint=(str(args.init_checkpoint) if args.init_checkpoint else None),
         frozen_pool=[list(p) for p in FROZEN_POOL],
         players=4, scenario='5_vs_5', feature_normalization='LayerNorm114', popart_beta=0.99999,
         time_limit='finite-horizon terminal; no cross-match bootstrap',
@@ -205,9 +205,13 @@ def train(args):
         # load_state_dict also restores the E8 hyperparameters (lr, eps): re-apply this run's.
         for group in optimizer.param_groups:
             group['lr'], group['eps'] = cfg['learning_rate'], cfg['adam_eps']
+    elif args.init == 'bc':  # imitation-pretrained actor/critic, fresh Adam
+        if args.init_checkpoint is None:
+            raise ValueError('--init bc needs --init-checkpoint')
+        model.load_state_dict(load_checkpoint(args.init_checkpoint)['algorithm']['model'])
     # args.init == 'scratch': random init, fresh Adam (diagnostic: can this network learn the task at all?)
     controller = CurriculumController(curriculum_config) if args.arm == 'curriculum' else None
-    exercise_only = 'e10_finish' if args.arm == 'finish_only' else None  # diagnostic arm: 100% of episodes in one exercise
+    exercise_only = args.exercise if args.arm == 'finish_only' else None  # diagnostic arm: 100% of episodes in one exercise
     full_fraction = curriculum_config.full_fraction if controller else (0.0 if exercise_only else 1.0)
     step = updates = 0
     snapshots = []
@@ -439,7 +443,9 @@ def main():
     parser.add_argument('--entropy-coef', type=float, default=0.01, help='entropy bonus (default = E8)')
     parser.add_argument('--adam-eps', type=float, default=1e-5, help='Adam epsilon (default = E8)')
     parser.add_argument('--thresholds', choices=['v1', 'v2'], default='v1', help='curriculum phase thresholds (v2 = revised after the seed 97 pilot)')
-    parser.add_argument('--init', choices=['e8', 'scratch'], default='e8', help='e8 = continue the E8 checkpoint')
+    parser.add_argument('--init', choices=['e8', 'scratch', 'bc'], default='e8', help='e8 = continue the E8 checkpoint; bc = start from --init-checkpoint (imitation)')
+    parser.add_argument('--init-checkpoint', type=Path, default=None, help='checkpoint with the imitation-pretrained model (--init bc)')
+    parser.add_argument('--exercise', default='e10_finish', help='exercise used by the finish_only arm')
     parser.add_argument('--steps', type=int, default=262144)
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--rollout', type=int, default=256)

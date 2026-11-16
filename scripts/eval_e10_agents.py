@@ -24,7 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
-EXERCISES = ('e10_finish', 'e10_approach', 'e10_pass')
+EXERCISES = ('e10_easy', 'e10_finish', 'e10_approach', 'e10_pass')
 EXERCISE_SEED = 9_100_000
 GAME_SEED = 9_200_000
 SHOOT_X = 0.70
@@ -59,10 +59,13 @@ def make_agent(spec, seed):
             self.name = name
             self.actions = Counter()
             self.counters = Counter()
+            self.trace = None   # list -> (features, actions) per step, for imitation data
 
         def act(self, observations):
             features = encode_raw(observations)
             actions = [int(a) for a in self.decide(observations, features)]
+            if self.trace is not None:
+                self.trace.append((features.copy(), list(actions)))
             self.actions.update(actions)
             for i, (o, a) in enumerate(zip(observations, actions)):
                 if o['ball_owned_team'] == 0 and o['ball_owned_player'] == o['active']:

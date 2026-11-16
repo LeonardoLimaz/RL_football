@@ -14,6 +14,7 @@ PHASES = {
     0: (.70, 300, True),    # finish: only the keeper defends
     1: (.35, 400, False),   # approach: four active defenders
     2: (.15, 500, False),   # pass under pressure: markers close to the carrier
+    3: (.82, 200, True),    # easy finish: shorter run-up, central lane, only the keeper defends
 }
 
 
@@ -22,7 +23,7 @@ def build(builder, phase):
     rng = random.Random(int(cfg['game_engine_random_seed']) if 'game_engine_random_seed' in cfg else 0)
     ball_x, duration, lazy = PHASES[phase]
     x = ball_x + rng.uniform(-.04, .04)
-    y = rng.uniform(-.25, .25)
+    y = rng.uniform(-.15, .15) if phase == 3 else rng.uniform(-.25, .25)
     c = builder.config()
     c.game_duration = duration
     c.right_team_difficulty = .05
