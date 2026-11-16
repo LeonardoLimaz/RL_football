@@ -42,7 +42,9 @@ def worker(connection, seed, saved=None, full_fraction=1.0, stagger=0):
     try:
         def reset():
             nonlocal episodes, current, counters, scenario
-            exercise = (full_fraction < 1.0 and phase_scenario is not None
+            # full_fraction == 0.0 means exercise-only (diagnostic arm, no full games).
+            exercise = (phase_scenario is not None and full_fraction == 0.0) or (
+                        full_fraction < 1.0 and phase_scenario is not None
                         and next_is_exercise(full_steps, exercise_steps, full_fraction,
                                              (float(rng.uniform(-JITTER, JITTER)) if JITTER else 0.0)))
             scenario = phase_scenario if exercise else FULL_GAME

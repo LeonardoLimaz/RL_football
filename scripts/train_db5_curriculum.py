@@ -162,6 +162,7 @@ def train(args):
         reward='5 * scoring (no shaping, no command rewards) in both arms',
         entropy_schedule='constant .01',
         curriculum=(CurriculumConfig().to_dict() if args.arm == 'curriculum' else None),
+        exercise_only=('e10_finish' if args.arm == 'finish_only' else None),
         frozen_pool=[list(p) for p in FROZEN_POOL],
         players=4, scenario='5_vs_5', feature_normalization='LayerNorm114', popart_beta=0.99999,
         time_limit='finite-horizon terminal; no cross-match bootstrap',
@@ -200,7 +201,8 @@ def train(args):
     model.load_state_dict(initial['model'])
     optimizer.load_state_dict(initial['optimizer'])
     controller = CurriculumController(CurriculumConfig()) if args.arm == 'curriculum' else None
-    full_fraction = CurriculumConfig().full_fraction if controller else 1.0
+    exercise_only = 'e10_finish' if args.arm == 'finish_only' else None  # diagnostic arm: 100% of episodes in one exercise
+    full_fraction = CurriculumConfig().full_fraction if controller else (0.0 if exercise_only else 1.0)
     step = updates = 0
     snapshots = []
     best = None
@@ -258,7 +260,7 @@ def train(args):
             pipes.append(parent); processes.append(process)
         pool_spec = opponent_pool(snapshots, cfg['reference'])
         for pipe in pipes:
-            pipe.send(('init', (pool_spec, controller.scenario if controller else None)))
+            pipe.send(('init', (pool_spec, controller.scenario if controller else exercise_only)))
         features = np.stack([receive(p) for p in pipes])
         rollout_model = deepcopy(model).cpu().eval()
 
@@ -381,9 +383,9 @@ def train(args):
             metrics.update(global_step=step, **{'charts/SPS': length * args.workers / (time.monotonic() - start_update),
                 'db5/agent_samples': step * 4, 'db5/popart_std': model.value_std.item(),
                 'db5/popart_mean': model.value_mean.item(), 'db5/pool_size': len(FROZEN_POOL)})
-            if controller:
-                exercise = [r for r in recent if r['scenario'] != FULL_GAME]
-                metrics.update({'curriculum/phase': controller.phase,
+            exercise = [r for r in recent if r['scenario'] != FULL_GAME]
+            if controller or exercise:
+                metrics.update({'curriculum/phase': controller.phase if controller else 0,
                     'curriculum/exercise_scoring_rate_last100': (float(np.mean([r['score'][0] > r['score'][1] for r in exercise])) if exercise else None),
                     'curriculum/exercise_share_last100': len(exercise) / len(recent) if recent else None})
             # Full-game metrics only: exercises are tracked under curriculum/*.
@@ -425,7 +427,7 @@ def train(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', type=Path, required=True)
-    parser.add_argument('--arm', choices=['control', 'curriculum'], required=True)
+    parser.add_argument('--arm', choices=['control', 'curriculum', 'finish_only'], required=True)
     parser.add_argument('--seed', type=int, default=97)
     parser.add_argument('--steps', type=int, default=262144)
     parser.add_argument('--workers', type=int, default=4)
