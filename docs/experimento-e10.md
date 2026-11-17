@@ -55,7 +55,7 @@ critério de passe**: o sucesso do exercício é marcar.
 
 ## Revisão dos limiares após o piloto (v2, registrada em 16/11/2026)
 
-**Status: proposta registrada; o código ainda tem os valores v1.** A seed 97
+**Status: implementado** (`CurriculumConfig.v2()`, `--thresholds v2`) e usado na rodada de confirmação. A seed 97
 passa a ser declarada **piloto de calibração**: os limiares v2 foram escolhidos
 olhando seus dados e **não podem ser avaliados com ela**. As seeds de
 confirmação serão outras (banco a definir, sem a 97) e os valores v2 devem
@@ -102,8 +102,9 @@ treino, `results/e10/eval_baselines`):
   tem intervalo largo (Wilson 95% em 0,40 com n = 40: ~0,26 a 0,56): as
   transições seguirão ruidosas. Isso é limitação, não correção.
 - Os limiares continuam escolhas de orçamento, não valores ótimos.
-- Não houve demonstrações nem imitação, e o rastreador de eventos V2 não foi
-  aplicado (validado para 1 jogador; adaptá-lo a 4 seria não validado).
+- Quando esta revisão foi escrita, não havia demonstrações nem imitação; elas entraram
+  depois como variante explícita (ver "Imitação" em Resultados). O rastreador de eventos
+  validado é de 1 jogador; a extensão a 4 está descrita em "Detecção de eventos e métricas".
 
 ## Rodada de confirmação (fixada em 16/11/2026, antes dos resultados dos diagnósticos)
 
@@ -134,7 +135,9 @@ exercício. Métrica primária: score contra o builtin. Diferença pareada
 (currículo − controle) por seed, IQM e IC 95% por bootstrap sobre seeds
 (`scripts/aggregate_seeds.py`). **Recomendar** só se a diferença for ≥ +0,05, o
 limite inferior do IC for > 0 e houver ≥ 5 seeds; com menos de 5 seeds o
-resultado é **exploratório**, qualquer que seja o valor. Secundárias: score
+resultado é **exploratório**, qualquer que seja o valor. (O mínimo de 5 seeds vem do
+protocolo de monitoramento, `docs/protocolo-estatistico.md`, e foi adotado aqui como
+referência; a issue #2 **não** o exige: ela pede registrar seeds, incerteza e custos.) Secundárias: score
 amostrando, taxa de gol por exercício, posse avançada, oportunidades e comandos
 de chute. Ao fim, relatar também o resultado negativo.
 
@@ -149,9 +152,28 @@ comuns", que ainda não foi fixado pela equipe. A confirmar com a equipe.
 ## Detecção de eventos e métricas
 
 Nenhum evento premia. Para análise usa-se o contador da arena (`evaluate_match`)
-e, no diagnóstico, o rastreador validado `core/football_events_v2.py`. Pedido
-de passe/chute **não** é passe/chute útil: relate pedidos com posse,
-oportunidades, posse avançada, e só então gols.
+e o rastreador de eventos do D4/D5. Pedido de passe/chute **não** é passe/chute útil:
+relate pedidos com posse, oportunidades, posse avançada, e só então gols.
+
+**Vários jogadores controlados.** O rastreador V1 (`core/football_events.py`, congelado para
+reproduzir E6/D4/D5) registra só o pedido de `before['active']`: com 4 jogadores controlados,
+os pedidos dos outros três seriam ignorados. A subclasse `FootballEventTrackerTeam`
+(`core/football_events_team.py`) registra também os pedidos dos demais antes de chamar o V1;
+a lógica de contato, que usa a bola compartilhada, não muda. O V1 ficou **intacto**; o V2
+(`core/football_events_v2.py`) **não** foi estendido nem usado. Testes: `tests/test_football_events_team.py`
+(os 8 testes antigos do V1 e os do V2 continuam passando).
+
+`scripts/measure_events_e10.py` aplica o detector a jogos 5v5 completos contra o builtin, com
+definições fixadas antes de medir: **contato** = `kick_candidate`; **resultado** = `pass_completed`
+e `goal_credit_candidate`; **passe com vantagem** = passe completo em que a bola avançou ≥ 0,10 em x
+entre o chute e a recepção; **aproximação** = entradas com a posse na zona avançada (x ≥ 0,64 e
+|y| ≤ 0,27) e passos com posse nela. Os eventos são candidatos heurísticos, como no D4.
+**Validação:** de 600 gols marcados pelos agentes imitados e pelo roteirizado, 542 (90%) foram
+creditados a um chute rastreado; contatos ambíguos ficaram em 0 a 0,17 por jogo. Isso sustenta o
+detector para **chutes** com 4 jogadores. Para **passes**, só o agente v2 os gera (ver abaixo) e a
+checagem foi de consistência (comandos, contatos e recepções coerentes), **não** a conferência caso a
+caso com intervenção que o D4 fez. Repetir 6 jogos com a subclasse reproduziu exatamente os eventos
+da primeira medição.
 
 ## Avaliação comum e decisão
 
@@ -165,8 +187,140 @@ oportunidades, posse avançada, e só então gols.
   score contra builtin ≥ **+0,05** (mesma margem da Frente C), limite inferior
   do IC95% > 0, e sem queda > 0,05 contra o E6. Caso contrário **descartar ou
   declarar inconclusivo**, conforme o IC. Resultado negativo conclui a frente.
-- Com menos de 5 seeds por braço o resultado é **exploratório** e o agregador
-  imprime o aviso; o relatório deve dizê-lo.
+- Com menos de 5 seeds por braço o agregador imprime o aviso "exploratório". Esse mínimo
+  é do protocolo de monitoramento, não da issue #2; o relatório deve dizer quantas seeds
+  foram usadas e a incerteza, que é o que a issue pede.
+
+## Resultados (atualizado em 17/11/2026)
+
+Todos os números vêm de arquivos em `results/e10/` e `runs/e10/` (ignorados pelo git). Placar = vitória 1,
+empate 0,5. Intervalos pareados: bootstrap sobre seeds de treino (agregador) ou sobre jogos (piloto).
+
+### 1. Piloto, seed 97 (limiares v1, 262.144 passos por braço)
+Nenhuma política treinada melhorou o E8 nem emitiu comandos de chute ou passe. O currículo ficou na
+fase 0: a melhor taxa de `finish` em 40 episódios foi 0,40 (mistura original) e 0,375 (mistura corrigida),
+contra 0,60 do limiar; o agente de regras faz 0,53. No braço `finish_only`, o sucesso ficou em ~0,21 do início
+ao fim (0,217; 0,199; 0,207 por terços) e a entropia em ~2,4 (2,41 → 2,43). Na época, medi que os pesos do ator
+mudaram 1,7% e os do crítico 21% (medição não repetida).
+
+Score contra o builtin, 24 jogos por checkpoint (`results/e10/eval_baselines`):
+
+| Checkpoint (262.144 passos) | argmax | amostrado |
+|---|---:|---:|
+| E8 (ponto de partida) | 0,375 | 0,062 |
+| Controle | 0,125 | 0,229 |
+| Currículo, mistura original | 0,188 | 0,208 |
+| Currículo, mistura corrigida | 0,417 | 0,208 |
+| `finish_only` | 0,333 | 0,104 |
+
+Taxa de gol por exercício (argmax): todos 0,00 a 0,03 em `finish`, `approach` e `pass`. Runs: `control_seed97`,
+`curriculum_seed97`, `curriculum_fixed_seed97`, `finish_only_seed97`. Uma seed e 24 jogos: diferenças de ±0,1 são ruído.
+
+### 2. Diagnósticos do aprendizado (`finish_only`, seed 97, 262.144 passos)
+Taxa de gol no último quarto: `d1` lr 0,002 → 0,212; `d2` eps 1e-8 → 0,197; `d3` entropia 0,001 → 0,204;
+`d4` do zero → 0,269; `d5` lr + eps → 0,166 (linha de base 0,211). Nenhuma passou de 0,35, então a regra
+fixada valeu os parâmetros do E8 (`results/e10/overnight/setup_decision.json`).
+
+### 3. Confirmação (limiares v2, 524.288 passos por braço, a partir do E8)
+Três das cinco seeds planejadas (113, 167, 211); a 307 não iniciou por causa do limite de 3,8 h. Seeds
+registradas conforme a issue. Score contra o builtin, 24 jogos por seed:
+
+| Modo | Controle | Currículo | Diferença pareada (IC 95%) |
+|---|---:|---:|---|
+| argmax | 0,354 | 0,344 | −0,005 [−0,031, +0,000] |
+| amostrado | 0,125 | 0,062 | −0,062 [−0,188, +0,062] |
+
+Transições (`transitions.jsonl`): seed 113 avançou para `approach` após 805 episódios de `finish` e recuou
+por `exercise_no_goals` depois de 115; seed 167 avançou três vezes e recuou três; seed 211 não saiu de `finish`.
+Episódios de exercício por fase: `approach` 117, 359 e 0; **`pass` nenhum**. Ou seja, a partir do E8 o currículo
+treinou quase só finalização. Runs: `night_{control,curriculum}_seed{113,167,211}`.
+**Não cumpre a regra de decisão** (diferença ≥ +0,05 com IC acima de 0).
+
+### 4. Imitação (variante explícita, issue #2)
+**Origem e licença:** o professor é um agente de regras escrito pelo grupo (`Scripted` em
+`scripts/eval_e10_agents.py`: com a bola, chuta se x ≥ 0,70, senão corre ao gol; sem a bola, vai à bola). Não há
+demonstração humana, dado externo nem licença a registrar. **Não usa recompensa** e não há bônus por comando.
+**Custo e exemplos:** BC (`scripts/imitate_e10.py`), por seed: 200 episódios × 4 exercícios + 16 jogos completos =
+326.488 pares estado-ação (302.040 treino, 24.448 validação; 1.860 descartados por ação indisponível; chute = 1,96%
+das ações), ~4 min de CPU; acerto de validação 0,967. DAgger (`scripts/dagger_e10.py`): 4 iterações (β 0,5; 0,3; 0,1;
+0), conjunto final de 2.464 episódios, ~25 a 30 min de CPU por seed. Nenhum passo de RL nem de simulação de treino.
+
+Score contra o builtin (48 jogos por agente; 5 seeds de imitação com demonstrações novas em cada uma):
+
+| Agente | argmax | amostrado |
+|---|---:|---:|
+| E8 | 0,344 | 0,073 |
+| Agente de regras (professor) | 0,615 | n/a |
+| BC (média; faixa) | 0,606 (0,500–0,698) | 0,581 (0,521–0,646) |
+| DAgger (média; faixa) | 0,656 (0,552–0,781) | 0,625 (0,531–0,677) |
+
+- **BC − E8** (pareado): argmax **+0,268** [+0,175, +0,342]; amostrado **+0,506** [+0,464, +0,557].
+  O IC do E8 é degenerado (um só checkpoint): vale para este E8.
+- **DAgger − BC:** argmax +0,025 [−0,092, +0,228]; amostrado +0,059 [−0,034, +0,098] → **inconclusivo**.
+- Contra `random`: BC e DAgger 1,000; E8 0,833. Contra o oponente reservado (`arena/template`, 24 jogos, só
+  relato, nada foi escolhido por ele): E8 0,000; agente de regras 0,125; BC 0,188 (0,021–0,271); DAgger 0,200 (0,125–0,229).
+- **PPO a partir do BC** (limiares originais do PPO, seed de treino 113, 524.288 passos): piorou o jogo completo. Controle 0,062
+  (argmax) e 0,188 (amostrado); currículo 0,062 e 0,250 (16 jogos). A posse avançada caiu de ~1.300 para 20 no controle; o
+  chute em si foi mantido (20 de 20 oportunidades). O currículo passou por `approach` (772 episódios) e `pass` (2.967) e
+  terminou com 10% e 7% nesses exercícios (30 episódios), contra ~27% do agente de regras.
+
+### 5. Diagnóstico do crítico (`scripts/diagnose_critic.py`, 8 jogos, 96 mil estados)
+O crítico da imitação (treinado só com retornos de exercício) teve variância explicada **−0,32** em jogos completos
+(desvio previsto 2,38 contra 3,60 do retorno real); o crítico do E8 teve −0,05. Com o aquecimento do crítico (ator
+parado nas primeiras atualizações), a variância explicada chegou a 0,5–0,8 no treino. É um indício, não prova, de que
+o crítico novo atrapalhou o PPO anterior.
+
+### 6. PPO conservador (piloto, DAgger seed 401, seed de treino 113, 393.216 passos, 24 jogos por oponente)
+A = aquecimento do crítico (40 atualizações) + lr do ator 5e-5 + entropia 0,001; B = A + âncora de KL (coef. 10).
+Referência: o próprio DAgger seed 401, argmax (0,583 contra o builtin; 0,229 contra o `arena/template`).
+
+| Candidato | vs builtin | diferença pareada [IC 95%] | vs `arena/template` | diferença pareada [IC 95%] |
+|---|---:|---|---:|---|
+| A final, argmax | 0,625 | +0,042 [−0,208, +0,292] | 0,062 | −0,167 [−0,354, +0,021] |
+| B final, argmax | 0,583 | +0,000 [−0,188, +0,208] | 0,167 | −0,062 [−0,250, +0,125] |
+| A final, amostrado | 0,604 | +0,083 [−0,167, +0,333] | 0,229 | −0,042 [−0,271, +0,188] |
+| B final, amostrado | 0,708 | +0,188 [−0,021, +0,396] | 0,167 | −0,104 [−0,333, +0,125] |
+
+**Neutro:** o PPO conservador **preserva** o agente imitado (o PPO anterior o destruía), mas não o melhora; nenhuma
+diferença é distinguível de zero. Seed única. Código do piloto: commit em `results/e10/pilot/code_commit.txt`.
+
+### 7. Aproximação, finalização e passe, medidos com o detector (24 jogos por agente contra o builtin)
+
+| Por jogo | E8 | Regras v1 | BC (média das 5) | DAgger (média das 5) |
+|---|---:|---:|---:|---:|
+| Gols | 0,88 | 1,75 | 1,96 | 1,96 |
+| Gols creditados a chute rastreado | 0,00 | 1,67 | 1,78 | 1,76 |
+| Contatos de chute | 0,0 | 3,9 | 4,5 | 4,0 |
+| Comandos de chute | 0 | 38,8 | 36,2 | 33,8 |
+| **Passes completos** | **0** | **0** | **0** | **0** |
+| Entradas na zona avançada com a bola | 5,3 | 8,6 | 8,6 | 7,7 |
+| Passos com a bola na zona avançada | 118 | 77 | 81 | 68 |
+
+A finalização foi aprendida (o E8 marca 0,88 gols por jogo sem nenhum chute rastreado). **O passe não foi aprendido por
+nenhum agente** (o professor nunca passa). Os agentes imitados entram mais vezes na zona avançada, mas ficam menos tempo nela.
+
+### 8. Agente de regras v2 (`scripts/scripted_e10.py`): passe sob pressão, desvio e apoio
+Por jogo (24 jogos): v2 faz 7,8 comandos de passe, 1,7 contatos, **1,0 passe completo, dos quais 0,83 avançam ≥ 0,10**
+(v1: nenhum). Mas **não é um professor melhor**: gols 1,62 (v1: 1,75), gols sofridos 1,33 (1,58), chutes creditados 1,42 (1,67);
+exercícios (30 episódios): `finish` 0,47 (0,47), `approach` 0,17 (0,27), `pass` 0,13 (0,27); score 0,500 (0,458) contra o builtin
+(dentro do ruído). Pela regra fixada antes ("só imitar o v2 se for melhor"), **a imitação com o v2 não foi refeita**. As regras
+não foram ajustadas olhando esses resultados (seriam os mesmos bancos de avaliação).
+
+### 9. Vídeos de comportamento (`scripts/make_e10_videos.py`, saída em `videos/e10/`, ignorada pelo git)
+Quinze clipes de exercício (E8, agente de regras e DAgger nas mesmas cinco situações, com a faixa "CHUTE") e seis de jogo completo
+(1.000 passos, uma seed). O E8 não chuta em nenhuma situação; o DAgger marca em quatro das cinco e falha de forma
+documentada na quinta (`finish`, seed 9100002). Resumo por clipe em `videos/e10/index.json`. As seeds são do banco de avaliação.
+
+## Conclusão (issue #2)
+
+- **Currículo ofensivo com PPO a partir do E8: descartar.** Diferença pareada −0,005 (argmax) e −0,062 (amostrado) contra o
+  treino direto, 3 seeds, sem melhora em aproximação nem em passe (quase não foram treinadas).
+- **Imitação como variante: recomendar para a finalização.** Ganho de +0,27 (argmax) e +0,51 (amostrado) contra o E8 no
+  score contra o builtin, com custo pequeno e sem recompensa extra. O DAgger não se distingue do BC.
+- **Aproximação e passe: não resolvidos** por currículo, por PPO conservador nem por um professor com regras de passe.
+- **Limite:** contra o oponente reservado o agente imitado faz ~0,2; ele supera o builtin, mas **não** é um agente competitivo
+  sozinho. O valor da frente é o diagnóstico (por que o PPO não chuta) e uma inicialização útil para B e C
+  (`docs/integracao-frentes.md`).
 
 ## Execução e custo
 
@@ -178,6 +332,11 @@ docker compose run --rm gfootball python -m scripts.train_db5_curriculum \
   --run runs/e10/curriculum_seed97 --arm curriculum --seed 97 --steps 262144 --device cpu
 # várias seeds em lote
 SEEDS="97 113 167 211 307" STEPS=524288 bash scripts/run_e10_seeds.sh
+# imitação, DAgger, medições (ver os scripts run_e10_*.sh)
+python -m scripts.imitate_e10 --out runs/e10/bc_seed97 --seed 97 --episodes 200 --full-games 16
+python -m scripts.dagger_e10 --out runs/e10/dagger_seed97 --seed 97
+python -m scripts.measure_events_e10 --out results/e10/events --games 12 --candidate e8=ckpt:...:argmax
+python -m scripts.make_e10_videos --out videos/e10 --only exercises --candidate dagger=ckpt:...:argmax --exercise-seed e10_easy:9100001
 ```
 
 Pausa: `touch RUN/STOP`; retomada: repita o comando após remover o `STOP`.
@@ -194,3 +353,9 @@ runs já iniciados.
   aparecer. Seeds de treino limitadas pelo hardware.
 - O E8 corre para a direita em 95,9% das decisões: se o exercício for resolvido
   correndo, a transferência pode não ocorrer (foi o que se viu no E3/D2).
+- Imitação e piloto conservador: uma seed de treino por configuração do PPO; avaliações com 24 a 48 jogos (±0,1 por placar).
+- O oponente reservado (`arena/template`) é o teste da Frente C: foi medido só para relato, e nenhuma escolha usou esse número.
+- O detector de eventos com 4 jogadores foi checado por consistência e pela fração de gols creditados (90%), não por
+  intervenção caso a caso; para passes só há dados do agente v2.
+- Treino longo, GPU/Spark e o MAPPO dentro da liga da Frente C não foram testados.
+- Nem a issue #1 ("protocolo e orçamento comuns") existe no repositório; a avaliação comum não foi fixada pela equipe.
