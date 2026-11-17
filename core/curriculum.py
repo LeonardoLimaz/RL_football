@@ -189,12 +189,11 @@ class CurriculumController:
 def next_is_exercise(full_steps, exercise_steps, full_fraction, jitter=0.0):
     """Roda um exercício enquanto os jogos completos estão à frente da cota de passos.
 
-        Mantém, a longo prazo, a fração de passos do motor gastos em jogos 5v5 completos
-        perto de ``full_fraction``. ``jitter`` (um deslocamento com sinal, sorteado pelo
-        chamador no RNG do próprio coletor) move o ponto de troca para que coletores com
-        a mesma regra não troquem em sincronia: em sincronia, lotes inteiros do PPO ficam
-        só de exercício ou só de jogo completo (visto no piloto do E10, seed 97).
-
+    Mantém, a longo prazo, a fração de passos do motor gastos em jogos 5v5 completos
+    perto de ``full_fraction``. ``jitter`` (um deslocamento com sinal, sorteado pelo
+    chamador no RNG do próprio coletor) move o ponto de troca para que coletores com
+    a mesma regra não troquem em sincronia: em sincronia, lotes inteiros do PPO ficam
+    só de exercício ou só de jogo completo (visto no piloto do E10, seed 97).
     """
     total = full_steps + exercise_steps
     return total > 0 and full_steps / total >= full_fraction + jitter
