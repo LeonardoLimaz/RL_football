@@ -3,6 +3,7 @@
 Os candidatos são dados como NOME=ESPECIFICAÇÃO:
 
 * ``scripted``                         agente de regras "corre e chuta" (o exercício tem solução?)
+* ``scripted_v2``                      agente de regras v2: também passa sob pressão, desvia e apoia (scripts/scripted_e10.py)
 * ``ckpt:<caminho>.pt:argmax|sample``  checkpoint de treino do DB5, com ações determinísticas ou amostradas
 
     python -m scripts.eval_e10_agents --out results/e10/eval
@@ -109,8 +110,17 @@ def make_agent(spec, seed):
                     return logits.argmax(-1).tolist()
                 return self.torch.multinomial(logits.softmax(-1), 1, generator=self.generator).squeeze(-1).tolist()
 
+    class ScriptedV2(Counting):
+        """Agente de regras v2 (scripts/scripted_e10.py): também passa sob pressão, desvia e apoia."""
+
+        def decide(self, raw, features):
+            from scripts.scripted_e10 import decide_v2
+            return decide_v2(raw)
+
     if spec == 'scripted':
         return Scripted('scripted')
+    if spec == 'scripted_v2':
+        return ScriptedV2('scripted_v2')
     kind, path, mode = spec.split(':')
     if kind != 'ckpt' or mode not in ('argmax', 'sample'):
         raise ValueError(f'Especificação de candidato inválida: {spec}')
