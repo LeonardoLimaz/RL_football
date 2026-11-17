@@ -139,7 +139,7 @@ def run_task(task):
             return dict(kind=kind, scenario=scenario_or_opponent, seed=seed, goals_for=score[0], goals_against=score[1],
                         steps=steps, max_ball_x=best_x, success=int(score[0] > score[1]),
                         counters=dict(agent.counters), actions=dict(agent.actions))
-        opponent = BuiltinAI() if scenario_or_opponent == 'builtin' else arena_agent(scenario_or_opponent, seed=seed + 17)
+        opponent = BuiltinAI() if scenario_or_opponent == 'builtin' else arena_agent(scenario_or_opponent, seed=seed + 17)  # 'random' or a submission folder
         try:
             result = play_match(agent, opponent, seed=seed) if side == 'left' else play_match(opponent, agent, seed=seed)
         finally:
@@ -188,18 +188,20 @@ def main():
     parser.add_argument('--exercise-episodes', type=int, default=40)
     parser.add_argument('--full-games', type=int, default=0, help='seeds per side vs builtin (0 = skip)')
     parser.add_argument('--workers', type=int, default=4)
+    parser.add_argument('--opponent', action='append', default=None, help='game opponent: builtin, random or a submission folder (repeatable; default builtin)')
     args = parser.parse_args()
     candidates = dict(c.split('=', 1) for c in args.candidate)
     tasks = []
     for name, spec in candidates.items():
         for scenario in EXERCISES:
             tasks += [(name, ('exercise', spec, scenario, EXERCISE_SEED + i, 'left')) for i in range(args.exercise_episodes)]
-        tasks += [(name, ('game', spec, 'builtin', GAME_SEED + i, side)) for i in range(args.full_games) for side in ('left', 'right')]
+        tasks += [(name, ('game', spec, opponent, GAME_SEED + i, side)) for opponent in (args.opponent or ['builtin'])
+                  for i in range(args.full_games) for side in ('left', 'right')]
     args.out.mkdir(parents=True, exist_ok=True)
     records = {name: [] for name in candidates}
     pending = []
     for index, (name, task) in enumerate(tasks):
-        cache = args.out / name / f'{task[0]}_{task[2]}_{task[3]}_{task[4]}.json'
+        cache = args.out / name / f"{task[0]}_{task[2].replace('/', '_')}_{task[3]}_{task[4]}.json"
         if cache.exists():
             records[name].append(json.loads(cache.read_text()))
         else:
