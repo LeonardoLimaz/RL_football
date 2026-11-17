@@ -1,5 +1,5 @@
 """Vários jogadores controlados: o comando de cada um conta, e o comportamento com um jogador não muda."""
-from core.football_events import FootballEventTracker
+from core.football_events_team import FootballEventTrackerTeam as FootballEventTracker
 
 
 def state(active, team=0, player=1, ball=(.5, 0, .1), velocity=(0, 0, 0), score=(0, 0)):

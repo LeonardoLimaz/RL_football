@@ -5,7 +5,7 @@
 
 Joga jogos 5v5 completos contra a IA builtin, nos dois lados, com as mesmas seeds de ``eval_e10_agents``.
 Em cada passo, o detector recebe a observação do primeiro jogador controlado e, em ``extra_requests``,
-os pedidos dos outros três (ver ``core/football_events.py``). Definições fixadas ANTES de medir:
+os pedidos dos outros três (ver ``core/football_events_team.py``; o V1 de ``core/football_events.py`` fica intacto). Definições fixadas ANTES de medir:
 
 * **comandos**: passos em que o dono da bola pediu passe (9, 10, 11) ou chute (12);
 * **contatos**: ``kick_candidate`` do detector (o pedido virou toque na bola), por tipo;
@@ -31,13 +31,13 @@ ZONE_X, ZONE_Y = 0.64, 0.27
 def play(task):
     name, spec, seed, side = task
     from arena.match import _make_engine
-    from core.football_events import FootballEventTracker
+    from core.football_events_team import FootballEventTrackerTeam
     from scripts.eval_e10_agents import make_agent
     from scripts.validate_event_counterfactuals import register_fixtures
     register_fixtures()
     agent = make_agent(spec, seed)
     env = _make_engine(4 if side == 'left' else 0, 4 if side == 'right' else 0, seed, '5_vs_5', False, None)
-    tracker = FootballEventTracker()
+    tracker = FootballEventTrackerTeam()
     counts = Counter()
     in_zone = False
     try:

@@ -37,29 +37,7 @@ class FootballEventTracker:
         self.last_pass = None
         self.event_index = 0
 
-    def _register_request(self, before, action, step):
-        """Remember a pass/shot command given by the player ``before['active']`` while near the ball."""
-        cfg = self.config
-        player = int(before['active'])
-        ball = np.asarray(before['ball'][:2], dtype=float)
-        pos = np.asarray(before['left_team'][player], dtype=float)
-        near = float(np.linalg.norm(ball-pos)) <= cfg.contact_distance
-        if int(action) in (9, 10, 11, 12) and near:
-            kind = 'shot' if int(action) == 12 else 'pass'
-            old = self.pending.get(player)
-            if old:
-                old['ambiguous'] |= old['kind'] != kind or old['action'] != int(action)
-                old['request_steps'].append(int(step))
-            else:
-                self.pending[player] = dict(player=player, kind=kind, action=int(action),
-                                            request_steps=[int(step)], ambiguous=False)
-
-    def transition(self, before, action, after, step, done=False, extra_requests=()):
-        """``extra_requests``: (before_i, action_i) of the OTHER controlled players this step.
-
-        The tracker was validated with one controlled player; with several, every controlled
-        player's command is registered here and the contact logic (shared ball) is unchanged.
-        """
+    def transition(self, before, action, after, step, done=False):
         cfg = self.config
         events = []
 
@@ -116,13 +94,22 @@ class FootballEventTracker:
                 emit('flight_unresolved', reason='timeout', **{k:v for k,v in f.items() if k != 'kind'}, kick_kind=f['kind'])
                 self.flight = None
 
+        player = int(before['active'])
         ball = np.asarray(before['ball'][:2], dtype=float)
+        pos = np.asarray(before['left_team'][player], dtype=float)
         pre_owner = owner(before)
+        near = float(np.linalg.norm(ball-pos)) <= cfg.contact_distance
         # Prune even when control has switched; never move a request to the new player.
         self.pending = {p:r for p,r in self.pending.items() if step-r['request_steps'][0] <= cfg.request_window}
-        self._register_request(before, action, step)
-        for other_before, other_action in extra_requests:
-            self._register_request(other_before, other_action, step)
+        if int(action) in (9, 10, 11, 12) and near:
+            kind = 'shot' if int(action) == 12 else 'pass'
+            old = self.pending.get(player)
+            if old:
+                old['ambiguous'] |= old['kind'] != kind or old['action'] != int(action)
+                old['request_steps'].append(int(step))
+            else:
+                self.pending[player] = dict(player=player, kind=kind, action=int(action),
+                                            request_steps=[int(step)], ambiguous=False)
 
         velocity = np.asarray(before['ball_direction'][:2])
         next_velocity = np.asarray(after['ball_direction'][:2])
