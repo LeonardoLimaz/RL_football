@@ -63,7 +63,7 @@ def opponent_pool(snapshots, reference):
     return FROZEN_POOL
 
 
-def update(model, optimizer, obs, actions, old_logp, advantages, returns, cfg):
+def update(model, optimizer, obs, actions, old_logp, advantages, returns, cfg, anchor=None, freeze_actor=False):
     flat = lambda x: x.reshape((-1,) + x.shape[3:])
     obs, actions, old_logp = flat(obs), flat(actions), flat(old_logp)
     adv, targets = advantages.flatten(), returns.flatten()
@@ -85,7 +85,18 @@ def update(model, optimizer, obs, actions, old_logp, advantages, returns, cfg):
                 -adv[ids] * ratio.clamp(1 - cfg['clip'], 1 + cfg['clip'])).mean()
             value_loss = 0.5 * (model.normalized_value(obs[ids]) - targets[ids]).square().mean()
             entropy = dist.entropy().mean()
-            loss = policy_loss + cfg['value_coef'] * value_loss - cfg['entropy_coef'] * entropy
+            if freeze_actor:   # critic warm-up: only the value loss reaches the optimizer, the actor keeps its weights
+                loss = cfg['value_coef'] * value_loss
+            else:
+                loss = policy_loss + cfg['value_coef'] * value_loss - cfg['entropy_coef'] * entropy
+            anchor_kl = torch.zeros(())
+            if anchor is not None and cfg['kl_coef'] > 0:
+                # KL(anchor || current) keeps the policy near the imitation actor; masked actions have probability 0 in both.
+                with torch.no_grad():
+                    anchor_logp = torch.log_softmax(anchor(obs[ids]), -1)
+                anchor_kl = (anchor_logp.exp() * (anchor_logp - torch.log_softmax(model(obs[ids]), -1))).sum(-1).mean()
+                if not freeze_actor:
+                    loss = loss + cfg['kl_coef'] * anchor_kl
             if not torch.isfinite(loss):
                 raise FloatingPointError('Nonfinite PPO loss; last valid checkpoint preserved')
             optimizer.zero_grad(set_to_none=True)
@@ -95,13 +106,13 @@ def update(model, optimizer, obs, actions, old_logp, advantages, returns, cfg):
             with torch.no_grad():
                 kl = ((ratio - 1) - log_ratio).mean().item()
                 metrics.append([value_loss.item(), entropy.item(), kl,
-                                ((ratio - 1).abs() > cfg['clip']).float().mean().item()])
+                                ((ratio - 1).abs() > cfg['clip']).float().mean().item(), float(anchor_kl)])
             if kl > cfg['target_kl']:
                 stop = True
                 break
         if stop:
             break
-    out = dict(zip(('losses/value_loss', 'losses/entropy', 'losses/approx_kl', 'losses/clipfrac'),
+    out = dict(zip(('losses/value_loss', 'losses/entropy', 'losses/approx_kl', 'losses/clipfrac', 'losses/anchor_kl'),
                    np.mean(metrics, axis=0).tolist()))
     out['losses/explained_variance'] = ev
     return out
@@ -156,7 +167,7 @@ def train(args):
     cfg = dict(algorithm='shared-IPPO-DB5-E10-v1', arm=args.arm, seed=args.seed, workers=args.workers,
         total_timesteps=args.steps, rollout=args.rollout, checkpoint_every=args.checkpoint_every,
         eval_every=args.eval_every, eval_seeds=args.eval_seeds, final_eval_seeds=args.final_eval_seeds, device=args.device,
-        gamma=0.9995, gae_lambda=0.95, learning_rate=args.lr, adam_eps=args.adam_eps, init=args.init, epochs=5, minibatch=1024,
+        gamma=0.9995, gae_lambda=0.95, learning_rate=args.lr, adam_eps=args.adam_eps, init=args.init, actor_lr=args.actor_lr, kl_coef=args.kl_coef, freeze_actor_updates=args.freeze_actor_updates, epochs=5, minibatch=1024,
         clip=0.2, entropy_coef=args.entropy_coef, value_coef=1.0, max_grad_norm=0.5, target_kl=0.03,
         reference=REFERENCE, source=str(SOURCE), source_checkpoint_sha256=sha(SOURCE),
         diagnostic_sha256=sha('results/d7_db5_attack/summary.json'),
@@ -197,7 +208,14 @@ def train(args):
         raise RuntimeError('CUDA requested but unavailable')
     device = torch.device(args.device)
     model = DB5Policy().to(device)
-    optimizer = torch.optim.Adam(model.parameters(), lr=cfg['learning_rate'], eps=cfg['adam_eps'])
+    if args.actor_lr is not None:
+        if args.init == 'e8':
+            raise ValueError('--actor-lr needs --init bc or scratch (the E8 optimizer state has a single group)')
+        groups = [dict(params=model.actor.parameters(), lr=args.actor_lr),
+                  dict(params=[p for n, p in model.named_parameters() if not n.startswith('actor.')], lr=cfg['learning_rate'])]
+        optimizer = torch.optim.Adam(groups, eps=cfg['adam_eps'])
+    else:
+        optimizer = torch.optim.Adam(model.parameters(), lr=cfg['learning_rate'], eps=cfg['adam_eps'])
     if args.init == 'e8':  # default: continue the E8 weights, Adam state and PopArt
         initial = load_checkpoint(SOURCE)['algorithm']
         model.load_state_dict(initial['model'])
@@ -209,6 +227,13 @@ def train(args):
         if args.init_checkpoint is None:
             raise ValueError('--init bc needs --init-checkpoint')
         model.load_state_dict(load_checkpoint(args.init_checkpoint)['algorithm']['model'])
+    anchor = None
+    if args.kl_coef > 0:
+        if args.init != 'bc':
+            raise ValueError('--kl-coef anchors to the imitation actor: use --init bc')
+        anchor = deepcopy(model).eval().to(device)
+        for parameter in anchor.parameters():
+            parameter.requires_grad_(False)
     # args.init == 'scratch': random init, fresh Adam (diagnostic: can this network learn the task at all?)
     controller = CurriculumController(curriculum_config) if args.arm == 'curriculum' else None
     exercise_only = args.exercise if args.arm == 'finish_only' else None  # diagnostic arm: 100% of episodes in one exercise
@@ -388,7 +413,8 @@ def train(args):
                     to_tensor(dones).float(), cfg['gamma'], cfg['gae_lambda'])
             update_cfg = cfg
             metrics = update(model, optimizer, to_tensor(observations), to_tensor(actions),
-                             to_tensor(logps), advantages, returns, update_cfg)
+                             to_tensor(logps), advantages, returns, update_cfg, anchor=anchor,
+                             freeze_actor=updates < args.freeze_actor_updates)
             updates += 1
             metrics.update(global_step=step, **{'charts/SPS': length * args.workers / (time.monotonic() - start_update),
                 'db5/agent_samples': step * 4, 'db5/popart_std': model.value_std.item(),
@@ -446,6 +472,9 @@ def main():
     parser.add_argument('--init', choices=['e8', 'scratch', 'bc'], default='e8', help='e8 = continue the E8 checkpoint; bc = start from --init-checkpoint (imitation)')
     parser.add_argument('--init-checkpoint', type=Path, default=None, help='checkpoint with the imitation-pretrained model (--init bc)')
     parser.add_argument('--exercise', default='e10_finish', help='exercise used by the finish_only arm')
+    parser.add_argument('--actor-lr', type=float, default=None, help='separate (lower) actor learning rate; --lr then applies to the critic')
+    parser.add_argument('--kl-coef', type=float, default=0.0, help='weight of KL(imitation actor || current actor); needs --init bc')
+    parser.add_argument('--freeze-actor-updates', type=int, default=0, help='first N PPO updates train the critic only')
     parser.add_argument('--steps', type=int, default=262144)
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--rollout', type=int, default=256)
