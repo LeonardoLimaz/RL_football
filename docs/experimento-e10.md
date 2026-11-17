@@ -223,7 +223,10 @@ fixada valeu os parâmetros do E8 (`results/e10/overnight/setup_decision.json`).
 
 ### 3. Confirmação (limiares v2, 524.288 passos por braço, a partir do E8)
 Três das cinco seeds planejadas (113, 167, 211); a 307 não iniciou por causa do limite de 3,8 h. Seeds
-registradas conforme a issue. Score contra o builtin, 24 jogos por seed:
+registradas conforme a issue. Score contra o builtin, **16 jogos por seed** (8 seeds de jogo × 2 lados).
+**Desvio do protocolo:** a regra fixada acima previa 24 jogos e 40 episódios por exercício; a avaliação da noite
+rodou com 16 jogos (`--full-games 8`) e 30 episódios por exercício, então cada placar tem ruído maior (±0,12).
+A conclusão não muda, mas o desvio fica registrado.
 
 | Modo | Controle | Currículo | Diferença pareada (IC 95%) |
 |---|---:|---:|---|
