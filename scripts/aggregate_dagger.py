@@ -1,4 +1,4 @@
-"""Aggregate the DAgger seed study: DAgger (iteration 4) against BC, paired by seed, plus against E8."""
+"""Agrega o estudo de seeds do DAgger: DAgger (iteração 4) contra o BC, pareado por seed, e também contra o E8."""
 import json
 import sys
 from pathlib import Path

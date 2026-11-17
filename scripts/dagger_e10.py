@@ -1,15 +1,16 @@
-"""DAgger for the E10 imitation: the scripted agent is a function of the state, so it labels any state.
+"""DAgger para a imitação do E10: o agente de regras é uma função do estado, então rotula qualquer estado.
 
     python -m scripts.dagger_e10 --out runs/e10/dagger_seed97 --seed 97
 
-Iteration 0 is plain behaviour cloning on scripted rollouts (as scripts.imitate_e10).
-Iteration k >= 1 rolls out the CURRENT policy (sampled actions; with probability
-beta per player and step the scripted action is executed instead), records every
-visited state labelled with the scripted action, adds it to the pool and
-retrains (warm start).  beta decays 0.5, 0.3, 0.1, 0.0 so the data moves from the
-expert's states to the learner's own.  Demonstrations only; no reward shaping.
+A iteração 0 é clonagem de comportamento simples sobre jogadas do agente de regras
+(como em scripts.imitate_e10). A iteração k >= 1 joga com a política ATUAL (ações
+amostradas; com probabilidade beta, por jogador e por passo, executa-se a ação do
+agente de regras), registra cada estado visitado rotulado com a ação do agente de
+regras, soma ao conjunto e retreina (partida a quente). O beta cai 0,5, 0,3, 0,1, 0,0,
+para os dados irem dos estados do especialista para os do próprio aprendiz. Só
+demonstrações; sem shaping de recompensa.
 
-Each iteration's checkpoint is saved as ``<out>/iter<k>/checkpoint_gs0.pt``.
+O checkpoint de cada iteração é salvo em ``<out>/iter<k>/checkpoint_gs0.pt``.
 """
 import argparse
 from concurrent.futures import ProcessPoolExecutor
@@ -88,7 +89,7 @@ def collect_policy(args, iteration, checkpoint, beta):
         for done, result in enumerate(pool.map(rollout_task, tasks), 1):
             out.append(result)
             if done % 40 == 0:
-                print(f'  rolled out {done}/{len(tasks)}', flush=True)
+                print(f'  jogados {done}/{len(tasks)}', flush=True)
     return out
 
 
@@ -96,8 +97,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--seed', type=int, default=97)
-    parser.add_argument('--episodes', type=int, default=100, help='learner episodes per exercise and iteration')
-    parser.add_argument('--full-games', type=int, default=12, help='learner full games per iteration')
+    parser.add_argument('--episodes', type=int, default=100, help='episódios do aprendiz por exercício e por iteração')
+    parser.add_argument('--full-games', type=int, default=12, help='jogos completos do aprendiz por iteração')
     parser.add_argument('--initial-episodes', type=int, default=200)
     parser.add_argument('--initial-full-games', type=int, default=16)
     parser.add_argument('--iterations', type=int, default=4)
@@ -117,13 +118,13 @@ def main():
         path = save_checkpoint(args.out / f'iter{k}', 0, dict(model=model.state_dict(), config=dict(kind='dagger', iteration=k, seed=args.seed)), checkpoints_to_keep=1)
         last = stats['history'][-1]
         log.append(dict(iteration=k, pool_episodes=len(pool), val_accuracy=last['val_accuracy'], val_shoot_recall=last['val_shoot_recall']))
-        print(f'iteration {k}: pool {len(pool)} episodes, val acc {last["val_accuracy"]:.3f}', flush=True)
+        print(f'iteração {k}: conjunto com {len(pool)} episódios, acerto na validação {last["val_accuracy"]:.3f}', flush=True)
         if k == args.iterations:
             break
         beta = BETAS[min(k, len(BETAS) - 1)]
         new = collect_policy(args, k + 1, path, beta)
         rates = {s: float(np.mean([r['score'][0] > r['score'][1] for r in new if r['name'] == s])) for s in SCENARIOS}
-        print(f'  learner rollouts (beta {beta}) scoring rate: {rates}', flush=True)
+        print(f'  jogadas do aprendiz (beta {beta}), taxa de gols: {rates}', flush=True)
         log[-1].update(next_beta=beta, next_rollout_scoring=rates)
         pool += new
         model, stats = train_bc(pool, args, init=model.state_dict(), epochs=args.later_epochs)

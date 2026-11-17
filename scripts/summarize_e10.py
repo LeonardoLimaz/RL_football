@@ -1,4 +1,4 @@
-"""Tables for the E10 report from eval_e10_agents and Frente C panel outputs."""
+"""Tabelas do relatório do E10, a partir das saídas de eval_e10_agents e do painel da Frente C."""
 import argparse
 import json
 from pathlib import Path

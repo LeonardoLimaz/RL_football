@@ -1,7 +1,7 @@
-"""E10 collector: E9 worker without shaping, with curriculum exercises mixed into 5v5.
+"""Coletor do E10: o worker do E9 sem shaping, com exercícios do currículo misturados ao 5v5.
 
-Evaluation reuses the E9 arena counters unchanged (``evaluate_match``), so both
-arms are scored by the same code.  Rewards are ``5 * scoring`` only.
+A avaliação reutiliza, sem alteração, os contadores da arena do E9 (``evaluate_match``),
+então os dois braços são pontuados pelo mesmo código. A recompensa é só ``5 * scoring``.
 """
 import traceback
 
@@ -10,17 +10,19 @@ import torch
 
 from core.curriculum import FULL_GAME, next_is_exercise
 from core.db5_encoder import encode_raw
-from scripts.db5_attack_runtime import evaluate_match  # noqa: F401  (re-exported)
+from scripts.db5_attack_runtime import evaluate_match  # noqa: F401  (reexportado)
 
 
-JITTER = 0.0  # quota jitter biases the long-run share (sim: 0.15 -> 36% instead of 50%); stagger alone halves the swing
+JITTER = 0.0  # o jitter na cota enviesa a fração de longo prazo (simulação: 0,15 -> 36% em vez de 50%); só o stagger já reduz pela metade a oscilação
 
 
 def worker(connection, seed, saved=None, full_fraction=1.0, stagger=0):
-    """One engine per scenario per process. Partial matches restart on resume.
+    """Um motor por cenário por processo. Partidas parciais recomeçam ao retomar.
 
-    ``stagger`` is a deterministic head start (in engine steps of full-game
-    credit) that puts workers at different points of the exercise/full cycle.
+        ``stagger`` é uma vantagem inicial determinística (em passos do motor, como crédito
+        de jogo completo) que coloca os coletores em pontos diferentes do ciclo
+        exercício/jogo completo.
+
     """
     torch.set_num_threads(1)
     from envs.custom_envs.gfootball import GFootballEnv
@@ -42,7 +44,7 @@ def worker(connection, seed, saved=None, full_fraction=1.0, stagger=0):
     try:
         def reset():
             nonlocal episodes, current, counters, scenario
-            # full_fraction == 0.0 means exercise-only (diagnostic arm, no full games).
+            # full_fraction == 0.0 significa só exercício (braço de diagnóstico, sem jogos completos).
             exercise = (phase_scenario is not None and full_fraction == 0.0) or (
                         full_fraction < 1.0 and phase_scenario is not None
                         and next_is_exercise(full_steps, exercise_steps, full_fraction,
@@ -52,7 +54,7 @@ def worker(connection, seed, saved=None, full_fraction=1.0, stagger=0):
                 choices, probabilities = zip(*pool)
                 current = str(rng.choice(choices, p=probabilities))
             else:
-                current = 'builtin'  # exercises are played against the engine AI
+                current = 'builtin'  # os exercícios são jogados contra a IA do motor
             if scenario not in envs:
                 envs[scenario] = GFootballEnv(scenario, rewards='scoring', controlled_players=4, opponent=current)
             else:
@@ -72,7 +74,7 @@ def worker(connection, seed, saved=None, full_fraction=1.0, stagger=0):
                 pool = payload
                 connection.send(True)
             elif command == 'phase':
-                phase_scenario = payload  # takes effect at the next episode boundary
+                phase_scenario = payload  # vale a partir do próximo fim de episódio
                 connection.send(True)
             elif command == 'state':
                 connection.send(dict(rng=rng.bit_generator.state, episodes=episodes,

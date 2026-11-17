@@ -1,12 +1,12 @@
-"""Unattended E10 confirmation round (see docs/experimento-e10.md, 'Rodada de confirmação').
+"""Rodada de confirmação do E10 sem supervisão (ver docs/experimento-e10.md, 'Rodada de confirmação').
 
-Steps, all decided in advance:
- 1. wait for the diagnostics (logs/e10_diagnostics.log contains DIAG_DONE);
- 2. pick the training setup by the fixed rule (best diagnostic >= 0.35 else E8 defaults);
- 3. per seed, train control and curriculum (thresholds v2) side by side, until DEADLINE_H;
- 4. evaluate the final checkpoints (argmax and sampled) and aggregate across seeds.
+Etapas, todas decididas de antemão:
+ 1. espera os diagnósticos (logs/e10_diagnostics.log contém DIAG_DONE);
+ 2. escolhe a configuração de treino pela regra fixa (melhor diagnóstico >= 0,35; senão, padrão do E8);
+ 3. por seed, treina controle e currículo (limiares v2) lado a lado, até DEADLINE_H;
+ 4. avalia os checkpoints finais (argmax e amostrado) e agrega entre seeds.
 
-Local only: this script never pushes and never touches GitHub.
+Só local: este script nunca faz push nem mexe no GitHub.
 """
 import json
 import subprocess
@@ -20,10 +20,10 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'results/e10/overnight'
 SEEDS = [113, 167, 211, 307, 401]
 STEPS = 524288
-DEADLINE_H = 3.8           # no new seed pair is started after this many hours
-THRESHOLD = 0.35           # fixed selection rule (docs/experimento-e10.md)
+DEADLINE_H = 3.8  # nenhum par novo de seeds começa depois desta quantidade de horas
+THRESHOLD = 0.35  # regra de seleção fixa (docs/experimento-e10.md)
 BASELINE = 0.211
-DIAGS = {                  # run name -> trainer flags
+DIAGS = {  # nome do run -> flags do treinador
     'd1_lr2e-3': ['--lr', '0.002'],
     'd2_eps1e-8': ['--adam-eps', '1e-8'],
     'd3_ent1e-3': ['--entropy-coef', '0.001'],
@@ -140,7 +140,7 @@ def main():
         try:
             if run_pair(seed, setup):
                 finished.append(seed)
-        except Exception as exc:  # keep going with the next seed
+        except Exception as exc:  # segue para a próxima seed
             log(f'seed {seed} failed: {exc!r}')
     log(f'finished seeds: {finished}')
     if finished:

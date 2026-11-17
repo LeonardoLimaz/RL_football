@@ -1,20 +1,23 @@
-"""Behaviour videos for the E10 report: the same situations played by different agents.
+"""Vídeos de comportamento para o relatório do E10: as mesmas situações jogadas por agentes diferentes.
 
-    python -m scripts.make_e10_videos --out videos/e10 --exercise-seed e10_easy:9100001 ... \
+    python -m scripts.make_e10_videos --out videos/e10 --exercise-seed e10_easy:9100001 ...
         --candidate e8=ckpt:...:argmax --candidate dagger=ckpt:...:argmax
 
-* exercise clips: one engine episode per (candidate, scenario, seed), rendered frame by frame, with a
-  caption (agent, scenario, seed) and a red "CHUTE" banner for 8 frames after any shot command;
-* game clips (``--game-clip``): the first ``--game-steps`` steps of a full match vs an opponent
-  (``builtin``, ``random`` or a submission folder), rendered by ``arena.match.play_match``.
+* clipes de exercício: um episódio do motor por (candidato, cenário, seed), renderizado quadro a
+  quadro, com legenda (agente, cenário, seed) e uma faixa vermelha "CHUTE" por 8 quadros depois de
+  qualquer comando de chute;
+* clipes de jogo (``--game-clip``): os primeiros ``--game-steps`` passos de uma partida completa
+  contra um oponente (``builtin``, ``random`` ou uma pasta de submissão), renderizados por
+  ``arena.match.play_match``.
 
-Same low-level recipe as the earlier diagnostic renderers (``scripts/render_event_validation.py``,
-``scripts/diagnose_e6_shots.py``: ``arena.match._make_engine`` with render on, ``imageio`` writer, PIL
-caption), but it plays a live agent instead of replaying recorded actions.
+Mesma receita de baixo nível dos renderizadores de diagnóstico anteriores
+(``scripts/render_event_validation.py``, ``scripts/diagnose_e6_shots.py``: ``arena.match._make_engine``
+com render ligado, gravador ``imageio`` e legenda com PIL), mas joga um agente ao vivo em vez de
+reproduzir ações gravadas.
 
-Seeds come from the evaluation bank (see ``scripts/eval_e10_agents.py``), so every clip can be matched
-to a cached evaluation record.  Rendering uses software GL (~10 steps/s).  ``index.json`` lists every
-clip with its outcome and shot-command count.
+As seeds vêm do banco de avaliação (ver ``scripts/eval_e10_agents.py``), então cada clipe pode ser
+ligado a um registro de avaliação em cache. A renderização usa GL por software (~10 passos/s).
+``index.json`` lista cada clipe com o resultado e a contagem de comandos de chute.
 """
 import argparse
 import json
@@ -61,7 +64,7 @@ def exercise_clip(name, spec, scenario, seed, path):
             frame = np.asarray(env.render(mode='rgb_array'), dtype=np.uint8)
             writer.append_data(caption(frame, [f'{name}  |  {scenario}  |  seed {seed}', f'passo {step}'], step - last_shot <= 8))
         score = [int(v) for v in obs[0]['score']]
-        for _ in range(10):   # hold the last frame so the result is visible
+        for _ in range(10):  # segura o último quadro para o resultado ficar visível
             writer.append_data(caption(frame, [f'{name}  |  {scenario}  |  seed {seed}', f'fim: {score[0]}-{score[1]}'], False))
     finally:
         writer.close(); env.close(); agent.close()

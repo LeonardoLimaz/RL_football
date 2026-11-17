@@ -1,7 +1,7 @@
-"""E9: paired continuation from E8; bounded attack potential and entropy schedule.
+"""E10: continuação pareada a partir do E8, com currículo ofensivo (Frente A).
 
 python -m scripts.train_db5_curriculum --run runs/e10/control_seed97 --arm control
-Touch RUN/STOP to pause after an update; remove it and repeat command to resume.
+Crie RUN/STOP para pausar depois de uma atualização; remova-o e repita o comando para retomar.
 """
 import argparse
 from collections import deque
@@ -40,7 +40,7 @@ class PauseRequested(Exception):
 
 @contextmanager
 def lock_run(run):
-    import fcntl  # Football training runs in the Linux Docker image.
+    import fcntl  # O treino de futebol roda na imagem Docker Linux.
     with (run / '.lock').open('a+b') as stream:
         fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
         try:
@@ -51,7 +51,7 @@ def lock_run(run):
 
 def receive(pipe):
     if not pipe.poll(120):
-        raise TimeoutError('Football worker did not reply within 120 seconds')
+        raise TimeoutError('O coletor de futebol não respondeu em 120 segundos')
     value = pipe.recv()
     if isinstance(value, dict) and 'error' in value:
         raise RuntimeError(value['error'])
@@ -59,7 +59,7 @@ def receive(pipe):
 
 
 def opponent_pool(snapshots, reference):
-    # Identical, frozen opponents in both arms; population drift cannot confound rewards.
+    # Oponentes idênticos e congelados nos dois braços; a deriva da população não pode confundir as recompensas.
     return FROZEN_POOL
 
 
@@ -68,7 +68,7 @@ def update(model, optimizer, obs, actions, old_logp, advantages, returns, cfg, a
     obs, actions, old_logp = flat(obs), flat(actions), flat(old_logp)
     adv, targets = advantages.flatten(), returns.flatten()
     with torch.no_grad():
-        # Physical-scale critic quality on this batch, before any update.
+        # Qualidade do crítico na escala física neste lote, antes de qualquer atualização.
         ev = explained_variance(model.value(obs), targets)
     model.update_popart(targets, optimizer)
     targets = (targets - model.value_mean) / model.value_std
@@ -85,20 +85,20 @@ def update(model, optimizer, obs, actions, old_logp, advantages, returns, cfg, a
                 -adv[ids] * ratio.clamp(1 - cfg['clip'], 1 + cfg['clip'])).mean()
             value_loss = 0.5 * (model.normalized_value(obs[ids]) - targets[ids]).square().mean()
             entropy = dist.entropy().mean()
-            if freeze_actor:   # critic warm-up: only the value loss reaches the optimizer, the actor keeps its weights
+            if freeze_actor:  # aquecimento do crítico: só a perda de valor chega ao otimizador, o ator mantém os pesos
                 loss = cfg['value_coef'] * value_loss
             else:
                 loss = policy_loss + cfg['value_coef'] * value_loss - cfg['entropy_coef'] * entropy
             anchor_kl = torch.zeros(())
             if anchor is not None and cfg['kl_coef'] > 0:
-                # KL(anchor || current) keeps the policy near the imitation actor; masked actions have probability 0 in both.
+                # KL(âncora || atual) mantém a política perto do ator imitado; ações mascaradas têm probabilidade 0 nos dois.
                 with torch.no_grad():
                     anchor_logp = torch.log_softmax(anchor(obs[ids]), -1)
                 anchor_kl = (anchor_logp.exp() * (anchor_logp - torch.log_softmax(model(obs[ids]), -1))).sum(-1).mean()
                 if not freeze_actor:
                     loss = loss + cfg['kl_coef'] * anchor_kl
             if not torch.isfinite(loss):
-                raise FloatingPointError('Nonfinite PPO loss; last valid checkpoint preserved')
+                raise FloatingPointError('Perda do PPO não finita; o último checkpoint válido foi preservado')
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), cfg['max_grad_norm'], error_if_nonfinite=True)
@@ -193,50 +193,50 @@ def train(args):
     config_path = run / 'config.yml'
     if config_path.exists():
         if yaml.safe_load(config_path.read_text()) != cfg:
-            raise ValueError('Run configuration/source changed: use a new run directory')
+            raise ValueError('A configuração ou o código do run mudou: use um novo diretório de run')
     else:
         config_path.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding='utf-8')
     if (run / 'STOP').exists():
-        print('STOP exists; remove it explicitly to resume.', flush=True)
+        print('STOP existe; remova-o explicitamente para retomar.', flush=True)
         return
     if (run / 'status.json').exists() and json.loads((run / 'status.json').read_text()).get('state') == 'completed':
-        print('Run already completed; results preserved.', flush=True)
+        print('Run já concluído; resultados preservados.', flush=True)
         return
     torch.set_num_threads(1)
     random.seed(args.seed); np.random.seed(args.seed); torch.manual_seed(args.seed)
     if args.device == 'cuda' and not torch.cuda.is_available():
-        raise RuntimeError('CUDA requested but unavailable')
+        raise RuntimeError('CUDA pedido, mas indisponível')
     device = torch.device(args.device)
     model = DB5Policy().to(device)
     if args.actor_lr is not None:
         if args.init == 'e8':
-            raise ValueError('--actor-lr needs --init bc or scratch (the E8 optimizer state has a single group)')
+            raise ValueError('--actor-lr exige --init bc ou scratch (o estado do otimizador do E8 tem um só grupo)')
         groups = [dict(params=model.actor.parameters(), lr=args.actor_lr),
                   dict(params=[p for n, p in model.named_parameters() if not n.startswith('actor.')], lr=cfg['learning_rate'])]
         optimizer = torch.optim.Adam(groups, eps=cfg['adam_eps'])
     else:
         optimizer = torch.optim.Adam(model.parameters(), lr=cfg['learning_rate'], eps=cfg['adam_eps'])
-    if args.init == 'e8':  # default: continue the E8 weights, Adam state and PopArt
+    if args.init == 'e8':  # padrão: continua com os pesos, o estado do Adam e o PopArt do E8
         initial = load_checkpoint(SOURCE)['algorithm']
         model.load_state_dict(initial['model'])
         optimizer.load_state_dict(initial['optimizer'])
-        # load_state_dict also restores the E8 hyperparameters (lr, eps): re-apply this run's.
+        # load_state_dict também restaura os hiperparâmetros do E8 (lr, eps): reaplica os deste run.
         for group in optimizer.param_groups:
             group['lr'], group['eps'] = cfg['learning_rate'], cfg['adam_eps']
-    elif args.init == 'bc':  # imitation-pretrained actor/critic, fresh Adam
+    elif args.init == 'bc':  # ator e crítico pré-treinados por imitação, Adam novo
         if args.init_checkpoint is None:
-            raise ValueError('--init bc needs --init-checkpoint')
+            raise ValueError('--init bc exige --init-checkpoint')
         model.load_state_dict(load_checkpoint(args.init_checkpoint)['algorithm']['model'])
     anchor = None
     if args.kl_coef > 0:
         if args.init != 'bc':
-            raise ValueError('--kl-coef anchors to the imitation actor: use --init bc')
+            raise ValueError('--kl-coef ancora no ator imitado: use --init bc')
         anchor = deepcopy(model).eval().to(device)
         for parameter in anchor.parameters():
             parameter.requires_grad_(False)
-    # args.init == 'scratch': random init, fresh Adam (diagnostic: can this network learn the task at all?)
+    # args.init == 'scratch': inicialização aleatória, Adam novo (diagnóstico: esta rede consegue aprender a tarefa?)
     controller = CurriculumController(curriculum_config) if args.arm == 'curriculum' else None
-    exercise_only = args.exercise if args.arm == 'finish_only' else None  # diagnostic arm: 100% of episodes in one exercise
+    exercise_only = args.exercise if args.arm == 'finish_only' else None  # braço de diagnóstico: 100% dos episódios em um exercício
     full_fraction = curriculum_config.full_fraction if controller else (0.0 if exercise_only else 1.0)
     step = updates = 0
     snapshots = []
@@ -254,7 +254,7 @@ def train(args):
         saved = load_checkpoint(checkpoint)
         state = saved['algorithm']
         if state['config'] != cfg:
-            raise ValueError('Checkpoint/config mismatch')
+            raise ValueError('Checkpoint e configuração não combinam')
         model.load_state_dict(state['model'])
         optimizer.load_state_dict(state['optimizer'])
         apply_rng_state(saved['rng'], cuda=device.type == 'cuda')
@@ -265,7 +265,7 @@ def train(args):
         if controller:
             controller.load_state_dict(state['curriculum'])
         last_save = step
-        # Remove only uncommitted log tails from this run, not historical runs.
+        # Remove só as caudas não confirmadas dos logs deste run, não de runs históricos.
         for filename in ('metrics.jsonl', 'episodes.jsonl'):
             path = run / filename
             if path.exists():
@@ -314,7 +314,7 @@ def train(args):
                 import shutil
                 destination = run / 'milestones' / checkpoint.name
                 destination.parent.mkdir(exist_ok=True)
-                # A milestone is never overwritten with later state at the same step.
+                # Um marco nunca é sobrescrito com estado posterior no mesmo passo.
                 if not destination.exists():
                     shutil.copyfile(checkpoint, destination)
             last_save = step
@@ -354,7 +354,7 @@ def train(args):
                     (run / 'STOP').write_text('Two consecutive severe 5v5 regressions. Review before resuming.')
                     status('paused', reason='severe_regression'); return
                 if step >= args.steps:
-                    # Independent held-out seeds; choose only on the earlier validation bank.
+                    # Seeds independentes reservadas; escolhe só pelo banco de validação anterior.
                     gate(run, best, str(folder) if best != str(folder) else None, cfg, step, status, final=True)
                     from arena.check import run_check
                     from dataclasses import asdict
@@ -362,7 +362,7 @@ def train(args):
                     atomic_write_json(run / 'final_check.json', dict(verdict='PASS' if report.passed else 'FAIL',
                         findings=[asdict(f) for f in report.findings], matches=report.matches))
                     if not report.passed:
-                        raise RuntimeError('Selected submission failed final arena.check')
+                        raise RuntimeError('A submissão selecionada falhou no arena.check final')
                     if controller:
                         atomic_write_json(run / 'curriculum_summary.json', dict(controller.summary(),
                             config=controller.config.to_dict(), transitions_log=controller.transitions))
@@ -371,7 +371,7 @@ def train(args):
             start_update = time.monotonic()
             rollout_model.load_state_dict(model.state_dict())
             observations, actions, logps, rewards, values, dones = [], [], [], [], [], []
-            # Count actual engine transitions, not the four player samples.
+            # Conta as transições reais do motor, não as quatro amostras de jogador.
             length = min(args.rollout, max(1, (args.steps - step + args.workers - 1) // args.workers))
             for _ in range(length):
                 tensor = torch.from_numpy(features)
@@ -424,7 +424,7 @@ def train(args):
                 metrics.update({'curriculum/phase': controller.phase if controller else 0,
                     'curriculum/exercise_scoring_rate_last100': (float(np.mean([r['score'][0] > r['score'][1] for r in exercise])) if exercise else None),
                     'curriculum/exercise_share_last100': len(exercise) / len(recent) if recent else None})
-            # Full-game metrics only: exercises are tracked under curriculum/*.
+            # Só métricas de jogo completo: os exercícios ficam em curriculum/*.
             stats = [r for r in recent if r['scenario'] == FULL_GAME]
             if stats:
                 scores = [r['score'][0] - r['score'][1] for r in stats]
@@ -465,16 +465,16 @@ def main():
     parser.add_argument('--run', type=Path, required=True)
     parser.add_argument('--arm', choices=['control', 'curriculum', 'finish_only'], required=True)
     parser.add_argument('--seed', type=int, default=97)
-    parser.add_argument('--lr', type=float, default=0.0005, help='PPO learning rate (default = E8)')
-    parser.add_argument('--entropy-coef', type=float, default=0.01, help='entropy bonus (default = E8)')
-    parser.add_argument('--adam-eps', type=float, default=1e-5, help='Adam epsilon (default = E8)')
-    parser.add_argument('--thresholds', choices=['v1', 'v2'], default='v1', help='curriculum phase thresholds (v2 = revised after the seed 97 pilot)')
-    parser.add_argument('--init', choices=['e8', 'scratch', 'bc'], default='e8', help='e8 = continue the E8 checkpoint; bc = start from --init-checkpoint (imitation)')
-    parser.add_argument('--init-checkpoint', type=Path, default=None, help='checkpoint with the imitation-pretrained model (--init bc)')
-    parser.add_argument('--exercise', default='e10_finish', help='exercise used by the finish_only arm')
-    parser.add_argument('--actor-lr', type=float, default=None, help='separate (lower) actor learning rate; --lr then applies to the critic')
-    parser.add_argument('--kl-coef', type=float, default=0.0, help='weight of KL(imitation actor || current actor); needs --init bc')
-    parser.add_argument('--freeze-actor-updates', type=int, default=0, help='first N PPO updates train the critic only')
+    parser.add_argument('--lr', type=float, default=0.0005, help='taxa de aprendizado do PPO (padrão = E8)')
+    parser.add_argument('--entropy-coef', type=float, default=0.01, help='bônus de entropia (padrão = E8)')
+    parser.add_argument('--adam-eps', type=float, default=1e-5, help='epsilon do Adam (padrão = E8)')
+    parser.add_argument('--thresholds', choices=['v1', 'v2'], default='v1', help='limiares das fases do currículo (v2 = revisados depois do piloto da seed 97)')
+    parser.add_argument('--init', choices=['e8', 'scratch', 'bc'], default='e8', help='e8 = continua o checkpoint do E8; bc = parte de --init-checkpoint (imitação)')
+    parser.add_argument('--init-checkpoint', type=Path, default=None, help='checkpoint com o modelo pré-treinado por imitação (--init bc)')
+    parser.add_argument('--exercise', default='e10_finish', help='exercício usado pelo braço finish_only')
+    parser.add_argument('--actor-lr', type=float, default=None, help='taxa de aprendizado do ator, separada (menor); --lr passa a valer só para o crítico')
+    parser.add_argument('--kl-coef', type=float, default=0.0, help='peso do KL(ator imitado || ator atual); exige --init bc')
+    parser.add_argument('--freeze-actor-updates', type=int, default=0, help='as N primeiras atualizações do PPO treinam só o crítico')
     parser.add_argument('--steps', type=int, default=262144)
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--rollout', type=int, default=256)
@@ -484,7 +484,7 @@ def main():
     parser.add_argument('--checkpoint-every', type=int, default=16384)
     parser.add_argument('--device', choices=['cpu', 'cuda'], default='cuda')
     parser.add_argument('--pause-after-updates', type=int, default=0,
-                        help='Operational pause for resume checks; does not change training configuration')
+                        help='Pausa operacional para testar a retomada; não muda a configuração do treino')
     args = parser.parse_args()
     for key in ('steps', 'workers', 'rollout', 'eval_every', 'eval_seeds', 'final_eval_seeds', 'checkpoint_every'):
         if getattr(args, key) < 1:

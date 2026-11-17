@@ -1,20 +1,21 @@
-"""E10 curriculum exercises in the 5v5 interface: 4 controlled attackers + keeper.
+"""Exercícios do currículo E10 na interface 5v5: 4 atacantes controlados + goleiro.
 
-Same team shape as ``5_vs_5`` (uncontrollable keepers, four outfield players per
-side) so the DB5 encoder, masks and policy are unchanged.  Rewards stay
-``scoring``; nothing here rewards commands.  Right-team coordinates are
-mirrored by the engine: right-frame (-x, -y) is world (x, y).
+Mesmo formato de time do ``5_vs_5`` (goleiros não controláveis, quatro jogadores de
+linha por lado), de modo que o codificador DB5, as máscaras e a política não mudam.
+A recompensa continua ``scoring``; nada aqui premia comandos. As coordenadas do
+time da direita são espelhadas pelo motor: no referencial da direita, (-x, -y)
+corresponde ao mundo (x, y).
 """
 import random
 from gfootball.scenarios import (Team, e_PlayerRole_GK, e_PlayerRole_RM, e_PlayerRole_CF,
                                  e_PlayerRole_LB, e_PlayerRole_CB)
 
-# phase -> (ball_x, duration, defenders_lazy)
+# fase -> (x_da_bola, duração, defensores_parados)
 PHASES = {
-    0: (.70, 300, True),    # finish: only the keeper defends
-    1: (.35, 400, False),   # approach: four active defenders
-    2: (.15, 500, False),   # pass under pressure: markers close to the carrier
-    3: (.82, 200, True),    # easy finish: shorter run-up, central lane, only the keeper defends
+    0: (.70, 300, True),  # finish: só o goleiro defende
+    1: (.35, 400, False),  # approach: quatro defensores ativos
+    2: (.15, 500, False),  # passe sob pressão: marcadores perto de quem conduz a bola
+    3: (.82, 200, True),  # finalização fácil: corrida menor, faixa central, só o goleiro defende
 }
 
 
@@ -43,14 +44,14 @@ def build(builder, phase):
     builder.SetTeam(Team.e_Right)
     builder.AddPlayer(-1., 0., e_PlayerRole_GK, controllable=False)
     if lazy:
-        # Parked behind the play: pressure-free finishing against the keeper only.
+        # Parados atrás da jogada: finalização sem pressão, só contra o goleiro.
         for dy, role in ((-.3, e_PlayerRole_RM), (-.1, e_PlayerRole_CF), (.1, e_PlayerRole_LB), (.3, e_PlayerRole_CB)):
             builder.AddPlayer(.5, dy, role, lazy=True)
     else:
-        # Defenders given in WORLD coordinates (ball side = ball_x), then mirrored.
-        if phase == 1:   # approach: a defensive line ahead of the ball
+        # Defensores dados em coordenadas do MUNDO (lado da bola = ball_x), depois espelhados.
+        if phase == 1:  # approach: linha defensiva à frente da bola
             world = ((x + .25, y), (x + .30, -y), (x + .40, 0.), (x + .20, y * .5))
-        else:            # pass under pressure: two markers on the carrier
+        else:  # passe sob pressão: dois marcadores em cima de quem conduz a bola
             world = ((x + .08, y + .03), (x + .05, y - .12), (x + .20, 0.), (x + .30, -y))
         roles = (e_PlayerRole_CB, e_PlayerRole_LB, e_PlayerRole_RM, e_PlayerRole_CF)
         for (wx, wy), role in zip(world, roles):

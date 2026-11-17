@@ -1,7 +1,7 @@
-"""Aggregate the BC seed study: per-seed score vs builtin, paired against the fixed E8 policy.
+"""Agrega o estudo de seeds do BC: placar por seed contra o builtin, pareado com a política E8 fixa.
 
-E8 is one deterministic checkpoint, so its score is repeated for every seed and the
-paired difference is BC_seed - E8 on the same game seeds. Bootstrap is over BC seeds.
+O E8 é um único checkpoint determinístico, então o placar dele se repete em todas as seeds e a
+diferença pareada é BC_seed - E8 nas mesmas sementes de jogo. O bootstrap é sobre as seeds do BC.
 """
 import json
 import sys

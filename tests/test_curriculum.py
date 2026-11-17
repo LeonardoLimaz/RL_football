@@ -40,13 +40,13 @@ def test_windows_restart_after_transition():
     c = CurriculumController(CFG)
     ex(c, 1, 4)
     assert c.phase == 1
-    assert ex(c, 1, 3) is None          # needs min_episodes in the NEW phase
+    assert ex(c, 1, 3) is None  # precisa de min_episodes na fase NOVA
     assert ex(c, 1, 1)['to_phase'] == 2
 
 
 def test_last_phase_never_advances_and_phase_zero_never_regresses():
     c = CurriculumController(CFG)
-    assert ex(c, 0, 8) is None and c.phase == 0   # too hard but nowhere to go
+    assert ex(c, 0, 8) is None and c.phase == 0  # difícil demais, mas não há para onde recuar
     c.phase = len(CFG.phases) - 1
     c._reset_windows()
     assert ex(c, 1, 8) is None and c.phase == len(CFG.phases) - 1
@@ -54,29 +54,29 @@ def test_last_phase_never_advances_and_phase_zero_never_regresses():
 
 def test_regress_when_exercise_too_hard():
     c = CurriculumController(CFG)
-    ex(c, 1, 4)                          # -> phase 1
+    ex(c, 1, 4)  # -> fase 1
     event = ex(c, 0, 4)
     assert event['reason'] == 'exercise_too_hard' and c.phase == 0
 
 
 def test_retention_drop_regresses_with_baseline_evidence():
     c = CurriculumController(CFG)
-    full(c, 0, 3)                         # baseline = 0.0, fixed once
+    full(c, 0, 3)  # linha de base = 0,0, fixada uma vez
     assert c.baseline == 0.0
-    ex(c, 1, 4)                           # phase 1
+    ex(c, 1, 4)  # fase 1
     event = full(c, -3, 3)
     assert event['reason'] == 'retention_drop' and c.phase == 0
     assert event['baseline'] == 0.0 and event['full_goal_diff'] == -3
     full(c, 5, 3)
-    assert c.baseline == 0.0              # baseline never moves
+    assert c.baseline == 0.0  # a linha de base nunca muda
 
 
 def test_no_retention_regression_in_phase_zero_or_within_margin():
     c = CurriculumController(CFG)
     full(c, 0, 3)
-    assert full(c, -9, 3) is None         # phase 0
+    assert full(c, -9, 3) is None  # fase 0
     ex(c, 1, 4)
-    assert full(c, -1, 3) is None         # drop of exactly 1.0 is not "more than"
+    assert full(c, -1, 3) is None  # uma queda de exatamente 1,0 não é "mais que"
 
 
 def test_stale_episode_from_previous_phase_is_ignored():
@@ -110,11 +110,11 @@ def test_step_share_mixing_is_deterministic_and_hits_target():
         else:
             full_steps += 3000
     assert full_steps / (full_steps + exercise_steps) == pytest.approx(.5, abs=.05)
-    assert not next_is_exercise(0, 0, .5)  # always start with a full game
+    assert not next_is_exercise(0, 0, .5)  # sempre começa com um jogo completo
 
 
 def simulate_batches(jitter, stagger, workers=4, windows=40, window_steps=16384, seed=0):
-    """Share of exercise steps per global window, replaying the worker's mixing rule."""
+    """Parcela de passos de exercício por janela global, reproduzindo a regra de mistura do coletor."""
     import numpy as np
     shares = np.zeros(windows); totals = np.zeros(windows)
     for w in range(workers):
@@ -133,9 +133,9 @@ def simulate_batches(jitter, stagger, workers=4, windows=40, window_steps=16384,
 
 
 def test_stagger_halves_the_batch_composition_swing():
-    # Lockstep workers alternate together: the exercise share of a window swings
-    # between ~25% and ~75% (E10 pilot, seed 97). A per-worker head start keeps
-    # the long-run share at 50% and halves the swing.
+    # Coletores em sincronia alternam juntos: a parcela de exercício de uma janela oscila
+    # entre ~25% e ~75% (piloto do E10, seed 97). Uma vantagem inicial por coletor mantém
+    # a parcela de longo prazo em 50% e reduz a oscilação à metade.
     import numpy as np
     amp = lambda **kw: float(np.mean([np.ptp(simulate_batches(seed=7 * k, windows=16, **kw)) for k in range(8)]))
     mean = lambda **kw: float(np.mean([simulate_batches(seed=7 * k, windows=16, **kw).mean() for k in range(8)]))
@@ -152,7 +152,7 @@ def test_v2_config_is_valid_and_per_phase():
     assert V2.advance_threshold(0) == .40 and V2.advance_threshold(1) == .20
     assert CurriculumConfig().advance_threshold(0) == .60 and CurriculumConfig().advance_threshold(1) == .60
     with pytest.raises(ValueError):
-        CurriculumConfig(advance_rates=(.4,)).validate()      # needs len(phases) - 1 = 2 entries
+        CurriculumConfig(advance_rates=(.4,)).validate()  # precisa de len(phases) - 1 = 2 entradas
     with pytest.raises(ValueError):
         CurriculumConfig(regress_zero_episodes=-1).validate()
 
@@ -160,15 +160,15 @@ def test_v2_config_is_valid_and_per_phase():
 def test_v2_advances_with_the_lower_per_phase_rates():
     c = CurriculumController(V2)
     for k in range(40):
-        c.observe(dict(scenario='e10_finish', score=[int(k < 17), 0]))   # 17/40 = 0.425 >= 0.40
+        c.observe(dict(scenario='e10_finish', score=[int(k < 17), 0]))  # 17/40 = 0,425 >= 0,40
     assert c.phase == 1 and c.transitions[-1]['reason'] == 'advance'
     for k in range(40):
-        c.observe(dict(scenario='e10_approach', score=[int(k < 8), 0]))  # 8/40 = 0.20 >= 0.20
+        c.observe(dict(scenario='e10_approach', score=[int(k < 8), 0]))  # 8/40 = 0,20 >= 0,20
     assert c.phase == 2
     old = CurriculumController(CurriculumConfig())
     for k in range(40):
         old.observe(dict(scenario='e10_finish', score=[int(k < 17), 0]))
-    assert old.phase == 0                                               # v1 would not advance at 0.425
+    assert old.phase == 0  # o v1 não avançaria com 0,425
 
 
 def test_v2_regresses_only_after_80_goalless_episodes_and_logs_why():
@@ -177,7 +177,7 @@ def test_v2_regresses_only_after_80_goalless_episodes_and_logs_why():
     c._reset_windows()
     event = None
     for i in range(79):
-        assert c.observe(dict(scenario='e10_approach', score=[0, 0])) is None   # 40 goalless is not enough in v2
+        assert c.observe(dict(scenario='e10_approach', score=[0, 0])) is None  # 40 sem gol não bastam no v2
     event = c.observe(dict(scenario='e10_approach', score=[0, 0]))
     assert event['reason'] == 'exercise_no_goals' and event['goalless_episodes'] == 80 and c.phase == 0
 

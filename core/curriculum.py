@@ -1,28 +1,28 @@
-"""Phase controller for the Front A offensive curriculum (E10).
+"""Controlador de fases do currículo ofensivo da Frente A (E10).
 
-All thresholds are fixed in :class:`CurriculumConfig` BEFORE any comparative
-training and recorded in the run config.  The controller only sees finished
-episode records; it never touches the environment, so it is unit-testable and
-its state (phase, windows, transition log) is serialisable for pause/resume.
+Todos os limiares ficam fixados em :class:`CurriculumConfig` ANTES de qualquer
+treino comparativo e são gravados na configuração do run. O controlador só vê
+registros de episódios terminados; nunca toca no ambiente, então é testável
+isoladamente e seu estado (fase, janelas, histórico de transições) é
+serializável para pausar e retomar.
 
-Rules (see docs/experimento-e10.md):
+Regras (ver docs/experimento-e10.md):
 
-* **advance**: after ``min_episodes`` exercise episodes in the current phase,
-  the scoring rate over the last ``window`` exercise episodes is at least
-  ``advance_rate``.  The last phase never advances.
-* **regress** (one phase back, never below phase 0):
-    - ``exercise_too_hard``: scoring rate over the last ``window`` exercise
-      episodes is at most ``regress_rate`` (after ``min_episodes``); or
-    - ``retention_drop``: mean goal difference over the last ``window``
-      full-game episodes fell more than ``retention_drop`` below the
-      full-game baseline, measured on the first ``window`` full-game
-      episodes of the run.
-* After any transition the windows restart, so a decision always uses
-  episodes played in the phase it judges.  Every transition is logged with
-  its reason and the numbers behind it.
+* **avançar**: depois de ``min_episodes`` episódios de exercício na fase atual,
+  a taxa de gols nos últimos ``window`` episódios de exercício é pelo menos
+  ``advance_rate``. A última fase nunca avança.
+* **recuar** (uma fase, nunca abaixo da fase 0):
+    - ``exercise_too_hard``: a taxa de gols nos últimos ``window`` episódios de
+      exercício é no máximo ``regress_rate`` (depois de ``min_episodes``); ou
+    - ``retention_drop``: o saldo médio de gols nos últimos ``window`` jogos
+      completos ficou mais de ``retention_drop`` abaixo da linha de base de
+      jogo completo, medida nos primeiros ``window`` jogos completos do run.
+* Depois de qualquer transição as janelas recomeçam, então cada decisão usa só
+  episódios jogados na fase que ela julga. Toda transição é registrada com o
+  motivo e os números que a justificam.
 
-Only scoring counts: commands (pass/shot requests) are never rewarded or used
-as a success criterion.
+Só o gol conta: comandos (pedidos de passe ou chute) nunca são premiados nem
+usados como critério de sucesso.
 """
 from collections import deque
 from dataclasses import asdict, dataclass, field
@@ -33,37 +33,37 @@ FULL_GAME = '5_vs_5'
 @dataclass(frozen=True)
 class CurriculumConfig:
     phases: tuple = ('e10_finish', 'e10_approach', 'e10_pass')
-    full_fraction: float = 0.5      # share of ENGINE STEPS spent in full 5v5 games
-    window: int = 40                # exercise episodes per decision
-    retention_window: int = 8       # full-game episodes per retention check (they are ~10x longer)
+    full_fraction: float = 0.5  # fração dos PASSOS DO MOTOR gastos em jogos 5v5 completos
+    window: int = 40  # episódios de exercício por decisão
+    retention_window: int = 8  # jogos completos por checagem de retenção (são ~10x mais longos)
     min_episodes: int = 40
     advance_rate: float = 0.6
     regress_rate: float = 0.2
-    retention_drop: float = 1.0     # goals per full game
-    advance_rates: tuple = ()       # v2: per-phase advance thresholds (len = phases - 1); () = use advance_rate
-    regress_zero_episodes: int = 0  # v2: >0 replaces regress_rate: back one phase after this many goalless episodes
+    retention_drop: float = 1.0  # gols por jogo completo
+    advance_rates: tuple = ()  # v2: limiares de avanço por fase (tamanho = fases - 1); () = usa advance_rate
+    regress_zero_episodes: int = 0  # v2: se > 0, substitui regress_rate: recua uma fase depois de tantos episódios sem gol
 
     def validate(self):
         if not self.phases:
-            raise ValueError('At least one phase is required')
+            raise ValueError('É preciso ao menos uma fase')
         if not 0 < self.full_fraction < 1:
-            raise ValueError('full_fraction must be in (0, 1) for a mixed curriculum')
+            raise ValueError('full_fraction deve estar em (0, 1) para um currículo misto')
         if self.retention_window < 1:
-            raise ValueError('retention_window must be positive')
+            raise ValueError('retention_window deve ser positivo')
         if self.window < 1 or self.min_episodes < self.window:
-            raise ValueError('min_episodes must be >= window >= 1')
+            raise ValueError('min_episodes deve ser >= window >= 1')
         if not 0 <= self.regress_rate < self.advance_rate <= 1:
-            raise ValueError('Need 0 <= regress_rate < advance_rate <= 1')
+            raise ValueError('É preciso 0 <= regress_rate < advance_rate <= 1')
         if self.advance_rates and (len(self.advance_rates) != len(self.phases) - 1
                                    or any(not 0 < r <= 1 for r in self.advance_rates)):
-            raise ValueError('advance_rates needs one rate in (0, 1] per phase except the last')
+            raise ValueError('advance_rates precisa de uma taxa em (0, 1] por fase, exceto a última')
         if self.regress_zero_episodes < 0:
-            raise ValueError('regress_zero_episodes must be >= 0')
+            raise ValueError('regress_zero_episodes deve ser >= 0')
         return self
 
     @classmethod
     def v2(cls):
-        """Thresholds revised after the seed 97 pilot (docs/experimento-e10.md, 'Revisão dos limiares')."""
+        """Limiares revisados depois do piloto da seed 97 (docs/experimento-e10.md, 'Revisão dos limiares')."""
         return cls(advance_rate=0.40, advance_rates=(0.40, 0.20), regress_rate=0.0, regress_zero_episodes=80, retention_window=16)
 
     def advance_threshold(self, phase):
@@ -81,13 +81,13 @@ class CurriculumController:
         self.config = (config or CurriculumConfig()).validate()
         self.phase = 0
         self.transitions = []
-        self.baseline = None            # mean full-game goal difference, fixed once
+        self.baseline = None  # saldo médio de gols em jogo completo, fixado uma vez
         self._baseline_buffer = []
         self._reset_windows()
         self._exercise_total = 0
         self._full_total = 0
 
-    # ------------------------------------------------------------------ state
+    # ------------------------------------------------------------------ estado
     def _reset_windows(self):
         self._exercise = deque(maxlen=self.config.window)
         self._zero_window = deque(maxlen=max(1, self.config.regress_zero_episodes))
@@ -107,7 +107,7 @@ class CurriculumController:
 
     def load_state_dict(self, state):
         if state['config'] != self.config.to_dict():
-            raise ValueError('Curriculum configuration changed: use a new run directory')
+            raise ValueError('A configuração do currículo mudou: use um novo diretório de run')
         self.phase = state['phase']
         self.transitions = list(state['transitions'])
         self.baseline = state['baseline']
@@ -120,9 +120,9 @@ class CurriculumController:
         self._exercise_total = state['exercise_total']
         self._full_total = state['full_total']
 
-    # ------------------------------------------------------------- observation
+    # ------------------------------------------------------------- observação
     def observe(self, record, global_step=None):
-        """Feed one finished episode; returns a transition dict or None."""
+        """Recebe um episódio terminado; devolve um dict de transição ou None."""
         score = record['score']
         if record['scenario'] == FULL_GAME:
             self._full_total += 1
@@ -134,14 +134,14 @@ class CurriculumController:
             self._full.append(diff)
             return self._maybe_regress_retention(global_step)
         if record['scenario'] != self.scenario:
-            return None  # late episode from a phase already left; ignore
+            return None  # episódio atrasado de uma fase já deixada; ignora
         self._exercise_total += 1
         self._exercise_in_phase += 1
         self._exercise.append(int(score[0] > score[1]))
         self._zero_window.append(int(score[0] > score[1]))
         return self._decide_exercise(global_step)
 
-    # ---------------------------------------------------------------- decisions
+    # ---------------------------------------------------------------- decisões
     def _rate(self):
         return sum(self._exercise) / len(self._exercise)
 
@@ -179,7 +179,7 @@ class CurriculumController:
         self._reset_windows()
         return event
 
-    # ------------------------------------------------------------------ report
+    # ------------------------------------------------------------------ relatório
     def summary(self):
         return dict(phase=self.phase, scenario=self.scenario, baseline_full_goal_diff=self.baseline,
                     exercise_episodes=self._exercise_total, full_episodes=self._full_total,
@@ -187,13 +187,14 @@ class CurriculumController:
 
 
 def next_is_exercise(full_steps, exercise_steps, full_fraction, jitter=0.0):
-    """Run an exercise while full games are ahead of the step quota.
+    """Roda um exercício enquanto os jogos completos estão à frente da cota de passos.
 
-    Keeps the long-run fraction of engine steps spent in full 5v5 games near
-    ``full_fraction``. ``jitter`` (a signed offset the caller draws from the
-    worker's own RNG) moves the switching point so that workers sharing the
-    same rule do not switch in lockstep: lockstep makes whole PPO batches pure
-    exercise or pure full game (seen in the E10 pilot, seed 97).
+        Mantém, a longo prazo, a fração de passos do motor gastos em jogos 5v5 completos
+        perto de ``full_fraction``. ``jitter`` (um deslocamento com sinal, sorteado pelo
+        chamador no RNG do próprio coletor) move o ponto de troca para que coletores com
+        a mesma regra não troquem em sincronia: em sincronia, lotes inteiros do PPO ficam
+        só de exercício ou só de jogo completo (visto no piloto do E10, seed 97).
+
     """
     total = full_steps + exercise_steps
     return total > 0 and full_steps / total >= full_fraction + jitter

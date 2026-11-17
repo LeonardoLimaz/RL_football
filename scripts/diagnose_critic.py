@@ -1,14 +1,14 @@
-"""Does the imitation critic understand full-game states?  (diagnostic, no training)
+"""O crítico da imitação entende estados de jogo completo? (diagnóstico, sem treino)
 
-Plays full games vs the builtin AI with the DAgger actor (sampled actions, as in PPO
-rollouts) and records, per step, the discounted return actually obtained (reward 5 x
-scoring, gamma 0.9995, terminal at the end of the match) next to the value predicted by
+Joga jogos completos contra a IA builtin com o ator do DAgger (ações amostradas, como nos
+rollouts do PPO) e registra, por passo, o retorno descontado realmente obtido (recompensa
+5 x gol, gamma 0,9995, terminal no fim da partida) ao lado do valor previsto por:
 
-* the imitation critic (trained only on exercise returns), and
-* the E8 critic (trained by PPO on full games), on the very same states.
+* o crítico da imitação (treinado só com retornos de exercício), e
+* o crítico do E8 (treinado por PPO em jogos completos), nos mesmos estados.
 
-Explained variance = 1 - Var(return - value) / Var(return). Near or below 0 means the
-critic carries no usable information about those states.
+Variância explicada = 1 - Var(retorno - valor) / Var(retorno). Perto de 0 ou abaixo
+significa que o crítico não traz informação útil sobre esses estados.
 """
 import argparse
 import json
@@ -26,7 +26,7 @@ def explained_variance(values, returns):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--actor', type=Path, required=True, help='imitation checkpoint (actor + exercise-trained critic)')
+    parser.add_argument('--actor', type=Path, required=True, help='checkpoint da imitação (ator + crítico treinado nos exercícios)')
     parser.add_argument('--e8', type=Path, default=Path('runs/e10/control_seed97/milestones/checkpoint_gs0.pt'))
     parser.add_argument('--games', type=int, default=8)
     parser.add_argument('--seed', type=int, default=9_500_000)
@@ -65,7 +65,7 @@ def main():
             ret[t] = carry
         rets.append(np.repeat(ret[:, None], 4, axis=1))
         goals.append(float(np.sum(rewards)) / 5)
-        print(f'game {game}: {len(rewards)} steps, goal difference {goals[-1]:+.0f}', flush=True)
+        print(f'jogo {game}: {len(rewards)} passos, saldo de gols {goals[-1]:+.0f}', flush=True)
     v_im, v_e8, rets = (np.concatenate(a).ravel() for a in (v_im, v_e8, rets))
     report = dict(games=args.games, states=int(len(rets)), goal_differences=goals,
                   return_mean=float(rets.mean()), return_std=float(rets.std()),
