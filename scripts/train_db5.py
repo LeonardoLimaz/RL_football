@@ -1,7 +1,10 @@
 """E8: fresh shared IPPO, 4 outfield players, native 5v5, DB basic_5 + PopArt.
+Frente B: same trainer with a centralized MAPPO critic (``critic: mappo``).
 
 python -m scripts.train_db5 --run runs/e8_db5_seed83
+python -m scripts.train_db5 --config configs/frente_b/mappo.yml --run runs/frente_b/mappo_seed1
 Touch RUN/STOP to pause after an update; remove it and repeat command to resume.
+Only the critic and its value inputs differ between ``ippo`` and ``mappo``.
 """
 import argparse
 from collections import deque
@@ -22,6 +25,7 @@ import yaml
 from core.checkpoint import save_checkpoint, latest_checkpoint_path, load_checkpoint, apply_rng_state, gather_rng_state
 from core.file_io import atomic_write_json
 from networks.db5_ippo import DB5Policy, gae
+from networks.db5_mappo import DB5MAPPOPolicy
 from scripts.db5_runtime import worker, export_policy, evaluate_match, validate_export, sha
 
 
@@ -56,10 +60,21 @@ def opponent_pool(snapshots, reference):
     return [('builtin', 0.5), (reference, 0.25)] + [(s, 0.25 / len(recent)) for s in recent]
 
 
-def update(model, optimizer, obs, actions, old_logp, advantages, returns, cfg):
+def update(model, optimizer, obs, actions, old_logp, advantages, returns, cfg, critic_inputs=None):
+    """Tensors are [time, env, player, ...]. ``critic_inputs`` defaults to the local
+    observations (IPPO); MAPPO passes the global state replicated per player."""
+    critic_inputs = obs if critic_inputs is None else critic_inputs
+    for name, tensor in (('actions', actions), ('old_logp', old_logp), ('advantages', advantages),
+                         ('returns', returns), ('critic_inputs', critic_inputs)):
+        if tensor.shape[:3] != obs.shape[:3]:
+            raise ValueError(f'{name} leading axes {tuple(tensor.shape[:3])} != obs {tuple(obs.shape[:3])}')
     flat = lambda x: x.reshape((-1,) + x.shape[3:])
-    obs, actions, old_logp = flat(obs), flat(actions), flat(old_logp)
+    obs, actions, old_logp, critic_inputs = flat(obs), flat(actions), flat(old_logp), flat(critic_inputs)
     adv, targets = advantages.flatten(), returns.flatten()
+    with torch.no_grad():
+        # returns - values == advantages, so this is the usual explained variance.
+        explained = (1 - adv.var(unbiased=False) / targets.var(unbiased=False).clamp(min=1e-8)).item()
+        advantage_std = adv.std(unbiased=False).item()
     model.update_popart(targets, optimizer)
     targets = (targets - model.value_mean) / model.value_std
     adv = (adv - adv.mean()) / (adv.std(unbiased=False) + 1e-8)
@@ -73,7 +88,7 @@ def update(model, optimizer, obs, actions, old_logp, advantages, returns, cfg):
             ratio = log_ratio.exp()
             policy_loss = torch.maximum(-adv[ids] * ratio,
                 -adv[ids] * ratio.clamp(1 - cfg['clip'], 1 + cfg['clip'])).mean()
-            value_loss = 0.5 * (model.normalized_value(obs[ids]) - targets[ids]).square().mean()
+            value_loss = 0.5 * (model.normalized_value(critic_inputs[ids]) - targets[ids]).square().mean()
             entropy = dist.entropy().mean()
             loss = policy_loss + cfg['value_coef'] * value_loss - cfg['entropy_coef'] * entropy
             if not torch.isfinite(loss):
@@ -91,8 +106,18 @@ def update(model, optimizer, obs, actions, old_logp, advantages, returns, cfg):
                 break
         if stop:
             break
-    return dict(zip(('losses/value_loss', 'losses/entropy', 'losses/approx_kl', 'losses/clipfrac'),
-                    np.mean(metrics, axis=0).tolist()))
+    result = dict(zip(('losses/value_loss', 'losses/entropy', 'losses/approx_kl', 'losses/clipfrac'),
+                      np.mean(metrics, axis=0).tolist()))
+    result.update({'losses/explained_variance': explained, 'db5/advantage_std': advantage_std})
+    return result
+
+
+def build_model(cfg):
+    if cfg['critic'] == 'mappo':
+        return DB5MAPPOPolicy(goalkeeper=cfg['critic_goalkeeper'])
+    if cfg['critic'] == 'ippo':
+        return DB5Policy()
+    raise ValueError(f"Unknown critic {cfg['critic']!r}")
 
 
 def gate(run, candidate, previous, cfg, step, status, final=False):
@@ -137,7 +162,14 @@ def gate(run, candidate, previous, cfg, step, status, final=False):
 def train(args):
     run = args.run
     run.mkdir(parents=True, exist_ok=True)
-    cfg = dict(algorithm='shared-IPPO-DB5-v1', seed=args.seed, workers=args.workers,
+    mappo = args.critic == 'mappo'
+    cfg = dict(algorithm='shared-MAPPO-DB5-v1' if mappo else 'shared-IPPO-DB5-v1',
+        critic=args.critic, critic_goalkeeper=bool(args.critic_goalkeeper),
+        critic_state=('single centralized V(s_t); state = raw concat of basic_5 physical features, '
+                      + ('4 outfield + AI keeper (5x114)' if args.critic_goalkeeper else '4 outfield (4x114)')
+                      + '; single PopArt; training only, never exported') if mappo
+                     else 'local V per player from own 114 features',
+        seed=args.seed, workers=args.workers,
         total_timesteps=args.steps, rollout=args.rollout, checkpoint_every=args.checkpoint_every,
         eval_every=args.eval_every, eval_seeds=args.eval_seeds, final_eval_seeds=args.final_eval_seeds, device=args.device,
         gamma=0.9995, gae_lambda=0.95, learning_rate=0.0005, epochs=5, minibatch=1024,
@@ -148,7 +180,7 @@ def train(args):
         resume='restore optimizer, network, PopArt, RNGs and counters; restart partial engine matches',
         upstream='a89b2c230e68e37752be6bb912c39d87796039da')
     files = ['scripts/train_db5.py', 'scripts/db5_runtime.py', 'networks/db5_ippo.py',
-             'core/db5_encoder.py', 'core/checkpoint.py', 'envs/custom_envs/gfootball.py']
+             'networks/db5_mappo.py', 'core/db5_encoder.py', 'core/checkpoint.py', 'envs/custom_envs/gfootball.py']
     cfg['source_sha256'] = {f: sha(f) for f in files}
     cfg['reference_sha256'] = {p.name: sha(p) for p in Path(cfg['reference']).rglob('*') if p.is_file() and '__pycache__' not in str(p)}
     config_path = run / 'config.yml'
@@ -168,7 +200,7 @@ def train(args):
     if args.device == 'cuda' and not torch.cuda.is_available():
         raise RuntimeError('CUDA requested but unavailable')
     device = torch.device(args.device)
-    model = DB5Policy().to(device)
+    model = build_model(cfg).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=cfg['learning_rate'], eps=1e-5)
     step = updates = 0
     snapshots = []
@@ -220,7 +252,8 @@ def train(args):
     try:
         for i in range(args.workers):
             parent, child = ctx.Pipe()
-            process = ctx.Process(target=worker, args=(child, args.seed + i * 1000, saved_workers[i]), daemon=True)
+            process = ctx.Process(target=worker, daemon=True,
+                                  args=(child, args.seed + i * 1000, saved_workers[i], cfg['critic_goalkeeper']))
             process.start(); child.close()
             pipes.append(parent); processes.append(process)
         pool_spec = opponent_pool(snapshots, cfg['reference'])
@@ -257,7 +290,8 @@ def train(args):
                 save(permanent=True)
                 folder = run / 'snapshots' / f'gs{step}'
                 if not folder.exists():
-                    export_policy(deepcopy(model), folder, run / 'milestones' / checkpoint.name)
+                    # MAPPO: actor only; the centralized critic never leaves training.
+                    export_policy(deepcopy(model).export_module(), folder, run / 'milestones' / checkpoint.name)
                 if not (folder / 'check_probe.json').exists():
                     rng_state = gather_rng_state()
                     validate_export(deepcopy(model), folder)
@@ -301,11 +335,12 @@ def train(args):
             # Count actual engine transitions, not the four player samples.
             length = min(args.rollout, max(1, (args.steps - step + args.workers - 1) // args.workers))
             for _ in range(length):
+                # features: [env, rows, 133]; rows 0..3 act, optional row 4 is critic-only.
                 tensor = torch.from_numpy(features)
                 with torch.inference_mode():
-                    dist = torch.distributions.Categorical(logits=rollout_model(tensor))
+                    dist = torch.distributions.Categorical(logits=rollout_model(tensor[:, :4]))
                     action = dist.sample()
-                    value = rollout_model.value(tensor)
+                    value = rollout_model.value(rollout_model.critic_input(tensor))
                     logp = dist.log_prob(action)
                 observations.append(features.copy()); actions.append(action.numpy())
                 values.append(value.numpy()); logps.append(logp.numpy())
@@ -323,11 +358,13 @@ def train(args):
                             stream.write(json.dumps(record) + '\n')
             to_tensor = lambda x: torch.as_tensor(np.asarray(x), device=device)
             with torch.inference_mode():
-                next_value = model.value(to_tensor(features))
+                next_value = model.value(model.critic_input(to_tensor(features)))
+                # Shared team reward [T, E]; values [T, E, 4] (MAPPO: one V copied per player).
                 advantages, returns = gae(to_tensor(rewards).float(), to_tensor(values), next_value,
                     to_tensor(dones).float(), cfg['gamma'], cfg['gae_lambda'])
-            metrics = update(model, optimizer, to_tensor(observations), to_tensor(actions),
-                             to_tensor(logps), advantages, returns, cfg)
+            rollout = to_tensor(observations)
+            metrics = update(model, optimizer, rollout[:, :, :4], to_tensor(actions),
+                             to_tensor(logps), advantages, returns, cfg, model.critic_input(rollout))
             updates += 1
             metrics.update(global_step=step, **{'charts/SPS': length * args.workers / (time.monotonic() - start_update),
                 'db5/agent_samples': step * 4, 'db5/popart_std': model.value_std.item(),
@@ -368,7 +405,12 @@ def train(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--run', type=Path, required=True)
+    parser.add_argument('--config', type=Path, help='YAML with argument defaults (underscore names); CLI wins')
+    parser.add_argument('--run', type=Path)
+    parser.add_argument('--critic', choices=['ippo', 'mappo'], default='ippo',
+                        help='ippo = E8 local critic; mappo = centralized critic (Frente B)')
+    parser.add_argument('--critic-goalkeeper', action=argparse.BooleanOptionalAction, default=None,
+                        help='MAPPO only: add the AI keeper to the critic state (default: on for mappo)')
     parser.add_argument('--seed', type=int, default=83)
     parser.add_argument('--steps', type=int, default=5242880)
     parser.add_argument('--workers', type=int, default=4)
@@ -380,7 +422,23 @@ def main():
     parser.add_argument('--device', choices=['cpu', 'cuda'], default='cuda')
     parser.add_argument('--pause-after-updates', type=int, default=0,
                         help='Operational pause for resume checks; does not change training configuration')
+    preliminary, _ = parser.parse_known_args()
+    if preliminary.config:
+        values = yaml.safe_load(preliminary.config.read_text(encoding='utf-8')) or {}
+        known = {action.dest for action in parser._actions}
+        unknown = sorted(set(values) - known - {'config'})
+        if unknown:
+            parser.error(f'unknown keys in {preliminary.config}: {unknown}')
+        if 'run' in values:
+            values['run'] = Path(values['run'])
+        parser.set_defaults(**values)
     args = parser.parse_args()
+    if args.run is None:
+        parser.error('--run is required (CLI or YAML)')
+    if args.critic_goalkeeper is None:
+        args.critic_goalkeeper = args.critic == 'mappo'
+    if args.critic_goalkeeper and args.critic != 'mappo':
+        parser.error('--critic-goalkeeper requires --critic mappo (the IPPO critic is local)')
     for key in ('steps', 'workers', 'rollout', 'eval_every', 'eval_seeds', 'final_eval_seeds', 'checkpoint_every'):
         if getattr(args, key) < 1:
             parser.error(f'{key} must be positive')

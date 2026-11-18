@@ -1,0 +1,14 @@
+# Frente B — IPPO control arm (E8 local critic) for the MAPPO comparison.
+# Identical to mappo.yml except the critic. seed/steps follow issue #1 for final runs.
+# The run directory is passed on the CLI: --run runs/frente_b/ippo_seed<N>
+critic: ippo
+critic_goalkeeper: false
+seed: 1
+steps: 5242880
+workers: 4
+rollout: 256
+eval_every: 524288
+eval_seeds: 2
+final_eval_seeds: 20
+checkpoint_every: 16384
+device: cuda
