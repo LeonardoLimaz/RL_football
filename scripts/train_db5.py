@@ -121,6 +121,9 @@ def build_model(cfg):
 
 
 def gate(run, candidate, previous, cfg, step, status, final=False):
+    if 'fixed_pool' in cfg:
+        from scripts.integration_abc import assess
+        return assess(run, candidate, cfg, step, status, final, PauseRequested)
     out = run / 'evaluations' / (f'final_gs{step}' if final else f'gs{step}')
     out.mkdir(parents=True, exist_ok=True)
     targets = ['builtin', 'random', cfg['reference']]
@@ -181,6 +184,14 @@ def train(args):
         upstream='a89b2c230e68e37752be6bb912c39d87796039da')
     files = ['scripts/train_db5.py', 'scripts/db5_runtime.py', 'networks/db5_ippo.py',
              'networks/db5_mappo.py', 'core/db5_encoder.py', 'core/checkpoint.py', 'envs/custom_envs/gfootball.py']
+    bc = getattr(args, 'abc_bc', None)
+    if bc:
+        from scripts.integration_abc import fixed_pool, initialize_actor
+        pool = fixed_pool()
+        cfg.update(fixed_pool=dict(pool), reference=pool[-1][0], bc_checkpoint=str(bc),
+                   bc_sha256=sha(bc), actor_lr=0.00005, critic_warmup=40, entropy_coef=0.001)
+        files.extend(['scripts/integration_abc.py', 'scripts/evaluate_population.py',
+                      'scripts/db5_attack_runtime.py', 'scripts/db5_export_io.py'])
     cfg['source_sha256'] = {f: sha(f) for f in files}
     cfg['reference_sha256'] = {p.name: sha(p) for p in Path(cfg['reference']).rglob('*') if p.is_file() and '__pycache__' not in str(p)}
     config_path = run / 'config.yml'
@@ -201,7 +212,12 @@ def train(args):
         raise RuntimeError('CUDA requested but unavailable')
     device = torch.device(args.device)
     model = build_model(cfg).to(device)
-    optimizer = torch.optim.Adam(model.parameters(), lr=cfg['learning_rate'], eps=1e-5)
+    parameters = model.parameters()
+    if bc:
+        initialize_actor(model, bc)
+        parameters = [dict(params=model.actor.parameters(), lr=cfg['actor_lr']),
+                      dict(params=model.critic.parameters())]
+    optimizer = torch.optim.Adam(parameters, lr=cfg['learning_rate'], eps=1e-5)
     step = updates = 0
     snapshots = []
     best = None
@@ -256,7 +272,7 @@ def train(args):
                                   args=(child, args.seed + i * 1000, saved_workers[i], cfg['critic_goalkeeper']))
             process.start(); child.close()
             pipes.append(parent); processes.append(process)
-        pool_spec = opponent_pool(snapshots, cfg['reference'])
+        pool_spec = pool if bc else opponent_pool(snapshots, cfg['reference'])
         for pipe in pipes:
             pipe.send(('init', pool_spec))
         features = np.stack([receive(p) for p in pipes])
@@ -289,28 +305,36 @@ def train(args):
                 status('evaluating')
                 save(permanent=True)
                 folder = run / 'snapshots' / f'gs{step}'
-                if not folder.exists():
+                if bc:
+                    from scripts.db5_export_io import export_policy as publish_policy
+                    publish_policy(deepcopy(model).export_module(), folder, run / 'milestones' / checkpoint.name)
+                elif not folder.exists():
                     # MAPPO: actor only; the centralized critic never leaves training.
                     export_policy(deepcopy(model).export_module(), folder, run / 'milestones' / checkpoint.name)
-                if not (folder / 'check_probe.json').exists():
+                probe = folder / 'check_probe.json'
+                if not probe.exists() or json.loads(probe.read_text())['verdict'] != 'PASS':
                     rng_state = gather_rng_state()
                     validate_export(deepcopy(model), folder)
                     apply_rng_state(rng_state, cuda=device.type == 'cuda')
                 summary = gate(run, str(folder), best, cfg, step, status)
                 builtin = summary['builtin']
                 score = (builtin['wins'], builtin['goals_for'] - builtin['goals_against'])
+                if bc:
+                    score = (sum(row['score'] for row in summary.values()),
+                             sum(row['goal_diff'] for row in summary.values()))
                 conceded = builtin['goals_against'] / builtin['games']
                 severe = best_conceded is not None and conceded >= 20 and conceded >= best_conceded + 10
                 bad_gates = bad_gates + 1 if severe else 0
                 if best_score is None or tuple(score) > tuple(best_score):
                     best, best_score, best_conceded = str(folder), score, conceded
                     atomic_write_json(run / 'best.json', dict(submission=best, global_step=step,
-                        summary=summary, provisional=True, selection='builtin wins then goal difference; small validation set'))
-                if step > 0 and not severe and str(folder) not in snapshots:
+                        summary=summary, provisional=True, selection=('fixed panel score then goal difference' if bc
+                            else 'builtin wins then goal difference; small validation set')))
+                if not bc and step > 0 and not severe and str(folder) not in snapshots:
                     snapshots.append(str(folder))
                 next_eval = (step // args.eval_every + 1) * args.eval_every
                 for pipe in pipes:
-                    pipe.send(('pool', opponent_pool(snapshots, cfg['reference'])))
+                    pipe.send(('pool', pool if bc else opponent_pool(snapshots, cfg['reference'])))
                 for pipe in pipes:
                     receive(pipe)
                 save()
@@ -363,12 +387,14 @@ def train(args):
                 advantages, returns = gae(to_tensor(rewards).float(), to_tensor(values), next_value,
                     to_tensor(dones).float(), cfg['gamma'], cfg['gae_lambda'])
             rollout = to_tensor(observations)
+            if bc:
+                model.actor.requires_grad_(updates >= cfg['critic_warmup'])
             metrics = update(model, optimizer, rollout[:, :, :4], to_tensor(actions),
                              to_tensor(logps), advantages, returns, cfg, model.critic_input(rollout))
             updates += 1
             metrics.update(global_step=step, **{'charts/SPS': length * args.workers / (time.monotonic() - start_update),
                 'db5/agent_samples': step * 4, 'db5/popart_std': model.value_std.item(),
-                'db5/popart_mean': model.value_mean.item(), 'db5/pool_size': len(snapshots)})
+                'db5/popart_mean': model.value_mean.item(), 'db5/pool_size': len(pool) if bc else len(snapshots)})
             if recent:
                 scores = [r['score'][0] - r['score'][1] for r in recent]
                 metrics.update({'football/scoring_mean_last100': float(np.mean(scores)),
@@ -407,6 +433,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, help='YAML with argument defaults (underscore names); CLI wins')
     parser.add_argument('--run', type=Path)
+    parser.add_argument('--abc-bc', help='Start from the E10 BC actor and train on the frozen C0 pool')
     parser.add_argument('--critic', choices=['ippo', 'mappo'], default='ippo',
                         help='ippo = E8 local critic; mappo = centralized critic (Frente B)')
     parser.add_argument('--critic-goalkeeper', action=argparse.BooleanOptionalAction, default=None,

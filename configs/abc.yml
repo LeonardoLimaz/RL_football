@@ -1,0 +1,8 @@
+steps: 393216
+workers: 4
+rollout: 256
+eval_every: 131072
+eval_seeds: 4
+final_eval_seeds: 12
+checkpoint_every: 8192
+device: cuda

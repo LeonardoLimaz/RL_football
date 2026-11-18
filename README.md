@@ -6,6 +6,8 @@ Estado publicado: **31/10/2026, E0–E9**.
 
 ## Comece aqui
 
+- [Integração A+B+C e piloto na RTX 4090](docs/integracao-frentes.md)
+
 - [Frente C: reproduzir a liga do zero, avaliar e retomar](docs/frente-c.md)
 
 - [Instalação, execução, pausa, retomada e avaliação](docs/guia-execucao.md)
