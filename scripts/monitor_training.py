@@ -114,7 +114,7 @@ const series=[['charts/episodic_return_mean_last100','Recompensa média · últi
 ['e9/entropy_coefficient','E9 · coeficiente de regularização de entropia'],
 ['e9/shaping_mean_last100','E9 · componente potencial somado por partida (não é desempenho)'],
 ['charts/SPS','Velocidade · passos/s'],['losses/entropy','Entropia da política'],
-['losses/value_loss','Erro do crítico'],['losses/approx_kl','Mudança da política · KL aproximada'],
+['losses/value_loss','Erro do crítico'],['losses/explained_variance','Qualidade do crítico · variância explicada (1 = ótimo, <0 = alerta)'],['losses/approx_kl','Mudança da política · KL aproximada'],
 ['losses/clipfrac','Fração de amostras recortadas']];
 function chart(rows,key,title){
  const box=document.createElement('article'),h=document.createElement('h2');h.textContent=title;box.append(h);
