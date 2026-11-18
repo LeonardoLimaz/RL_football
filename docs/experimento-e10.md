@@ -314,6 +314,17 @@ Quinze clipes de exercício (E8, agente de regras e DAgger nas mesmas cinco situ
 (1.000 passos, uma seed). O E8 não chuta em nenhuma situação; o DAgger marca em quatro das cinco e falha de forma
 documentada na quinta (`finish`, seed 9100002). Resumo por clipe em `videos/e10/index.json`. As seeds são do banco de avaliação.
 
+### 10. Exportação e curvas (checklist de entregas da issue #2)
+
+- **Exportação compatível com `arena.check`:** `scripts/export_e10.py` reaproveita `export_policy`/`validate_export` do DB5.
+  BC e DAgger (seed 97) exportados como `submissions/e10_bc_seed97` e `submissions/e10_dagger_seed97` (política = argmax do ator,
+  `controlled_players=4`, 3,1 MB). Os dois passaram no **`arena.check` completo: PASS**, com 2400/2400 ações do probe reproduzidas
+  e partidas completas contra random e builtin. As pastas ficam fora do git (`submissions/` é ignorada); regenerar com o comando abaixo.
+- **Curvas:** `scripts/plot_e10.py` desenha, só com dados gravados, `docs/figuras/e10/curvas_curriculo.png` (vitórias em jogo completo
+  durante o treino, controle × currículo, seeds 113/167/211: ambos ficam abaixo de 0,3 e sem separação clara) e
+  `docs/figuras/e10/curvas_imitacao.png` (acerto e recall do chute na validação, BC por época e DAgger por iteração).
+- **Testes que falharam** estão nas seções 1 a 3 e 6 (currículo sem ganho, PPO neutro) e em "Limitações declaradas".
+
 ## Conclusão (issue #2)
 
 - **Currículo ofensivo com PPO a partir do E8: descartar.** Diferença pareada −0,005 (argmax) e −0,062 (amostrado) contra o
@@ -338,6 +349,10 @@ SEEDS="97 113 167 211 307" STEPS=524288 bash scripts/run_e10_seeds.sh
 # imitação, DAgger, medições (ver os scripts run_e10_*.sh)
 python -m scripts.imitate_e10 --out runs/e10/bc_seed97 --seed 97 --episodes 200 --full-games 16
 python -m scripts.dagger_e10 --out runs/e10/dagger_seed97 --seed 97
+# exportação como submissão e arena.check completo
+python -m scripts.export_e10 --checkpoint runs/e10/bc_seed97/checkpoint_gs0.pt --out submissions/e10_bc_seed97 --full-matches
+# figuras de curvas (dados gravados, sem simulação)
+python -m scripts.plot_e10 --out results/e10/figures
 python -m scripts.measure_events_e10 --out results/e10/events --games 12 --candidate e8=ckpt:...:argmax
 python -m scripts.make_e10_videos --out videos/e10 --only exercises --candidate dagger=ckpt:...:argmax --exercise-seed e10_easy:9100001
 ```
