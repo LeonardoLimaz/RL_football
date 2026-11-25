@@ -1,5 +1,7 @@
 # Frente C: executar, avaliar e integrar a liga
 
+O [relatório da frente C](relatorio-frente-c.md) reúne o que foi implementado, os resultados das três seeds e a decisão sobre a liga que a equipe levou para a integração.
+
 A partir de um clone da branch da Frente C (ou de main após o merge), abra a raiz do repositório e inicie o Docker Linux. O build instala dependências públicas, compila o commit fixado do GRF e usa a CPU ou a GPU disponível. O modelo de partida é gerado do zero. As submissões, adversários históricos e checkpoints E0–E9 não são entradas do procedimento.
 
 ```powershell
