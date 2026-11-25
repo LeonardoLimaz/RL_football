@@ -1,0 +1,62 @@
+{
+  "submission": "runs/abc/seed113/ippo/snapshots/gs0",
+  "global_step": 0,
+  "summary": {
+    "builtin": {
+      "games": 8,
+      "wins": 5,
+      "draws": 1,
+      "losses": 2,
+      "goals_for": 21,
+      "goals_against": 13,
+      "score": 0.6875,
+      "goal_diff": 1.0,
+      "football_counters": {
+        "owned_steps": 8194,
+        "advanced_owned_steps": 741,
+        "pass_opportunities": 8194,
+        "shot_opportunities": 741,
+        "owned_pass_commands": 0,
+        "owned_shot_commands": 331
+      }
+    },
+    "reports/frente-c-20261110/league/B0/r1": {
+      "games": 8,
+      "wins": 8,
+      "draws": 0,
+      "losses": 0,
+      "goals_for": 47,
+      "goals_against": 0,
+      "score": 1.0,
+      "goal_diff": 5.875,
+      "football_counters": {
+        "owned_steps": 6709,
+        "advanced_owned_steps": 1418,
+        "pass_opportunities": 6709,
+        "shot_opportunities": 1418,
+        "owned_pass_commands": 0,
+        "owned_shot_commands": 666
+      }
+    },
+    "reports/frente-c-20261110/league/B0/r2": {
+      "games": 8,
+      "wins": 8,
+      "draws": 0,
+      "losses": 0,
+      "goals_for": 56,
+      "goals_against": 0,
+      "score": 1.0,
+      "goal_diff": 7.0,
+      "football_counters": {
+        "owned_steps": 9178,
+        "advanced_owned_steps": 1892,
+        "pass_opportunities": 9178,
+        "shot_opportunities": 1892,
+        "owned_pass_commands": 0,
+        "owned_shot_commands": 806
+      }
+    }
+  },
+  "provisional": true,
+  "selection": "fixed panel score then goal difference"
+}

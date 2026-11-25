@@ -60,7 +60,8 @@ def opponent_pool(snapshots, reference):
     return [('builtin', 0.5), (reference, 0.25)] + [(s, 0.25 / len(recent)) for s in recent]
 
 
-def update(model, optimizer, obs, actions, old_logp, advantages, returns, cfg, critic_inputs=None):
+def update(model, optimizer, obs, actions, old_logp, advantages, returns, cfg, critic_inputs=None,
+           cover_labels=None):
     """Tensors are [time, env, player, ...]. ``critic_inputs`` defaults to the local
     observations (IPPO); MAPPO passes the global state replicated per player."""
     critic_inputs = obs if critic_inputs is None else critic_inputs
@@ -70,6 +71,10 @@ def update(model, optimizer, obs, actions, old_logp, advantages, returns, cfg, c
             raise ValueError(f'{name} leading axes {tuple(tensor.shape[:3])} != obs {tuple(obs.shape[:3])}')
     flat = lambda x: x.reshape((-1,) + x.shape[3:])
     obs, actions, old_logp, critic_inputs = flat(obs), flat(actions), flat(old_logp), flat(critic_inputs)
+    if cover_labels is not None:
+        cover_labels = cover_labels.flatten().long()
+        allowed = obs.gather(1, cover_labels.clamp_min(0)[:, None]).squeeze(1) > .5
+        cover_labels = cover_labels.masked_fill(~allowed, -1)
     adv, targets = advantages.flatten(), returns.flatten()
     with torch.no_grad():
         # returns - values == advantages, so this is the usual explained variance.
@@ -91,6 +96,11 @@ def update(model, optimizer, obs, actions, old_logp, advantages, returns, cfg, c
             value_loss = 0.5 * (model.normalized_value(critic_inputs[ids]) - targets[ids]).square().mean()
             entropy = dist.entropy().mean()
             loss = policy_loss + cfg['value_coef'] * value_loss - cfg['entropy_coef'] * entropy
+            if cover_labels is not None:
+                labels = cover_labels[ids]
+                valid = labels >= 0
+                auxiliary = -dist.log_prob(labels.clamp_min(0))
+                loss = loss + cfg['cover_coef'] * (auxiliary * valid).sum() / valid.sum().clamp_min(1)
             if not torch.isfinite(loss):
                 raise FloatingPointError('Nonfinite PPO loss; last valid checkpoint preserved')
             optimizer.zero_grad(set_to_none=True)
@@ -109,6 +119,8 @@ def update(model, optimizer, obs, actions, old_logp, advantages, returns, cfg, c
     result = dict(zip(('losses/value_loss', 'losses/entropy', 'losses/approx_kl', 'losses/clipfrac'),
                       np.mean(metrics, axis=0).tolist()))
     result.update({'losses/explained_variance': explained, 'db5/advantage_std': advantage_std})
+    if cover_labels is not None:
+        result['defense/labeled_player_steps'] = int((cover_labels >= 0).sum().item())
     return result
 
 
@@ -192,8 +204,20 @@ def train(args):
                    bc_sha256=sha(bc), actor_lr=0.00005, critic_warmup=40, entropy_coef=0.001)
         files.extend(['scripts/integration_abc.py', 'scripts/evaluate_population.py',
                       'scripts/db5_attack_runtime.py', 'scripts/db5_export_io.py'])
+    study = getattr(args, 'opponent_study', None)
+    if study:
+        from scripts.run_opponent_study import prepare_arm
+        pool = prepare_arm(cfg, study)
+        files.append('scripts/run_opponent_study.py')
+    guidance = getattr(args, 'defensive_guidance', False)
+    if guidance:
+        cfg['cover_coef'] = .05
+        files.extend(['scripts/defensive_cover.py', 'scripts/scripted_e10.py'])
     cfg['source_sha256'] = {f: sha(f) for f in files}
     cfg['reference_sha256'] = {p.name: sha(p) for p in Path(cfg['reference']).rglob('*') if p.is_file() and '__pycache__' not in str(p)}
+    if guidance:
+        from scripts.run_cover_study import verify_control
+        verify_control(cfg)
     config_path = run / 'config.yml'
     if config_path.exists():
         if yaml.safe_load(config_path.read_text()) != cfg:
@@ -218,6 +242,10 @@ def train(args):
         parameters = [dict(params=model.actor.parameters(), lr=cfg['actor_lr']),
                       dict(params=model.critic.parameters())]
     optimizer = torch.optim.Adam(parameters, lr=cfg['learning_rate'], eps=1e-5)
+    if study:
+        parent = load_checkpoint(Path(cfg['parent_checkpoint']))['algorithm']
+        model.load_state_dict(parent['model'])
+        optimizer.load_state_dict(parent['optimizer'])
     step = updates = 0
     snapshots = []
     best = None
@@ -269,7 +297,8 @@ def train(args):
         for i in range(args.workers):
             parent, child = ctx.Pipe()
             process = ctx.Process(target=worker, daemon=True,
-                                  args=(child, args.seed + i * 1000, saved_workers[i], cfg['critic_goalkeeper']))
+                                  args=(child, args.seed + i * 1000, saved_workers[i], cfg['critic_goalkeeper']),
+                                  kwargs={'defensive_guidance': True} if guidance else {})
             process.start(); child.close()
             pipes.append(parent); processes.append(process)
         pool_spec = pool if bc else opponent_pool(snapshots, cfg['reference'])
@@ -356,6 +385,7 @@ def train(args):
             start_update = time.monotonic()
             rollout_model.load_state_dict(model.state_dict())
             observations, actions, logps, rewards, values, dones = [], [], [], [], [], []
+            labels = []
             # Count actual engine transitions, not the four player samples.
             length = min(args.rollout, max(1, (args.steps - step + args.workers - 1) // args.workers))
             for _ in range(length):
@@ -371,10 +401,13 @@ def train(args):
                 for pipe, a in zip(pipes, action.tolist()):
                     pipe.send(('step', a))
                 replies = [receive(p) for p in pipes]
+                if guidance:
+                    labels.append([r[4] for r in replies])
                 features = np.stack([r[0] for r in replies])
                 rewards.append([r[1] for r in replies]); dones.append([r[2] for r in replies])
                 step += args.workers
-                for _, _, _, record in replies:
+                for reply in replies:
+                    record = reply[3]
                     if record:
                         record['global_step'] = step
                         recent.append(record)
@@ -390,7 +423,8 @@ def train(args):
             if bc:
                 model.actor.requires_grad_(updates >= cfg['critic_warmup'])
             metrics = update(model, optimizer, rollout[:, :, :4], to_tensor(actions),
-                             to_tensor(logps), advantages, returns, cfg, model.critic_input(rollout))
+                             to_tensor(logps), advantages, returns, cfg, model.critic_input(rollout),
+                             to_tensor(labels) if guidance else None)
             updates += 1
             metrics.update(global_step=step, **{'charts/SPS': length * args.workers / (time.monotonic() - start_update),
                 'db5/agent_samples': step * 4, 'db5/popart_std': model.value_std.item(),
@@ -434,6 +468,10 @@ def main():
     parser.add_argument('--config', type=Path, help='YAML with argument defaults (underscore names); CLI wins')
     parser.add_argument('--run', type=Path)
     parser.add_argument('--abc-bc', help='Start from the E10 BC actor and train on the frozen C0 pool')
+    parser.add_argument('--defensive-guidance', action='store_true',
+                        help='Add a training-only post-turnover movement loss to the mixed continuation')
+    parser.add_argument('--opponent-study', choices=['control', 'mixed'],
+                        help='Continue the selected ABC MAPPO with its full training state and a paired fresh seed')
     parser.add_argument('--critic', choices=['ippo', 'mappo'], default='ippo',
                         help='ippo = E8 local critic; mappo = centralized critic (Frente B)')
     parser.add_argument('--critic-goalkeeper', action=argparse.BooleanOptionalAction, default=None,
@@ -460,6 +498,10 @@ def main():
             values['run'] = Path(values['run'])
         parser.set_defaults(**values)
     args = parser.parse_args()
+    if args.defensive_guidance and args.opponent_study != 'mixed':
+        parser.error('--defensive-guidance requires --opponent-study mixed')
+    if args.opponent_study and (not args.abc_bc or args.critic != 'mappo'):
+        parser.error('--opponent-study requires --abc-bc and --critic mappo')
     if args.run is None:
         parser.error('--run is required (CLI or YAML)')
     if args.critic_goalkeeper is None:

@@ -1,0 +1,121 @@
+{
+  "verified": 96,
+  "stages": [
+    "no_forward",
+    "offside",
+    "marked",
+    "carrier_close",
+    "corridor",
+    "open"
+  ],
+  "groups": {
+    "template-original": {
+      "n": 575,
+      "stages": [
+        361,
+        8,
+        171,
+        26,
+        3,
+        6
+      ],
+      "onset": [
+        457,
+        11,
+        91,
+        13,
+        1,
+        2
+      ],
+      "onset_no_history": 538,
+      "pre_sample": 36,
+      "early": 5,
+      "at_origin_only": 28,
+      "all_behind": 196,
+      "late": 96,
+      "runner_available": 0,
+      "runner_ahead": 0
+    },
+    "template-support": {
+      "n": 552,
+      "stages": [
+        325,
+        3,
+        90,
+        111,
+        13,
+        10
+      ],
+      "onset": [
+        423,
+        2,
+        82,
+        40,
+        2,
+        3
+      ],
+      "onset_no_history": 509,
+      "pre_sample": 39,
+      "early": 3,
+      "at_origin_only": 119,
+      "all_behind": 187,
+      "late": 98,
+      "runner_available": 539,
+      "runner_ahead": 221
+    },
+    "v2-original": {
+      "n": 351,
+      "stages": [
+        267,
+        7,
+        73,
+        2,
+        0,
+        2
+      ],
+      "onset": [
+        296,
+        3,
+        49,
+        1,
+        0,
+        2
+      ],
+      "onset_no_history": 200,
+      "pre_sample": 149,
+      "early": 9,
+      "at_origin_only": 2,
+      "all_behind": 200,
+      "late": 29,
+      "runner_available": 0,
+      "runner_ahead": 0
+    },
+    "v2-support": {
+      "n": 356,
+      "stages": [
+        241,
+        10,
+        59,
+        37,
+        4,
+        5
+      ],
+      "onset": [
+        279,
+        8,
+        54,
+        14,
+        0,
+        1
+      ],
+      "onset_no_history": 209,
+      "pre_sample": 143,
+      "early": 14,
+      "at_origin_only": 29,
+      "all_behind": 184,
+      "late": 38,
+      "runner_available": 308,
+      "runner_ahead": 106
+    }
+  }
+}

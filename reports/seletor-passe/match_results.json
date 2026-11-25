@@ -1,0 +1,401 @@
+{
+  "totals": {
+    "builtin": {
+      "original": {
+        "gf": 45,
+        "ga": 36,
+        "games": 24,
+        "points": 15.5,
+        "possessions": 270,
+        "progressed": 203,
+        "losses": 116,
+        "passes": 0,
+        "completed": 0,
+        "progressive_passes": 0,
+        "wins": 11,
+        "draws": 9,
+        "defeats": 4,
+        "score": 0.6458333333333334,
+        "goals_for": 1.875,
+        "goals_against": 1.5,
+        "progression": 0.7518518518518519,
+        "loss_rate": 0.42962962962962964
+      },
+      "selector": {
+        "gf": 31,
+        "ga": 33,
+        "games": 24,
+        "points": 12.0,
+        "possessions": 265,
+        "progressed": 180,
+        "losses": 122,
+        "passes": 73,
+        "completed": 37,
+        "progressive_passes": 3,
+        "wins": 8,
+        "draws": 8,
+        "defeats": 8,
+        "score": 0.5,
+        "goals_for": 1.2916666666666667,
+        "goals_against": 1.375,
+        "progression": 0.6792452830188679,
+        "loss_rate": 0.46037735849056605
+      }
+    },
+    "template": {
+      "original": {
+        "gf": 50,
+        "ga": 107,
+        "games": 24,
+        "points": 1.5,
+        "possessions": 627,
+        "progressed": 207,
+        "losses": 412,
+        "passes": 0,
+        "completed": 0,
+        "progressive_passes": 0,
+        "wins": 1,
+        "draws": 1,
+        "defeats": 22,
+        "score": 0.0625,
+        "goals_for": 2.0833333333333335,
+        "goals_against": 4.458333333333333,
+        "progression": 0.33014354066985646,
+        "loss_rate": 0.6570972886762361
+      },
+      "selector": {
+        "gf": 70,
+        "ga": 111,
+        "games": 24,
+        "points": 3.5,
+        "possessions": 613,
+        "progressed": 225,
+        "losses": 394,
+        "passes": 78,
+        "completed": 24,
+        "progressive_passes": 1,
+        "wins": 2,
+        "draws": 3,
+        "defeats": 19,
+        "score": 0.14583333333333334,
+        "goals_for": 2.9166666666666665,
+        "goals_against": 4.625,
+        "progression": 0.367047308319739,
+        "loss_rate": 0.6427406199021207
+      }
+    },
+    "v2": {
+      "original": {
+        "gf": 16,
+        "ga": 26,
+        "games": 24,
+        "points": 8.5,
+        "possessions": 403,
+        "progressed": 164,
+        "losses": 217,
+        "passes": 0,
+        "completed": 0,
+        "progressive_passes": 0,
+        "wins": 5,
+        "draws": 7,
+        "defeats": 12,
+        "score": 0.3541666666666667,
+        "goals_for": 0.6666666666666666,
+        "goals_against": 1.0833333333333333,
+        "progression": 0.40694789081885857,
+        "loss_rate": 0.5384615384615384
+      },
+      "selector": {
+        "gf": 13,
+        "ga": 29,
+        "games": 24,
+        "points": 8.0,
+        "possessions": 387,
+        "progressed": 162,
+        "losses": 187,
+        "passes": 48,
+        "completed": 13,
+        "progressive_passes": 4,
+        "wins": 5,
+        "draws": 6,
+        "defeats": 13,
+        "score": 0.3333333333333333,
+        "goals_for": 0.5416666666666666,
+        "goals_against": 1.2083333333333333,
+        "progression": 0.4186046511627907,
+        "loss_rate": 0.48320413436692505
+      }
+    },
+    "mappo": {
+      "original": {
+        "gf": 37,
+        "ga": 90,
+        "games": 24,
+        "points": 4.5,
+        "possessions": 593,
+        "progressed": 178,
+        "losses": 371,
+        "passes": 0,
+        "completed": 0,
+        "progressive_passes": 0,
+        "wins": 3,
+        "draws": 3,
+        "defeats": 18,
+        "score": 0.1875,
+        "goals_for": 1.5416666666666667,
+        "goals_against": 3.75,
+        "progression": 0.30016863406408095,
+        "loss_rate": 0.6256323777403036
+      },
+      "selector": {
+        "gf": 22,
+        "ga": 98,
+        "games": 24,
+        "points": 3.5,
+        "possessions": 658,
+        "progressed": 156,
+        "losses": 423,
+        "passes": 131,
+        "completed": 56,
+        "progressive_passes": 3,
+        "wins": 1,
+        "draws": 5,
+        "defeats": 18,
+        "score": 0.14583333333333334,
+        "goals_for": 0.9166666666666666,
+        "goals_against": 4.083333333333333,
+        "progression": 0.23708206686930092,
+        "loss_rate": 0.6428571428571429
+      }
+    },
+    "panel": {
+      "original": {
+        "gf": 148,
+        "ga": 259,
+        "games": 96,
+        "points": 30.0,
+        "possessions": 1893,
+        "progressed": 752,
+        "losses": 1116,
+        "passes": 0,
+        "completed": 0,
+        "progressive_passes": 0,
+        "wins": 20,
+        "draws": 20,
+        "defeats": 56,
+        "score": 0.3125,
+        "goals_for": 1.5416666666666667,
+        "goals_against": 2.6979166666666665,
+        "progression": 0.3972530375066033,
+        "loss_rate": 0.589540412044374
+      },
+      "selector": {
+        "gf": 136,
+        "ga": 271,
+        "games": 96,
+        "points": 27.0,
+        "possessions": 1923,
+        "progressed": 723,
+        "losses": 1126,
+        "passes": 330,
+        "completed": 130,
+        "progressive_passes": 11,
+        "wins": 16,
+        "draws": 22,
+        "defeats": 58,
+        "score": 0.28125,
+        "goals_for": 1.4166666666666667,
+        "goals_against": 2.8229166666666665,
+        "progression": 0.37597503900156004,
+        "loss_rate": 0.5855434217368695
+      }
+    }
+  },
+  "paired": {
+    "builtin": {
+      "score": {
+        "delta": -0.14583333333333337,
+        "ci95": [
+          -0.33333333333333337,
+          0.0
+        ]
+      },
+      "goals_for": {
+        "delta": -0.5833333333333333,
+        "ci95": [
+          -1.2083333333333335,
+          0.04166666666666674
+        ]
+      },
+      "goals_against": {
+        "delta": -0.125,
+        "ci95": [
+          -0.7083333333333333,
+          0.41666666666666674
+        ]
+      },
+      "progression": {
+        "delta": -0.072606568832984,
+        "ci95": [
+          -0.13417892156862737,
+          -0.011374005549423347
+        ]
+      },
+      "loss_rate": {
+        "delta": 0.030747728860936407,
+        "ci95": [
+          -0.054225530518436406,
+          0.11951325471722053
+        ]
+      }
+    },
+    "template": {
+      "score": {
+        "delta": 0.08333333333333334,
+        "ci95": [
+          -0.020833333333333343,
+          0.22916666666666669
+        ]
+      },
+      "goals_for": {
+        "delta": 0.833333333333333,
+        "ci95": [
+          0.125,
+          1.5833333333333333
+        ]
+      },
+      "goals_against": {
+        "delta": 0.16666666666666696,
+        "ci95": [
+          -0.708333333333333,
+          1.041666666666667
+        ]
+      },
+      "progression": {
+        "delta": 0.03690376764988251,
+        "ci95": [
+          -0.0004882654644319665,
+          0.07318492958496733
+        ]
+      },
+      "loss_rate": {
+        "delta": -0.014356668774115344,
+        "ci95": [
+          -0.06534834902457733,
+          0.041981810791288966
+        ]
+      }
+    },
+    "v2": {
+      "score": {
+        "delta": -0.02083333333333337,
+        "ci95": [
+          -0.16666666666666666,
+          0.125
+        ]
+      },
+      "goals_for": {
+        "delta": -0.125,
+        "ci95": [
+          -0.5,
+          0.25000000000000006
+        ]
+      },
+      "goals_against": {
+        "delta": 0.125,
+        "ci95": [
+          -0.29166666666666674,
+          0.5416666666666666
+        ]
+      },
+      "progression": {
+        "delta": 0.011656760343932149,
+        "ci95": [
+          -0.04503101080834345,
+          0.07686030731449525
+        ]
+      },
+      "loss_rate": {
+        "delta": -0.05525740409461338,
+        "ci95": [
+          -0.10885093101042995,
+          -0.0006137239655618646
+        ]
+      }
+    },
+    "mappo": {
+      "score": {
+        "delta": -0.04166666666666666,
+        "ci95": [
+          -0.1875,
+          0.12500000000000003
+        ]
+      },
+      "goals_for": {
+        "delta": -0.6250000000000001,
+        "ci95": [
+          -1.25,
+          -0.04166666666666652
+        ]
+      },
+      "goals_against": {
+        "delta": 0.33333333333333304,
+        "ci95": [
+          -0.8333333333333335,
+          1.3749999999999996
+        ]
+      },
+      "progression": {
+        "delta": -0.06308656719478004,
+        "ci95": [
+          -0.11693562166074122,
+          -0.005304633950459438
+        ]
+      },
+      "loss_rate": {
+        "delta": 0.017224765116839347,
+        "ci95": [
+          -0.0480995092446838,
+          0.08612350378894762
+        ]
+      }
+    },
+    "panel": {
+      "score": {
+        "delta": -0.03125,
+        "ci95": [
+          -0.109375,
+          0.046875
+        ]
+      },
+      "goals_for": {
+        "delta": -0.125,
+        "ci95": [
+          -0.47916666666666674,
+          0.19791666666666674
+        ]
+      },
+      "goals_against": {
+        "delta": 0.125,
+        "ci95": [
+          -0.26041666666666696,
+          0.46875
+        ]
+      },
+      "progression": {
+        "delta": -0.02127799850504325,
+        "ci95": [
+          -0.04092936542107588,
+          -0.0028745809617443906
+        ]
+      },
+      "loss_rate": {
+        "delta": -0.003996990307504555,
+        "ci95": [
+          -0.026564441828912613,
+          0.022362328437134395
+        ]
+      }
+    }
+  }
+}

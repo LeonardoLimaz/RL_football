@@ -1,0 +1,157 @@
+{
+  "games": 24,
+  "archive_matches": 24,
+  "gf": 61,
+  "ga": 103,
+  "counts": {
+    "owned": 28452,
+    "allowed_owned": 28452,
+    "open_play_before_shot_zone": 26231,
+    "pressure": 24171,
+    "lane": 2095,
+    "lane_allowed": 2095,
+    "strict_forward": 23
+  },
+  "actions": {
+    "5": 1794,
+    "8": 98,
+    "14": 88,
+    "4": 45,
+    "6": 5,
+    "1": 21,
+    "2": 3,
+    "3": 10,
+    "12": 31
+  },
+  "probability": {
+    "mean": 0.0071200683897772845,
+    "median": 0.004571872763335705,
+    "p95": 0.02151292841881513,
+    "maximum": 0.05469813197851181
+  },
+  "possessions": 346,
+  "verified": 346,
+  "observed": {
+    "loss": 130,
+    "retained": 186,
+    "advanced": 111,
+    "target_received": 16
+  },
+  "outcomes": {
+    "original": {
+      "loss": 130,
+      "retained": 186,
+      "advanced": 111,
+      "target_received": 16,
+      "completed": 0,
+      "requested": 0
+    },
+    "direct": {
+      "loss": 122,
+      "retained": 138,
+      "advanced": 18,
+      "target_received": 41,
+      "completed": 26,
+      "requested": 346
+    },
+    "aimed": {
+      "loss": 127,
+      "retained": 141,
+      "advanced": 22,
+      "target_received": 45,
+      "completed": 29,
+      "requested": 293
+    }
+  },
+  "paired": {
+    "direct": {
+      "loss": {
+        "delta": -0.023121387283236993,
+        "ci95": [
+          -0.07123015873015873,
+          0.025141425285197725
+        ]
+      },
+      "retained": {
+        "delta": -0.13872832369942195,
+        "ci95": [
+          -0.18497109826589594,
+          -0.09302325581395349
+        ]
+      },
+      "advanced": {
+        "delta": -0.26878612716763006,
+        "ci95": [
+          -0.34110787172011664,
+          -0.2022792022792023
+        ]
+      },
+      "target_received": {
+        "delta": 0.07225433526011561,
+        "ci95": [
+          0.03768115942028986,
+          0.10670731707317073
+        ]
+      }
+    },
+    "aimed": {
+      "loss": {
+        "delta": -0.008670520231213872,
+        "ci95": [
+          -0.055401662049861494,
+          0.042615368625277004
+        ]
+      },
+      "retained": {
+        "delta": -0.13005780346820808,
+        "ci95": [
+          -0.17629201293111021,
+          -0.08831908831908832
+        ]
+      },
+      "advanced": {
+        "delta": -0.25722543352601157,
+        "ci95": [
+          -0.3183183183183183,
+          -0.2017291066282421
+        ]
+      },
+      "target_received": {
+        "delta": 0.0838150289017341,
+        "ci95": [
+          0.039886039886039885,
+          0.12571470342522972
+        ]
+      }
+    }
+  },
+  "switches": {
+    "direct": {
+      "prevented": 46,
+      "introduced": 38
+    },
+    "aimed": {
+      "prevented": 45,
+      "introduced": 42
+    }
+  },
+  "lineage": {
+    "imitation": {
+      "mean_mass": 5.35871726189538e-07,
+      "passes": 0
+    },
+    "mappo": {
+      "mean_mass": 1.569022495865013e-07,
+      "passes": 0
+    },
+    "before_defensive_fit": {
+      "mean_mass": 0.00930243156042311,
+      "passes": 0
+    },
+    "current": {
+      "mean_mass": 0.009858324680068021,
+      "passes": 0
+    }
+  },
+  "first_with_forward_gain": 2
+}

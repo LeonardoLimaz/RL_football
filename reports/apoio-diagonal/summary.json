@@ -1,0 +1,110 @@
+{
+  "totals": {
+    "template": {
+      "original": {
+        "gf": 61,
+        "ga": 114,
+        "possessions": 621,
+        "pressured": 575,
+        "forward": 6,
+        "forward_frames": 45,
+        "pressure_frames": 23798,
+        "changed_off_ball": 0,
+        "carrier_changes": 0,
+        "owned_passes": 0,
+        "wins": 2,
+        "draws": 3,
+        "losses": 19,
+        "score": 0.14583333333333334,
+        "forward_rate": 0.010434782608695653
+      },
+      "support": {
+        "gf": 44,
+        "ga": 117,
+        "possessions": 603,
+        "pressured": 552,
+        "forward": 10,
+        "forward_frames": 261,
+        "pressure_frames": 22240,
+        "changed_off_ball": 15942,
+        "carrier_changes": 0,
+        "owned_passes": 0,
+        "wins": 1,
+        "draws": 3,
+        "losses": 20,
+        "score": 0.10416666666666667,
+        "forward_rate": 0.018115942028985508
+      }
+    },
+    "v2": {
+      "original": {
+        "gf": 11,
+        "ga": 24,
+        "possessions": 392,
+        "pressured": 351,
+        "forward": 2,
+        "forward_frames": 2,
+        "pressure_frames": 14798,
+        "changed_off_ball": 0,
+        "carrier_changes": 0,
+        "owned_passes": 0,
+        "wins": 1,
+        "draws": 12,
+        "losses": 11,
+        "score": 0.2916666666666667,
+        "forward_rate": 0.005698005698005698
+      },
+      "support": {
+        "gf": 8,
+        "ga": 25,
+        "possessions": 400,
+        "pressured": 356,
+        "forward": 5,
+        "forward_frames": 22,
+        "pressure_frames": 13550,
+        "changed_off_ball": 9247,
+        "carrier_changes": 0,
+        "owned_passes": 0,
+        "wins": 3,
+        "draws": 11,
+        "losses": 10,
+        "score": 0.3541666666666667,
+        "forward_rate": 0.014044943820224719
+      }
+    }
+  },
+  "paired": {
+    "template": {
+      "forward_rate": {
+        "delta": 0.007681159420289855,
+        "ci95": [
+          -0.0018875073547787796,
+          0.01747845364317408
+        ]
+      },
+      "score": {
+        "delta": -0.04166666666666667,
+        "ci95": [
+          -0.16666666666666663,
+          0.08333333333333334
+        ]
+      }
+    },
+    "v2": {
+      "forward_rate": {
+        "delta": 0.008346938122219021,
+        "ci95": [
+          -0.011799410029498525,
+          0.02881844380403458
+        ]
+      },
+      "score": {
+        "delta": 0.0625,
+        "ci95": [
+          -0.08333333333333334,
+          0.22916666666666669
+        ]
+      }
+    }
+  }
+}

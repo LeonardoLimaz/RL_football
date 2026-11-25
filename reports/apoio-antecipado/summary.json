@@ -1,0 +1,286 @@
+{
+  "totals": {
+    "template": {
+      "original": {
+        "games": 24,
+        "gf": 56,
+        "ga": 100,
+        "points": 4.5,
+        "recoveries": 455,
+        "ahead": 101,
+        "free_lane": 1,
+        "pressured_at_recovery": 442,
+        "designated_recoveries": 123,
+        "designated_ahead": 41,
+        "eligible_frames": 2637,
+        "early_changes": 0,
+        "contests": 274,
+        "contest_wins": 137,
+        "pressured_possessions": 610,
+        "lane_possessions": 5,
+        "pass_requests": 0,
+        "wins": 1,
+        "draws": 7,
+        "losses": 16,
+        "ahead_rate": 0.22197802197802197,
+        "runner_rate": 0.3333333333333333,
+        "recovery_lane_rate": 0.002197802197802198,
+        "pressure_lane_rate": 0.00819672131147541,
+        "goals_against_per_game": 4.166666666666667,
+        "goals_for_per_game": 2.3333333333333335,
+        "score": 0.1875
+      },
+      "after": {
+        "games": 24,
+        "gf": 43,
+        "ga": 92,
+        "points": 3.0,
+        "recoveries": 470,
+        "ahead": 160,
+        "free_lane": 1,
+        "pressured_at_recovery": 458,
+        "designated_recoveries": 125,
+        "designated_ahead": 49,
+        "eligible_frames": 2687,
+        "early_changes": 0,
+        "contests": 280,
+        "contest_wins": 136,
+        "pressured_possessions": 613,
+        "lane_possessions": 14,
+        "pass_requests": 0,
+        "wins": 2,
+        "draws": 2,
+        "losses": 20,
+        "ahead_rate": 0.3404255319148936,
+        "runner_rate": 0.392,
+        "recovery_lane_rate": 0.002127659574468085,
+        "pressure_lane_rate": 0.022838499184339316,
+        "goals_against_per_game": 3.8333333333333335,
+        "goals_for_per_game": 1.7916666666666667,
+        "score": 0.125
+      },
+      "early": {
+        "games": 24,
+        "gf": 43,
+        "ga": 104,
+        "points": 3.0,
+        "recoveries": 397,
+        "ahead": 185,
+        "free_lane": 2,
+        "pressured_at_recovery": 385,
+        "designated_recoveries": 123,
+        "designated_ahead": 84,
+        "eligible_frames": 2706,
+        "early_changes": 2610,
+        "contests": 255,
+        "contest_wins": 136,
+        "pressured_possessions": 551,
+        "lane_possessions": 18,
+        "pass_requests": 0,
+        "wins": 2,
+        "draws": 2,
+        "losses": 20,
+        "ahead_rate": 0.4659949622166247,
+        "runner_rate": 0.6829268292682927,
+        "recovery_lane_rate": 0.005037783375314861,
+        "pressure_lane_rate": 0.032667876588021776,
+        "goals_against_per_game": 4.333333333333333,
+        "goals_for_per_game": 1.7916666666666667,
+        "score": 0.125
+      }
+    },
+    "v2": {
+      "original": {
+        "games": 24,
+        "gf": 24,
+        "ga": 33,
+        "points": 9.5,
+        "recoveries": 200,
+        "ahead": 38,
+        "free_lane": 5,
+        "pressured_at_recovery": 187,
+        "designated_recoveries": 87,
+        "designated_ahead": 25,
+        "eligible_frames": 4399,
+        "early_changes": 0,
+        "contests": 385,
+        "contest_wins": 103,
+        "pressured_possessions": 365,
+        "lane_possessions": 1,
+        "pass_requests": 0,
+        "wins": 6,
+        "draws": 7,
+        "losses": 11,
+        "ahead_rate": 0.19,
+        "runner_rate": 0.28735632183908044,
+        "recovery_lane_rate": 0.025,
+        "pressure_lane_rate": 0.0027397260273972603,
+        "goals_against_per_game": 1.375,
+        "goals_for_per_game": 1.0,
+        "score": 0.3958333333333333
+      },
+      "after": {
+        "games": 24,
+        "gf": 27,
+        "ga": 35,
+        "points": 9.5,
+        "recoveries": 206,
+        "ahead": 67,
+        "free_lane": 0,
+        "pressured_at_recovery": 199,
+        "designated_recoveries": 76,
+        "designated_ahead": 28,
+        "eligible_frames": 4242,
+        "early_changes": 0,
+        "contests": 363,
+        "contest_wins": 93,
+        "pressured_possessions": 395,
+        "lane_possessions": 5,
+        "pass_requests": 0,
+        "wins": 7,
+        "draws": 5,
+        "losses": 12,
+        "ahead_rate": 0.32524271844660196,
+        "runner_rate": 0.3684210526315789,
+        "recovery_lane_rate": 0.0,
+        "pressure_lane_rate": 0.012658227848101266,
+        "goals_against_per_game": 1.4583333333333333,
+        "goals_for_per_game": 1.125,
+        "score": 0.3958333333333333
+      },
+      "early": {
+        "games": 24,
+        "gf": 14,
+        "ga": 25,
+        "points": 10.5,
+        "recoveries": 191,
+        "ahead": 89,
+        "free_lane": 3,
+        "pressured_at_recovery": 181,
+        "designated_recoveries": 81,
+        "designated_ahead": 53,
+        "eligible_frames": 3967,
+        "early_changes": 3822,
+        "contests": 352,
+        "contest_wins": 102,
+        "pressured_possessions": 354,
+        "lane_possessions": 7,
+        "pass_requests": 0,
+        "wins": 7,
+        "draws": 7,
+        "losses": 10,
+        "ahead_rate": 0.46596858638743455,
+        "runner_rate": 0.654320987654321,
+        "recovery_lane_rate": 0.015706806282722512,
+        "pressure_lane_rate": 0.01977401129943503,
+        "goals_against_per_game": 1.0416666666666667,
+        "goals_for_per_game": 0.5833333333333334,
+        "score": 0.4375
+      }
+    }
+  },
+  "early_minus_after": {
+    "template": {
+      "ahead_rate": {
+        "delta": 0.12556943030173107,
+        "ci95": [
+          0.059915346454895456,
+          0.1992440199047117
+        ]
+      },
+      "runner_rate": {
+        "delta": 0.2909268292682927,
+        "ci95": [
+          0.17539155412215277,
+          0.4101011729020779
+        ]
+      },
+      "recovery_lane_rate": {
+        "delta": 0.002910123800846776,
+        "ci95": [
+          0.0,
+          0.008481477255170759
+        ]
+      },
+      "pressure_lane_rate": {
+        "delta": 0.00982937740368246,
+        "ci95": [
+          -0.0032582134684537444,
+          0.023534656589706868
+        ]
+      },
+      "goals_against_per_game": {
+        "delta": 0.49999999999999956,
+        "ci95": [
+          -0.5416666666666665,
+          1.5000000000000004
+        ]
+      },
+      "goals_for_per_game": {
+        "delta": 0.0,
+        "ci95": [
+          -0.8750000000000002,
+          0.8749999999999998
+        ]
+      },
+      "score": {
+        "delta": 0.0,
+        "ci95": [
+          -0.16666666666666669,
+          0.16666666666666669
+        ]
+      }
+    },
+    "v2": {
+      "ahead_rate": {
+        "delta": 0.14072586794083258,
+        "ci95": [
+          0.055103003961128126,
+          0.21895513963161015
+        ]
+      },
+      "runner_rate": {
+        "delta": 0.2858999350227421,
+        "ci95": [
+          0.13521064854319548,
+          0.41883217091550423
+        ]
+      },
+      "recovery_lane_rate": {
+        "delta": 0.015706806282722512,
+        "ci95": [
+          0.0,
+          0.03314917127071823
+        ]
+      },
+      "pressure_lane_rate": {
+        "delta": 0.007115783451333764,
+        "ci95": [
+          -0.0073086248157001165,
+          0.023107815459325214
+        ]
+      },
+      "goals_against_per_game": {
+        "delta": -0.4166666666666665,
+        "ci95": [
+          -1.1666666666666667,
+          0.29166666666666674
+        ]
+      },
+      "goals_for_per_game": {
+        "delta": -0.5416666666666666,
+        "ci95": [
+          -0.8750000000000001,
+          -0.20833333333333326
+        ]
+      },
+      "score": {
+        "delta": 0.041666666666666685,
+        "ci95": [
+          -0.18750000000000006,
+          0.29166666666666674
+        ]
+      }
+    }
+  }
+}

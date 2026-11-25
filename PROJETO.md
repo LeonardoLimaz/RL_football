@@ -7,6 +7,8 @@ As alterações locais completam o PPO discreto e acrescentam retomada e monitor
 
 ## Evidência disponível
 
+**O último E da série e agente escolhido para o torneio é o [E11](entrega/e11_final/).** A sequência após E9 inclui a [imitação no E10](docs/experimento-e10.md), a [liga de adversários da frente C](docs/relatorio-frente-c.md) e o [relatório do E11 com os resultados da integração e das investigações posteriores](docs/integracao-e-resultados-finais.md).
+
 **Snapshot publicado em 31/10/2026:** veja o [guia de execução](docs/guia-execucao.md)
 e o [estado consolidado](docs/estado-publicado.md). E9 concluiu os dois braços,
 avaliações e verificadores. Ambos selecionaram `gs0` (modelo inicial E8);

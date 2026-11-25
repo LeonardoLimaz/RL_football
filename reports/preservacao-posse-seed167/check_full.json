@@ -1,0 +1,129 @@
+{
+  "verdict": "PASS",
+  "findings": [
+    {
+      "level": "PASS",
+      "check": "manifest",
+      "message": "team 'submission', controlled_players=4, deterministic=True"
+    },
+    {
+      "level": "PASS",
+      "check": "size",
+      "message": "2.8 MB (limit 100 MB)"
+    },
+    {
+      "level": "PASS",
+      "check": "load",
+      "message": "Agent loaded in 1.67 s (limit 30 s)"
+    },
+    {
+      "level": "PASS",
+      "check": "probe",
+      "message": "2400/2400 recorded actions reproduced (100.0%)"
+    },
+    {
+      "level": "PASS",
+      "check": "matches vs random",
+      "message": "1W 0D 0L, goals 6-0"
+    },
+    {
+      "level": "PASS",
+      "check": "matches vs builtin",
+      "message": "1W 0D 0L, goals 1-0"
+    },
+    {
+      "level": "PASS",
+      "check": "speed",
+      "message": "act() mean 0.70 ms, max 38.1 ms (limit: mean 20 ms)"
+    }
+  ],
+  "matches": [
+    {
+      "left": "submission",
+      "right": "random",
+      "seed": 578738509,
+      "goals_left": 6,
+      "goals_right": 0,
+      "steps": 3001,
+      "forfeit": "",
+      "forfeit_reason": "",
+      "score_at_forfeit": "",
+      "wall_seconds": 16.58,
+      "act_ms_mean": {
+        "submission": 0.714,
+        "random": 0.028
+      },
+      "act_ms_max": {
+        "submission": 33.963,
+        "random": 0.25
+      },
+      "action_counts": {
+        "submission": {
+          "1": 1957,
+          "2": 313,
+          "3": 444,
+          "4": 654,
+          "5": 6944,
+          "6": 569,
+          "7": 663,
+          "8": 333,
+          "12": 127
+        },
+        "random": {
+          "0": 165,
+          "1": 164,
+          "2": 165,
+          "3": 137,
+          "4": 163,
+          "5": 173,
+          "6": 142,
+          "7": 179,
+          "8": 153,
+          "9": 156,
+          "10": 156,
+          "11": 156,
+          "12": 145,
+          "13": 161,
+          "14": 145,
+          "15": 159,
+          "16": 168,
+          "17": 155,
+          "18": 159
+        }
+      }
+    },
+    {
+      "left": "submission",
+      "right": "builtin",
+      "seed": 1399766412,
+      "goals_left": 1,
+      "goals_right": 0,
+      "steps": 3001,
+      "forfeit": "",
+      "forfeit_reason": "",
+      "score_at_forfeit": "",
+      "wall_seconds": 15.71,
+      "act_ms_mean": {
+        "submission": 0.706
+      },
+      "act_ms_max": {
+        "submission": 38.107
+      },
+      "action_counts": {
+        "submission": {
+          "0": 24,
+          "1": 3813,
+          "2": 498,
+          "3": 574,
+          "4": 699,
+          "5": 4449,
+          "6": 434,
+          "7": 877,
+          "8": 603,
+          "12": 33
+        },
+        "builtin": {}
+      }
+    }
+  ]
+}

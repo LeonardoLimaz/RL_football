@@ -1,0 +1,38 @@
+{
+  "gs0": {
+    "goals": 31,
+    "own_half_turnover_goal_50": 5,
+    "pressured_open": 0,
+    "open_outlet": 0,
+    "open_forward": 0,
+    "goals_with_entry": 28,
+    "defenders_on_goals": {
+      "0": 25,
+      "4": 3
+    },
+    "multiple_converging": 27,
+    "converging_and_free": 2,
+    "entries_with_few": 69,
+    "goals_with_few": 25,
+    "entries_with_many": 12,
+    "goals_with_many": 3
+  },
+  "gs393216": {
+    "goals": 39,
+    "own_half_turnover_goal_50": 3,
+    "pressured_open": 0,
+    "open_outlet": 0,
+    "open_forward": 0,
+    "goals_with_entry": 39,
+    "defenders_on_goals": {
+      "4": 4,
+      "0": 35
+    },
+    "multiple_converging": 37,
+    "converging_and_free": 0,
+    "entries_with_few": 75,
+    "goals_with_few": 35,
+    "entries_with_many": 12,
+    "goals_with_many": 4
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "seeds": [
+    17800000,
+    17800001,
+    17800002,
+    17800003,
+    17800004,
+    17800005,
+    17800006,
+    17800007,
+    17800008,
+    17800009,
+    17800010,
+    17800011
+  ],
+  "sides": [
+    "left",
+    "right"
+  ],
+  "arms": [
+    "original",
+    "after",
+    "early"
+  ],
+  "opponents": {
+    "template": "arena/template",
+    "v2": "runs/opponent-study/scripted-v2"
+  },
+  "radius": 0.15,
+  "primary": "early vs after: teammate ahead at confirmed recovery and all goals conceded per match",
+  "policy": "f0e7d6421de62d45151a705e3fad50bd4a411835c67154613e4d9ab99e7309c8",
+  "opponent_hashes": {
+    "template": "d4c4722dba2c9030bef2fe4f0dabae3378f76b5d018c16e339f28923c3ec9373",
+    "v2": "d7e84b890b28be799b2bd9864b13ff1364356b9c81762df1f140792f8635f2cc"
+  },
+  "code": {
+    "scripts/study_early_support.py": "e3bb99d8cba9ba5522ac5700d63dcf7e8146c1170cedb5facbdfe1e8a0144ffa",
+    "scripts/test_diagonal_support.py": "49a1ee4ac5651863434eaea446f920fa5e8359c4e132faa01fc3a4f733433a92",
+    "scripts/diagnose_diagonal_lanes.py": "ffbb91884c2e64d2e79ec706784fe1ebd3128574626bdb201ca9dbb6d23048a8",
+    "scripts/scripted_e10.py": "e997997e628f0e8b4ceb6355bfac31d1c3c3ecd448c727d5c5a372bb62756476"
+  },
+  "gfootball": "2.10.3"
+}

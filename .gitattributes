@@ -4,3 +4,6 @@
 *.yml -text
 reports/snapshot/** -text
 reports/frente-c-*/** -text
+entrega/e11_final/** -text
+reports/e11-final/** -text
+reports/seletor-passe/submission/** -text

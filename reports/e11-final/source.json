@@ -1,0 +1,7 @@
+{
+  "checkpoint": "runs/abc/seed113/mappo/milestones/checkpoint_gs131072.pt",
+  "checkpoint_sha256": "43c089ca1b13a6e7c38c71e52117a0e37f435c904696046d10b57e213d6061a8",
+  "upstream": "a89b2c230e68e37752be6bb912c39d87796039da",
+  "encoder_sha256": "2d244fe7b74e6e0417070d9351174ac3ae2501b8d004d7fcfe57845b8cfa4390",
+  "policy_sha256": "ce28b38e236d13fbd1ec89328205a8c89d9037529ffa6fcdd72a858bb59173a9"
+}

@@ -1,0 +1,142 @@
+{
+  "verdict": "PASS",
+  "probe": {
+    "accepted_episodes": 6,
+    "rejected_episodes": 6,
+    "continuous_steps": 192,
+    "recorded_steps": 216
+  },
+  "findings": [
+    {
+      "level": "PASS",
+      "check": "manifest",
+      "message": "team 'ataque-seletor-passe', controlled_players=4, deterministic=True"
+    },
+    {
+      "level": "PASS",
+      "check": "size",
+      "message": "1.2 MB (limit 100 MB)"
+    },
+    {
+      "level": "PASS",
+      "check": "load",
+      "message": "Agent loaded in 1.54 s (limit 30 s)"
+    },
+    {
+      "level": "PASS",
+      "check": "probe",
+      "message": "864/864 recorded actions reproduced (100.0%)"
+    },
+    {
+      "level": "PASS",
+      "check": "matches vs random",
+      "message": "1W 0D 0L, goals 1-0"
+    },
+    {
+      "level": "PASS",
+      "check": "matches vs builtin",
+      "message": "0W 1D 0L, goals 0-0"
+    },
+    {
+      "level": "PASS",
+      "check": "speed",
+      "message": "act() mean 0.71 ms, max 37.7 ms (limit: mean 20 ms)"
+    }
+  ],
+  "matches": [
+    {
+      "left": "ataque-seletor-passe",
+      "right": "random",
+      "seed": 477215318,
+      "goals_left": 1,
+      "goals_right": 0,
+      "steps": 3001,
+      "forfeit": "",
+      "forfeit_reason": "",
+      "score_at_forfeit": "",
+      "wall_seconds": 15.78,
+      "act_ms_mean": {
+        "ataque-seletor-passe": 0.721,
+        "random": 0.028
+      },
+      "act_ms_max": {
+        "ataque-seletor-passe": 37.686,
+        "random": 0.228
+      },
+      "action_counts": {
+        "ataque-seletor-passe": {
+          "0": 78,
+          "1": 2928,
+          "2": 513,
+          "3": 653,
+          "4": 616,
+          "5": 5127,
+          "6": 659,
+          "7": 476,
+          "8": 773,
+          "9": 26,
+          "11": 3,
+          "12": 67,
+          "14": 85
+        },
+        "random": {
+          "0": 158,
+          "1": 176,
+          "2": 161,
+          "3": 167,
+          "4": 176,
+          "5": 140,
+          "6": 177,
+          "7": 153,
+          "8": 151,
+          "9": 147,
+          "10": 154,
+          "11": 146,
+          "12": 161,
+          "13": 158,
+          "14": 157,
+          "15": 151,
+          "16": 166,
+          "17": 155,
+          "18": 147
+        }
+      }
+    },
+    {
+      "left": "ataque-seletor-passe",
+      "right": "builtin",
+      "seed": 583120221,
+      "goals_left": 0,
+      "goals_right": 0,
+      "steps": 3001,
+      "forfeit": "",
+      "forfeit_reason": "",
+      "score_at_forfeit": "",
+      "wall_seconds": 15.84,
+      "act_ms_mean": {
+        "ataque-seletor-passe": 0.714
+      },
+      "act_ms_max": {
+        "ataque-seletor-passe": 33.277
+      },
+      "action_counts": {
+        "ataque-seletor-passe": {
+          "0": 96,
+          "1": 2957,
+          "2": 518,
+          "3": 370,
+          "4": 879,
+          "5": 4454,
+          "6": 1030,
+          "7": 687,
+          "8": 560,
+          "11": 5,
+          "12": 31,
+          "14": 417
+        },
+        "builtin": {}
+      }
+    }
+  ],
+  "actor_sha256": "f67d2ec30bfc5a8f116174df818974bec5a8a2f1e52da8b8defc2bf317496afb"
+}

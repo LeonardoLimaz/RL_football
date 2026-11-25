@@ -1,0 +1,40 @@
+{
+  "seeds": [
+    17700000,
+    17700001,
+    17700002,
+    17700003,
+    17700004,
+    17700005,
+    17700006,
+    17700007,
+    17700008,
+    17700009,
+    17700010,
+    17700011
+  ],
+  "sides": [
+    "left",
+    "right"
+  ],
+  "arms": [
+    "original",
+    "support"
+  ],
+  "opponents": {
+    "template": "arena/template",
+    "v2": "runs/opponent-study/scripted-v2"
+  },
+  "policy": "f0e7d6421de62d45151a705e3fad50bd4a411835c67154613e4d9ab99e7309c8",
+  "opponent_hashes": {
+    "template": "d4c4722dba2c9030bef2fe4f0dabae3378f76b5d018c16e339f28923c3ec9373",
+    "v2": "d7e84b890b28be799b2bd9864b13ff1364356b9c81762df1f140792f8635f2cc"
+  },
+  "hashes": {
+    "/t-zero/scripts/test_diagonal_support.py": "49a1ee4ac5651863434eaea446f920fa5e8359c4e132faa01fc3a4f733433a92",
+    "scripts/investigate_pressure_pass.py": "63c9c3406487709a866b10d46bd26c9580af52135b927fad5ba6cfd89f647f2e",
+    "scripts/scripted_e10.py": "e997997e628f0e8b4ceb6355bfac31d1c3c3ecd448c727d5c5a372bb62756476"
+  },
+  "gfootball": "2.10.3",
+  "primary": "template, possessions with any strict forward lane / pressured possessions"
+}

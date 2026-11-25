@@ -1,0 +1,37 @@
+{
+  "candidate": "runs/player-count/players2",
+  "opponents": [
+    "builtin",
+    "arena/template",
+    "runs/opponent-study/scripted-v2"
+  ],
+  "hashes": {
+    "arena/template": "d4c4722dba2c9030bef2fe4f0dabae3378f76b5d018c16e339f28923c3ec9373",
+    "builtin": "builtin",
+    "runs/opponent-study/scripted-v2": "d7e84b890b28be799b2bd9864b13ff1364356b9c81762df1f140792f8635f2cc",
+    "runs/player-count/players2": "2d4e6d753e55b6a47b037341d85289600afce3e818026a8365d02812224d29ff"
+  },
+  "seeds": [
+    17400000,
+    17400001,
+    17400002,
+    17400003,
+    17400004,
+    17400005,
+    17400006,
+    17400007,
+    17400008,
+    17400009,
+    17400010,
+    17400011
+  ],
+  "sides": [
+    "left",
+    "right"
+  ],
+  "mode": "exported act",
+  "scenario": "5_vs_5",
+  "gfootball": "2.10.3",
+  "evaluator": "2a09778d654ec66bc1cecc01261f66f54f28e4d4eb8f7a0cd51ce82571445b6b",
+  "runtime": "cf15d669bd056c39705df44bdd548badbd50ed9f491bc3fcaf28a5c086f31e8f"
+}

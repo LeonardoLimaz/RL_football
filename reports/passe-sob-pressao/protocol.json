@@ -1,0 +1,37 @@
+{
+  "seeds": [
+    17400000,
+    17400001,
+    17400002,
+    17400003,
+    17400004,
+    17400005,
+    17400006,
+    17400007,
+    17400008,
+    17400009,
+    17400010,
+    17400011
+  ],
+  "sides": [
+    "left",
+    "right"
+  ],
+  "inputs": {
+    "runs/player-count/players4": "f0e7d6421de62d45151a705e3fad50bd4a411835c67154613e4d9ab99e7309c8",
+    "arena/template": "d4c4722dba2c9030bef2fe4f0dabae3378f76b5d018c16e339f28923c3ec9373"
+  },
+  "version": "2.10.3",
+  "sha256": "63c9c3406487709a866b10d46bd26c9580af52135b927fad5ba6cfd89f647f2e",
+  "window": 20,
+  "passes": [
+    "long_pass",
+    "high_pass",
+    "short_pass"
+  ],
+  "ancestors": {
+    "runs/abc/bc97/submission": "b7202ac9a7bb7cf2381c78e18a7848f7a7f92cf67528148076a809f17d51f9af",
+    "runs/abc/seed113/mappo/snapshots/gs131072": "ce28b38e236d13fbd1ec89328205a8c89d9037529ffa6fcdd72a858bb59173a9",
+    "runs/cover-study/seed167/guided/snapshots/gs393216": "62adfc5ec1fcfdc8163b019f8100831f9600fb87e1750ed9d77129024f676c76"
+  }
+}

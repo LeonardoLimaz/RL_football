@@ -1,0 +1,48 @@
+{
+  "original": {
+    "gf": 66,
+    "ga": 117,
+    "opportunities": 340,
+    "requests": 0,
+    "completed": 0,
+    "progressive": 0,
+    "score": 0.125,
+    "wins": 1,
+    "draws": 4,
+    "losses": 19
+  },
+  "direct": {
+    "gf": 42,
+    "ga": 142,
+    "opportunities": 388,
+    "requests": 388,
+    "completed": 118,
+    "progressive": 7,
+    "score": 0.0625,
+    "wins": 1,
+    "draws": 1,
+    "losses": 22,
+    "delta": -0.0625,
+    "ci95": [
+      -0.16666666666666666,
+      0.020833333333333332
+    ]
+  },
+  "aimed": {
+    "gf": 29,
+    "ga": 122,
+    "opportunities": 390,
+    "requests": 328,
+    "completed": 111,
+    "progressive": 7,
+    "score": 0.0625,
+    "wins": 0,
+    "draws": 3,
+    "losses": 21,
+    "delta": -0.0625,
+    "ci95": [
+      -0.14583333333333334,
+      0.020833333333333332
+    ]
+  }
+}

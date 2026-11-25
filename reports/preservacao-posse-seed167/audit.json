@@ -1,0 +1,18 @@
+{
+  "own_possession_rows": 1644,
+  "role_disagreements": 671,
+  "results": {
+    "old": {
+      "possession_agreement": 1644,
+      "role_switch_agreement": 53
+    },
+    "switch": {
+      "possession_agreement": 1410,
+      "role_switch_agreement": 604
+    },
+    "adjusted": {
+      "possession_agreement": 1489,
+      "role_switch_agreement": 563
+    }
+  }
+}

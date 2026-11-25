@@ -1,0 +1,28 @@
+{
+  "seed": 113,
+  "candidates": {
+    "bc": "runs/abc/bc97/submission",
+    "ippo": "runs/abc/seed113/ippo/snapshots/gs0",
+    "mappo": "runs/abc/seed113/mappo/snapshots/gs131072"
+  },
+  "results": {
+    "bc": {
+      "panel_score": 0.8472222222222222,
+      "template": 0.20833333333333334,
+      "against_front_c": 0.9791666666666666,
+      "summary": "runs/abc/bc-test/summary.json"
+    },
+    "ippo": {
+      "panel_score": 0.8472222222222222,
+      "template": 0.20833333333333334,
+      "against_front_c": 0.9791666666666666,
+      "summary": "runs/abc/seed113/ippo/evaluations/final_gs393216/summary.json"
+    },
+    "mappo": {
+      "panel_score": 0.8541666666666666,
+      "template": 0.22916666666666666,
+      "against_front_c": 1.0,
+      "summary": "runs/abc/seed113/mappo/evaluations/final_gs393216/summary.json"
+    }
+  }
+}

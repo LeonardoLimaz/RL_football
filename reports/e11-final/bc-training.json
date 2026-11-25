@@ -1,0 +1,208 @@
+{
+  "args": {
+    "out": "runs/abc/bc97",
+    "seed": "97",
+    "episodes": "200",
+    "full_games": "16",
+    "demo_offset": "0",
+    "workers": "4",
+    "epochs": "30",
+    "batch": "1024",
+    "lr": "0.001"
+  },
+  "scripted_success": {
+    "e10_easy": 0.5,
+    "e10_finish": 0.5,
+    "e10_approach": 0.3,
+    "e10_pass": 0.205
+  },
+  "samples": 326537,
+  "train": 302182,
+  "val": 24355,
+  "shoot_fraction": 0.019970171833513507,
+  "dropped_unavailable": 1435,
+  "value_mean": 1.6109962463378906,
+  "value_std": 2.306704044342041,
+  "history": [
+    {
+      "epoch": 0,
+      "loss": 0.9984913676697658,
+      "val_accuracy": 0.8740299940109253,
+      "val_shoot_recall": 0.8453038930892944
+    },
+    {
+      "epoch": 1,
+      "loss": 0.6214139589483624,
+      "val_accuracy": 0.8865119814872742,
+      "val_shoot_recall": 0.7274401187896729
+    },
+    {
+      "epoch": 2,
+      "loss": 0.5395344749256081,
+      "val_accuracy": 0.9065079092979431,
+      "val_shoot_recall": 0.7292817831039429
+    },
+    {
+      "epoch": 3,
+      "loss": 0.48762190794237986,
+      "val_accuracy": 0.9175938963890076,
+      "val_shoot_recall": 0.8987108469009399
+    },
+    {
+      "epoch": 4,
+      "loss": 0.4535923296542198,
+      "val_accuracy": 0.9019913673400879,
+      "val_shoot_recall": 0.9152854681015015
+    },
+    {
+      "epoch": 5,
+      "loss": 0.4244119530036845,
+      "val_accuracy": 0.9207555055618286,
+      "val_shoot_recall": 0.8729282021522522
+    },
+    {
+      "epoch": 6,
+      "loss": 0.40354331894253254,
+      "val_accuracy": 0.9302812814712524,
+      "val_shoot_recall": 0.8416206240653992
+    },
+    {
+      "epoch": 7,
+      "loss": 0.3796420951614227,
+      "val_accuracy": 0.9235064387321472,
+      "val_shoot_recall": 0.909760594367981
+    },
+    {
+      "epoch": 8,
+      "loss": 0.36098148372077826,
+      "val_accuracy": 0.9120098352432251,
+      "val_shoot_recall": 0.8066298365592957
+    },
+    {
+      "epoch": 9,
+      "loss": 0.35010575886456474,
+      "val_accuracy": 0.9136111736297607,
+      "val_shoot_recall": 0.9060773253440857
+    },
+    {
+      "epoch": 10,
+      "loss": 0.33533813430046805,
+      "val_accuracy": 0.9150071740150452,
+      "val_shoot_recall": 0.9060773253440857
+    },
+    {
+      "epoch": 11,
+      "loss": 0.32270607282983454,
+      "val_accuracy": 0.9362758994102478,
+      "val_shoot_recall": 0.8876611590385437
+    },
+    {
+      "epoch": 12,
+      "loss": 0.31184121050995517,
+      "val_accuracy": 0.9255594611167908,
+      "val_shoot_recall": 0.8784530162811279
+    },
+    {
+      "epoch": 13,
+      "loss": 0.30432246308653804,
+      "val_accuracy": 0.9385342001914978,
+      "val_shoot_recall": 0.9779005646705627
+    },
+    {
+      "epoch": 14,
+      "loss": 0.290399038646719,
+      "val_accuracy": 0.9282283186912537,
+      "val_shoot_recall": 0.7845304012298584
+    },
+    {
+      "epoch": 15,
+      "loss": 0.28633652943113425,
+      "val_accuracy": 0.940956711769104,
+      "val_shoot_recall": 0.9263351559638977
+    },
+    {
+      "epoch": 16,
+      "loss": 0.27197864237618036,
+      "val_accuracy": 0.9490042924880981,
+      "val_shoot_recall": 0.9337016344070435
+    },
+    {
+      "epoch": 17,
+      "loss": 0.2666583039678834,
+      "val_accuracy": 0.9245740175247192,
+      "val_shoot_recall": 0.8655617237091064
+    },
+    {
+      "epoch": 18,
+      "loss": 0.2618416978169319,
+      "val_accuracy": 0.947649359703064,
+      "val_shoot_recall": 0.968692421913147
+    },
+    {
+      "epoch": 19,
+      "loss": 0.2543191668370931,
+      "val_accuracy": 0.9370560646057129,
+      "val_shoot_recall": 0.9558011293411255
+    },
+    {
+      "epoch": 20,
+      "loss": 0.24659667797355334,
+      "val_accuracy": 0.9341818690299988,
+      "val_shoot_recall": 0.8397790193557739
+    },
+    {
+      "epoch": 21,
+      "loss": 0.23839512298806761,
+      "val_accuracy": 0.9415725469589233,
+      "val_shoot_recall": 0.950276255607605
+    },
+    {
+      "epoch": 22,
+      "loss": 0.2314649433493847,
+      "val_accuracy": 0.9479367733001709,
+      "val_shoot_recall": 0.8858194947242737
+    },
+    {
+      "epoch": 23,
+      "loss": 0.22944792839359074,
+      "val_accuracy": 0.9514268040657043,
+      "val_shoot_recall": 0.970534086227417
+    },
+    {
+      "epoch": 24,
+      "loss": 0.22159042486435737,
+      "val_accuracy": 0.9499897360801697,
+      "val_shoot_recall": 0.9760589599609375
+    },
+    {
+      "epoch": 25,
+      "loss": 0.2161872247029651,
+      "val_accuracy": 0.9513036608695984,
+      "val_shoot_recall": 0.959484338760376
+    },
+    {
+      "epoch": 26,
+      "loss": 0.21259941733022078,
+      "val_accuracy": 0.9556148648262024,
+      "val_shoot_recall": 0.979742169380188
+    },
+    {
+      "epoch": 27,
+      "loss": 0.20832480781088564,
+      "val_accuracy": 0.9560254812240601,
+      "val_shoot_recall": 0.9226519465446472
+    },
+    {
+      "epoch": 28,
+      "loss": 0.19763058079296097,
+      "val_accuracy": 0.9515089392662048,
+      "val_shoot_recall": 0.950276255607605
+    },
+    {
+      "epoch": 29,
+      "loss": 0.20026121917269324,
+      "val_accuracy": 0.9325395226478577,
+      "val_shoot_recall": 0.8416206240653992
+    }
+  ]
+}

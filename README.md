@@ -2,16 +2,28 @@
 
 Projeto de aprendizado por reforço para **Google Research Football**, com treino,
 checkpoints, diagnóstico de comportamento e submissões para o torneio **5 × 5**.
-Estado publicado: **31/10/2026, E0–E9**.
+
+**O E11 é o modelo final do torneio e o último experimento numerado da série.**
+Use a pasta [entrega/e11_final](entrega/e11_final/). Ela contém o MAPPO da integração A+B+C, seed 113, selecionado no passo 131.072. Contra o agente de imitação, o E11 obteve 12 vitórias, 5 empates e 7 derrotas, com 65 gols marcados e 41 sofridos. A avaliação das variantes posteriores está no [relatório da integração e dos resultados finais](docs/integracao-e-resultados-finais.md).
+
+Para conferir a submissão a partir de um clone da `main`, execute na raiz:
+
+```bash
+docker compose -f compose.frente-c.yml build cpu
+docker compose -f compose.frente-c.yml run --rm cpu python -m arena.check entrega/e11_final
+```
+
+O verificador oficial aprovou o E11 e reproduziu 2.400/2.400 ações. [Verificação completa](reports/e11-final/check_full.json) · [Checkpoint para treino](reports/e11-final/checkpoint_gs131072.pt)
 
 ## Comece aqui
 
-- [Integração A+B+C e piloto na RTX 4090](docs/integracao-frentes.md)
-
+- [Integração A+B+C, seleção do E11 e resultados dos testes posteriores](docs/integracao-e-resultados-finais.md)
+- [Como reproduzir o treino integrado](docs/integracao-frentes.md)
+- [Relatório da frente C e escolha da liga](docs/relatorio-frente-c.md)
 - [Frente C: reproduzir a liga do zero, avaliar e retomar](docs/frente-c.md)
 
 - [Instalação, execução, pausa, retomada e avaliação](docs/guia-execucao.md)
-- [Estado atual e resultados E8/E9](docs/estado-publicado.md)
+- [Registro histórico de E8/E9 em 31/10/2026](docs/estado-publicado.md)
 - [Histórico do projeto e índice dos experimentos](PROJETO.md)
 - [Modelos e dados para download](https://github.com/LeonardoLimaz/RL_football/releases/tag/snapshot-2026-10-31)
 - [README da base e documentação original](README.upstream.md)

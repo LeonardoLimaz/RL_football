@@ -69,7 +69,7 @@ class Agent:
     return str(folder)
 
 
-def worker(connection, seed, saved=None, goalkeeper=False):
+def worker(connection, seed, saved=None, goalkeeper=False, defensive_guidance=False):
     """One engine per process. Restart partial matches on resume, preserving RNG stream.
 
     ``goalkeeper=True`` (MAPPO critic) appends the AI keeper as a fifth row.
@@ -85,9 +85,13 @@ def worker(connection, seed, saved=None, goalkeeper=False):
     pool = None
     current = None
     counters = None
+    coach = None
     try:
         def reset():
-            nonlocal env, episodes, current, counters
+            nonlocal env, episodes, current, counters, coach
+            if defensive_guidance:
+                from scripts.defensive_cover import AfterLoss
+                coach = AfterLoss()
             choices, probabilities = zip(*pool)
             current = str(rng.choice(choices, p=probabilities))
             if env is None:
@@ -112,6 +116,7 @@ def worker(connection, seed, saved=None, goalkeeper=False):
                                      abandoned_partial_steps=counters['steps']))
             elif command == 'step':
                 raw = env.raw_observations()
+                labels = coach.targets(raw) if coach is not None else None
                 counters['steps'] += 1
                 for obs, action in zip(raw, payload):
                     owned = obs['ball_owned_team'] == 0 and obs['ball_owned_player'] == obs['active']
@@ -130,7 +135,8 @@ def worker(connection, seed, saved=None, goalkeeper=False):
                     features = reset()
                 else:
                     features = encode_team(env.raw_observations(), goalkeeper)
-                connection.send((features, reward * 5.0, done, record))
+                reply = (features, reward * 5.0, done, record)
+                connection.send(reply if labels is None else (*reply, labels))
             elif command == 'close':
                 break
             else:

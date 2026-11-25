@@ -1,0 +1,13 @@
+{
+  "frames": 600,
+  "counts": {
+    "owner_-1_mode_1": 104,
+    "different_source_actions": 249,
+    "owner_0_mode_0": 132,
+    "owner_-1_mode_0": 154,
+    "owner_1_mode_1": 210
+  },
+  "attack": "runs/role-switch/seed167/old/submission",
+  "defense": "runs/role-switch/seed167/new/submission",
+  "hybrid_hash": "a4c552702b7b74628f125dfe626f31db13fd910be7c8ae8bbb20faaf2de59932"
+}

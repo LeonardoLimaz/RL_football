@@ -1,0 +1,132 @@
+{
+  "verdict": "PASS",
+  "findings": [
+    {
+      "level": "PASS",
+      "check": "manifest",
+      "message": "team 'E11', controlled_players=4, deterministic=True"
+    },
+    {
+      "level": "PASS",
+      "check": "size",
+      "message": "2.8 MB (limit 100 MB)"
+    },
+    {
+      "level": "PASS",
+      "check": "load",
+      "message": "Agent loaded in 2.96 s (limit 30 s)"
+    },
+    {
+      "level": "PASS",
+      "check": "probe",
+      "message": "2400/2400 recorded actions reproduced (100.0%)"
+    },
+    {
+      "level": "PASS",
+      "check": "matches vs random",
+      "message": "1W 0D 0L, goals 2-0"
+    },
+    {
+      "level": "PASS",
+      "check": "matches vs builtin",
+      "message": "1W 0D 0L, goals 2-1"
+    },
+    {
+      "level": "PASS",
+      "check": "speed",
+      "message": "act() mean 0.69 ms, max 35.8 ms (limit: mean 20 ms)"
+    }
+  ],
+  "matches": [
+    {
+      "left": "E11",
+      "right": "random",
+      "seed": 441161551,
+      "goals_left": 2,
+      "goals_right": 0,
+      "steps": 3001,
+      "forfeit": "",
+      "forfeit_reason": "",
+      "score_at_forfeit": "",
+      "wall_seconds": 15.97,
+      "act_ms_mean": {
+        "E11": 0.693,
+        "random": 0.028
+      },
+      "act_ms_max": {
+        "E11": 34.121,
+        "random": 0.243
+      },
+      "action_counts": {
+        "E11": {
+          "0": 104,
+          "1": 1487,
+          "2": 696,
+          "3": 388,
+          "4": 870,
+          "5": 6227,
+          "6": 1165,
+          "7": 405,
+          "8": 479,
+          "9": 78,
+          "11": 26,
+          "12": 79
+        },
+        "random": {
+          "0": 176,
+          "1": 152,
+          "2": 160,
+          "3": 161,
+          "4": 154,
+          "5": 143,
+          "6": 175,
+          "7": 156,
+          "8": 165,
+          "9": 150,
+          "10": 165,
+          "11": 173,
+          "12": 139,
+          "13": 156,
+          "14": 153,
+          "15": 135,
+          "16": 156,
+          "17": 165,
+          "18": 167
+        }
+      }
+    },
+    {
+      "left": "E11",
+      "right": "builtin",
+      "seed": 76293401,
+      "goals_left": 2,
+      "goals_right": 1,
+      "steps": 3001,
+      "forfeit": "",
+      "forfeit_reason": "",
+      "score_at_forfeit": "",
+      "wall_seconds": 15.92,
+      "act_ms_mean": {
+        "E11": 0.713
+      },
+      "act_ms_max": {
+        "E11": 35.785
+      },
+      "action_counts": {
+        "E11": {
+          "0": 40,
+          "1": 1983,
+          "2": 1338,
+          "3": 1027,
+          "4": 994,
+          "5": 3196,
+          "6": 1058,
+          "7": 703,
+          "8": 1656,
+          "12": 9
+        },
+        "builtin": {}
+      }
+    }
+  ]
+}

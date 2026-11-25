@@ -1,0 +1,72 @@
+{
+  "template": {
+    "frozen": {
+      "games": 24,
+      "entries": 349,
+      "entries_with_shot": 219,
+      "shots": 242,
+      "goals_for": 38,
+      "goals_against": 150,
+      "wins": 0,
+      "draws": 1,
+      "losses": 23
+    },
+    "old": {
+      "games": 24,
+      "entries": 310,
+      "entries_with_shot": 173,
+      "shots": 199,
+      "goals_for": 58,
+      "goals_against": 94,
+      "wins": 5,
+      "draws": 5,
+      "losses": 14
+    },
+    "new": {
+      "games": 24,
+      "entries": 341,
+      "entries_with_shot": 110,
+      "shots": 122,
+      "goals_for": 38,
+      "goals_against": 61,
+      "wins": 5,
+      "draws": 2,
+      "losses": 17
+    }
+  },
+  "v2": {
+    "frozen": {
+      "games": 24,
+      "entries": 319,
+      "entries_with_shot": 265,
+      "shots": 298,
+      "goals_for": 18,
+      "goals_against": 48,
+      "wins": 3,
+      "draws": 5,
+      "losses": 16
+    },
+    "old": {
+      "games": 24,
+      "entries": 295,
+      "entries_with_shot": 252,
+      "shots": 264,
+      "goals_for": 17,
+      "goals_against": 35,
+      "wins": 2,
+      "draws": 5,
+      "losses": 17
+    },
+    "new": {
+      "games": 24,
+      "entries": 304,
+      "entries_with_shot": 217,
+      "shots": 232,
+      "goals_for": 23,
+      "goals_against": 32,
+      "wins": 5,
+      "draws": 10,
+      "losses": 9
+    }
+  }
+}

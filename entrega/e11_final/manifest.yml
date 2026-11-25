@@ -1,0 +1,5 @@
+team: E11
+controlled_players: 4
+deterministic: true
+members: []
+description: ABC MAPPO seed 113, passo 131072, ator compartilhado com encoder basic_5

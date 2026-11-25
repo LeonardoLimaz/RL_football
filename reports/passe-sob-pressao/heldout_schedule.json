@@ -1,0 +1,29 @@
+{
+  "seeds": [
+    17600000,
+    17600001,
+    17600002,
+    17600003,
+    17600004,
+    17600005,
+    17600006,
+    17600007,
+    17600008,
+    17600009,
+    17600010,
+    17600011
+  ],
+  "sides": [
+    "left",
+    "right"
+  ],
+  "variants": [
+    "original",
+    "direct",
+    "aimed"
+  ],
+  "opponent": "d4c4722dba2c9030bef2fe4f0dabae3378f76b5d018c16e339f28923c3ec9373",
+  "policy": "f0e7d6421de62d45151a705e3fad50bd4a411835c67154613e4d9ab99e7309c8",
+  "implementation": "e3eba8050dd57326182abdf6828ea7cc655053f5123cd83b8e37a1841189a426",
+  "geometry": "63c9c3406487709a866b10d46bd26c9580af52135b927fad5ba6cfd89f647f2e"
+}

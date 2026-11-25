@@ -1,0 +1,39 @@
+{
+  "seeds": [
+    17200000,
+    17200001,
+    17200002,
+    17200003,
+    17200004,
+    17200005,
+    17200006,
+    17200007,
+    17200008,
+    17200009,
+    17200010,
+    17200011
+  ],
+  "sides": [
+    "left",
+    "right"
+  ],
+  "arms": {
+    "old": "runs/role-switch/seed167/old/submission",
+    "switch": "runs/role-switch/seed167/new/submission",
+    "adjusted": "runs/possession-study/seed167/new/submission"
+  },
+  "opponents": {
+    "template": "arena/template",
+    "v2": "runs/opponent-study/scripted-v2"
+  },
+  "hashes": {
+    "runs/role-switch/seed167/old/submission": "60900014eebd1323b810803aa4079d2092034df0ba080646a9bf921222bfbcc0",
+    "runs/role-switch/seed167/new/submission": "c905b2a4faef0087a411c895829003855b880361fe1e3be365995099afaf85f6",
+    "runs/possession-study/seed167/new/submission": "0ba5f4223cb54c6ca52089a2e802c3c574879e2bb40bcb6c51c406f9cc16342e",
+    "arena/template": "d4c4722dba2c9030bef2fe4f0dabae3378f76b5d018c16e339f28923c3ec9373",
+    "runs/opponent-study/scripted-v2": "d7e84b890b28be799b2bd9864b13ff1364356b9c81762df1f140792f8635f2cc"
+  },
+  "evaluation": "cb43059c0e2f68d1203585bd2ca6e1ba00be1bc3e136f4e57f5d882677453ca2",
+  "detector": "836e2ff02ec6c3dac05122e3b291697c603fe9f367348cfd13403cdfb32f15f1",
+  "criteria": "Versus switch: more goals for, no increase in entries with shot or goals against, per opponent."
+}

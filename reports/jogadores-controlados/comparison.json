@@ -1,0 +1,368 @@
+{
+  "totals": {
+    "players1": {
+      "builtin": {
+        "games": 24,
+        "wins": 14,
+        "draws": 7,
+        "losses": 3,
+        "goals_for": 39,
+        "goals_against": 24,
+        "score": 0.7291666666666666,
+        "goal_diff": 0.625,
+        "football_counters": {
+          "owned_steps": 25731,
+          "advanced_owned_steps": 1477,
+          "pass_opportunities": 25731,
+          "shot_opportunities": 1477,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 1216
+        }
+      },
+      "template": {
+        "games": 24,
+        "wins": 2,
+        "draws": 1,
+        "losses": 21,
+        "goals_for": 53,
+        "goals_against": 117,
+        "score": 0.10416666666666667,
+        "goal_diff": -2.6666666666666665,
+        "football_counters": {
+          "owned_steps": 26158,
+          "advanced_owned_steps": 1544,
+          "pass_opportunities": 26158,
+          "shot_opportunities": 1544,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 1386
+        }
+      },
+      "v2": {
+        "games": 24,
+        "wins": 1,
+        "draws": 5,
+        "losses": 18,
+        "goals_for": 37,
+        "goals_against": 76,
+        "score": 0.14583333333333334,
+        "goal_diff": -1.625,
+        "football_counters": {
+          "owned_steps": 23440,
+          "advanced_owned_steps": 686,
+          "pass_opportunities": 23440,
+          "shot_opportunities": 686,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 630
+        }
+      }
+    },
+    "players2": {
+      "builtin": {
+        "games": 24,
+        "wins": 15,
+        "draws": 4,
+        "losses": 5,
+        "goals_for": 39,
+        "goals_against": 22,
+        "score": 0.7083333333333334,
+        "goal_diff": 0.7083333333333334,
+        "football_counters": {
+          "owned_steps": 26765,
+          "advanced_owned_steps": 1600,
+          "pass_opportunities": 26765,
+          "shot_opportunities": 1600,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 1152
+        }
+      },
+      "template": {
+        "games": 24,
+        "wins": 1,
+        "draws": 4,
+        "losses": 19,
+        "goals_for": 72,
+        "goals_against": 127,
+        "score": 0.125,
+        "goal_diff": -2.2916666666666665,
+        "football_counters": {
+          "owned_steps": 26424,
+          "advanced_owned_steps": 1779,
+          "pass_opportunities": 26424,
+          "shot_opportunities": 1779,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 1590
+        }
+      },
+      "v2": {
+        "games": 24,
+        "wins": 3,
+        "draws": 3,
+        "losses": 18,
+        "goals_for": 44,
+        "goals_against": 76,
+        "score": 0.1875,
+        "goal_diff": -1.3333333333333333,
+        "football_counters": {
+          "owned_steps": 23303,
+          "advanced_owned_steps": 776,
+          "pass_opportunities": 23303,
+          "shot_opportunities": 776,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 709
+        }
+      }
+    },
+    "players4": {
+      "builtin": {
+        "games": 24,
+        "wins": 7,
+        "draws": 12,
+        "losses": 5,
+        "goals_for": 36,
+        "goals_against": 34,
+        "score": 0.5416666666666666,
+        "goal_diff": 0.08333333333333333,
+        "football_counters": {
+          "owned_steps": 25754,
+          "advanced_owned_steps": 2306,
+          "pass_opportunities": 25754,
+          "shot_opportunities": 2306,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 1020
+        }
+      },
+      "template": {
+        "games": 24,
+        "wins": 6,
+        "draws": 2,
+        "losses": 16,
+        "goals_for": 61,
+        "goals_against": 103,
+        "score": 0.2916666666666667,
+        "goal_diff": -1.75,
+        "football_counters": {
+          "owned_steps": 28452,
+          "advanced_owned_steps": 2722,
+          "pass_opportunities": 28452,
+          "shot_opportunities": 2722,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 1208
+        }
+      },
+      "v2": {
+        "games": 24,
+        "wins": 5,
+        "draws": 6,
+        "losses": 13,
+        "goals_for": 13,
+        "goals_against": 29,
+        "score": 0.3333333333333333,
+        "goal_diff": -0.6666666666666666,
+        "football_counters": {
+          "owned_steps": 23295,
+          "advanced_owned_steps": 861,
+          "pass_opportunities": 23295,
+          "shot_opportunities": 861,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 534
+        }
+      }
+    },
+    "mappo": {
+      "builtin": {
+        "games": 24,
+        "wins": 15,
+        "draws": 5,
+        "losses": 4,
+        "goals_for": 47,
+        "goals_against": 34,
+        "score": 0.7291666666666666,
+        "goal_diff": 0.5416666666666666,
+        "football_counters": {
+          "owned_steps": 22309,
+          "advanced_owned_steps": 2435,
+          "pass_opportunities": 22309,
+          "shot_opportunities": 2435,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 805
+        }
+      },
+      "template": {
+        "games": 24,
+        "wins": 2,
+        "draws": 3,
+        "losses": 19,
+        "goals_for": 48,
+        "goals_against": 103,
+        "score": 0.14583333333333334,
+        "goal_diff": -2.2916666666666665,
+        "football_counters": {
+          "owned_steps": 25348,
+          "advanced_owned_steps": 3723,
+          "pass_opportunities": 25348,
+          "shot_opportunities": 3723,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 1237
+        }
+      },
+      "v2": {
+        "games": 24,
+        "wins": 8,
+        "draws": 4,
+        "losses": 12,
+        "goals_for": 78,
+        "goals_against": 88,
+        "score": 0.4166666666666667,
+        "goal_diff": -0.4166666666666667,
+        "football_counters": {
+          "owned_steps": 23114,
+          "advanced_owned_steps": 2839,
+          "pass_opportunities": 23114,
+          "shot_opportunities": 2839,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 1038
+        }
+      }
+    }
+  },
+  "paired": {
+    "players1": {
+      "builtin": {
+        "score": 0.7291666666666666,
+        "delta": 0.1875,
+        "ci95": [
+          -0.08333333333333333,
+          0.4375
+        ]
+      },
+      "template": {
+        "score": 0.10416666666666667,
+        "delta": -0.1875,
+        "ci95": [
+          -0.3541666666666667,
+          -0.020833333333333332
+        ]
+      },
+      "v2": {
+        "score": 0.14583333333333334,
+        "delta": -0.1875,
+        "ci95": [
+          -0.375,
+          -0.020833333333333332
+        ]
+      },
+      "panel": {
+        "score": 0.3263888888888889,
+        "delta": -0.0625,
+        "ci95": [
+          -0.17361111111111113,
+          0.04166666666666666
+        ]
+      }
+    },
+    "players2": {
+      "builtin": {
+        "score": 0.7083333333333334,
+        "delta": 0.16666666666666666,
+        "ci95": [
+          -0.041666666666666664,
+          0.3541666666666667
+        ]
+      },
+      "template": {
+        "score": 0.125,
+        "delta": -0.16666666666666666,
+        "ci95": [
+          -0.3958333333333333,
+          0.0625
+        ]
+      },
+      "v2": {
+        "score": 0.1875,
+        "delta": -0.14583333333333334,
+        "ci95": [
+          -0.375,
+          0.10416666666666667
+        ]
+      },
+      "panel": {
+        "score": 0.34027777777777773,
+        "delta": -0.04861111111111111,
+        "ci95": [
+          -0.18055555555555558,
+          0.0972222222222222
+        ]
+      }
+    },
+    "players4": {
+      "builtin": {
+        "score": 0.5416666666666666,
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "template": {
+        "score": 0.2916666666666667,
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "v2": {
+        "score": 0.3333333333333333,
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "panel": {
+        "score": 0.3888888888888889,
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "mappo": {
+      "builtin": {
+        "score": 0.7291666666666666,
+        "delta": 0.1875,
+        "ci95": [
+          -0.041666666666666664,
+          0.4166666666666667
+        ]
+      },
+      "template": {
+        "score": 0.14583333333333334,
+        "delta": -0.14583333333333334,
+        "ci95": [
+          -0.375,
+          0.0625
+        ]
+      },
+      "v2": {
+        "score": 0.4166666666666667,
+        "delta": 0.08333333333333333,
+        "ci95": [
+          -0.16666666666666666,
+          0.3125
+        ]
+      },
+      "panel": {
+        "score": 0.4305555555555556,
+        "delta": 0.041666666666666664,
+        "ci95": [
+          -0.034722222222222224,
+          0.11805555555555557
+        ]
+      }
+    }
+  },
+  "selected_for_training": null,
+  "games": 288
+}

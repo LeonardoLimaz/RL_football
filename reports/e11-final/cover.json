@@ -1,0 +1,316 @@
+{
+  "candidates": {
+    "original": "runs/abc/seed113/mappo/snapshots/gs131072",
+    "control_final": "runs/opponent-study/seed167/mixed/snapshots/gs393216",
+    "control_selected": "runs/abc/seed113/mappo/snapshots/gs131072",
+    "guided_final": "runs/cover-study/seed167/guided/snapshots/gs393216",
+    "guided_selected": "runs/abc/seed113/mappo/snapshots/gs131072"
+  },
+  "fresh_template": {
+    "original": {
+      "games": 24,
+      "wins": 1,
+      "draws": 2,
+      "goals_for": 51,
+      "goals_against": 118,
+      "entries": 275,
+      "uncovered": 222
+    },
+    "control_final": {
+      "games": 24,
+      "wins": 0,
+      "draws": 0,
+      "goals_for": 41,
+      "goals_against": 107,
+      "entries": 224,
+      "uncovered": 192
+    },
+    "control_selected": {
+      "games": 24,
+      "wins": 1,
+      "draws": 2,
+      "goals_for": 51,
+      "goals_against": 118,
+      "entries": 275,
+      "uncovered": 222
+    },
+    "guided_final": {
+      "games": 24,
+      "wins": 0,
+      "draws": 1,
+      "goals_for": 45,
+      "goals_against": 136,
+      "entries": 308,
+      "uncovered": 13
+    },
+    "guided_selected": {
+      "games": 24,
+      "wins": 1,
+      "draws": 2,
+      "goals_for": 51,
+      "goals_against": 118,
+      "entries": 275,
+      "uncovered": 222
+    }
+  },
+  "final_beats_paired_control": false,
+  "selected_beats_original": false,
+  "panel": {
+    "control": {
+      "arena/template": {
+        "games": 24,
+        "wins": 3,
+        "draws": 1,
+        "losses": 20,
+        "goals_for": 46,
+        "goals_against": 114,
+        "score": 0.14583333333333334,
+        "goal_diff": -2.8333333333333335,
+        "football_counters": {
+          "owned_steps": 23840,
+          "advanced_owned_steps": 3369,
+          "pass_opportunities": 23840,
+          "shot_opportunities": 3369,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 1137
+        }
+      },
+      "builtin": {
+        "games": 24,
+        "wins": 11,
+        "draws": 6,
+        "losses": 7,
+        "goals_for": 43,
+        "goals_against": 29,
+        "score": 0.5833333333333334,
+        "goal_diff": 0.5833333333333334,
+        "football_counters": {
+          "owned_steps": 22545,
+          "advanced_owned_steps": 2359,
+          "pass_opportunities": 22545,
+          "shot_opportunities": 2359,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 773
+        }
+      },
+      "random": {
+        "games": 24,
+        "wins": 23,
+        "draws": 1,
+        "losses": 0,
+        "goals_for": 90,
+        "goals_against": 0,
+        "score": 0.9791666666666666,
+        "goal_diff": 3.75,
+        "football_counters": {
+          "owned_steps": 31160,
+          "advanced_owned_steps": 5557,
+          "pass_opportunities": 31160,
+          "shot_opportunities": 5557,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 1746
+        }
+      },
+      "reports/frente-c-20261110/league/B0/r1": {
+        "games": 24,
+        "wins": 24,
+        "draws": 0,
+        "losses": 0,
+        "goals_for": 122,
+        "goals_against": 0,
+        "score": 1.0,
+        "goal_diff": 5.083333333333333,
+        "football_counters": {
+          "owned_steps": 22067,
+          "advanced_owned_steps": 4753,
+          "pass_opportunities": 22067,
+          "shot_opportunities": 4753,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 1743
+        }
+      },
+      "reports/frente-c-20261110/league/B0/r2": {
+        "games": 24,
+        "wins": 24,
+        "draws": 0,
+        "losses": 0,
+        "goals_for": 163,
+        "goals_against": 0,
+        "score": 1.0,
+        "goal_diff": 6.791666666666667,
+        "football_counters": {
+          "owned_steps": 29162,
+          "advanced_owned_steps": 7777,
+          "pass_opportunities": 29162,
+          "shot_opportunities": 7777,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 2130
+        }
+      },
+      "runs/abc/bc97/submission": {
+        "games": 24,
+        "wins": 12,
+        "draws": 5,
+        "losses": 7,
+        "goals_for": 65,
+        "goals_against": 41,
+        "score": 0.6041666666666666,
+        "goal_diff": 1.0,
+        "football_counters": {
+          "owned_steps": 23567,
+          "advanced_owned_steps": 2698,
+          "pass_opportunities": 23567,
+          "shot_opportunities": 2698,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 1130
+        }
+      },
+      "runs/opponent-study/scripted-v2": {
+        "games": 24,
+        "wins": 8,
+        "draws": 3,
+        "losses": 13,
+        "goals_for": 70,
+        "goals_against": 90,
+        "score": 0.3958333333333333,
+        "goal_diff": -0.8333333333333334,
+        "football_counters": {
+          "owned_steps": 24824,
+          "advanced_owned_steps": 3591,
+          "pass_opportunities": 24824,
+          "shot_opportunities": 3591,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 1271
+        }
+      }
+    },
+    "guided": {
+      "arena/template": {
+        "games": 24,
+        "wins": 3,
+        "draws": 1,
+        "losses": 20,
+        "goals_for": 46,
+        "goals_against": 114,
+        "score": 0.14583333333333334,
+        "goal_diff": -2.8333333333333335,
+        "football_counters": {
+          "owned_steps": 23840,
+          "advanced_owned_steps": 3369,
+          "pass_opportunities": 23840,
+          "shot_opportunities": 3369,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 1137
+        }
+      },
+      "builtin": {
+        "games": 24,
+        "wins": 11,
+        "draws": 6,
+        "losses": 7,
+        "goals_for": 43,
+        "goals_against": 29,
+        "score": 0.5833333333333334,
+        "goal_diff": 0.5833333333333334,
+        "football_counters": {
+          "owned_steps": 22545,
+          "advanced_owned_steps": 2359,
+          "pass_opportunities": 22545,
+          "shot_opportunities": 2359,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 773
+        }
+      },
+      "random": {
+        "games": 24,
+        "wins": 23,
+        "draws": 1,
+        "losses": 0,
+        "goals_for": 90,
+        "goals_against": 0,
+        "score": 0.9791666666666666,
+        "goal_diff": 3.75,
+        "football_counters": {
+          "owned_steps": 31160,
+          "advanced_owned_steps": 5557,
+          "pass_opportunities": 31160,
+          "shot_opportunities": 5557,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 1746
+        }
+      },
+      "reports/frente-c-20261110/league/B0/r1": {
+        "games": 24,
+        "wins": 24,
+        "draws": 0,
+        "losses": 0,
+        "goals_for": 122,
+        "goals_against": 0,
+        "score": 1.0,
+        "goal_diff": 5.083333333333333,
+        "football_counters": {
+          "owned_steps": 22067,
+          "advanced_owned_steps": 4753,
+          "pass_opportunities": 22067,
+          "shot_opportunities": 4753,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 1743
+        }
+      },
+      "reports/frente-c-20261110/league/B0/r2": {
+        "games": 24,
+        "wins": 24,
+        "draws": 0,
+        "losses": 0,
+        "goals_for": 163,
+        "goals_against": 0,
+        "score": 1.0,
+        "goal_diff": 6.791666666666667,
+        "football_counters": {
+          "owned_steps": 29162,
+          "advanced_owned_steps": 7777,
+          "pass_opportunities": 29162,
+          "shot_opportunities": 7777,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 2130
+        }
+      },
+      "runs/abc/bc97/submission": {
+        "games": 24,
+        "wins": 12,
+        "draws": 5,
+        "losses": 7,
+        "goals_for": 65,
+        "goals_against": 41,
+        "score": 0.6041666666666666,
+        "goal_diff": 1.0,
+        "football_counters": {
+          "owned_steps": 23567,
+          "advanced_owned_steps": 2698,
+          "pass_opportunities": 23567,
+          "shot_opportunities": 2698,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 1130
+        }
+      },
+      "runs/opponent-study/scripted-v2": {
+        "games": 24,
+        "wins": 8,
+        "draws": 3,
+        "losses": 13,
+        "goals_for": 70,
+        "goals_against": 90,
+        "score": 0.3958333333333333,
+        "goal_diff": -0.8333333333333334,
+        "football_counters": {
+          "owned_steps": 24824,
+          "advanced_owned_steps": 3591,
+          "pass_opportunities": 24824,
+          "shot_opportunities": 3591,
+          "owned_pass_commands": 0,
+          "owned_shot_commands": 1271
+        }
+      }
+    }
+  }
+}

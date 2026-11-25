@@ -1,0 +1,63 @@
+algorithm: shared-IPPO-DB5-v1
+critic: ippo
+critic_goalkeeper: false
+critic_state: local V per player from own 114 features
+seed: 113
+workers: 4
+total_timesteps: 393216
+rollout: 256
+checkpoint_every: 8192
+eval_every: 131072
+eval_seeds: 4
+final_eval_seeds: 12
+device: cuda
+gamma: 0.9995
+gae_lambda: 0.95
+learning_rate: 0.0005
+epochs: 5
+minibatch: 1024
+clip: 0.2
+entropy_coef: 0.001
+value_coef: 1.0
+max_grad_norm: 0.5
+target_kl: 0.03
+reference: reports/frente-c-20261110/league/B0/r2
+reward: 5 * scoring; shared team reward
+players: 4
+scenario: 5_vs_5
+feature_normalization: LayerNorm114
+popart_beta: 0.99999
+time_limit: finite-horizon terminal; no cross-match bootstrap
+resume: restore optimizer, network, PopArt, RNGs and counters; restart partial engine
+  matches
+upstream: a89b2c230e68e37752be6bb912c39d87796039da
+fixed_pool:
+  builtin: 0.5
+  reports/frente-c-20261110/league/B0/r1: 0.25
+  reports/frente-c-20261110/league/B0/r2: 0.25
+bc_checkpoint: runs/abc/bc97/checkpoint_gs0.pt
+bc_sha256: 47727d94ddba58a2821964520c5433a576caa8afdb4994f48572f6ad824dffd7
+actor_lr: 5.0e-05
+critic_warmup: 40
+source_sha256:
+  scripts/train_db5.py: 81a16e2429ccce153b8d8a3a88750de258434f9020b9ceb41568670927bd51fc
+  scripts/db5_runtime.py: 3e61f7bae27bafa8b33d45e7f6b46baf6419a3402fa231b0c01c8a7d58ec8ceb
+  networks/db5_ippo.py: e2b59185172732f1e42f020924171be998489de870fde52fd5ceefdc9602e79e
+  networks/db5_mappo.py: 1c5801690df3bd29be37d69c6fb65cbe2f42f927a1765450c70e077e2174653d
+  core/db5_encoder.py: 2d244fe7b74e6e0417070d9351174ac3ae2501b8d004d7fcfe57845b8cfa4390
+  core/checkpoint.py: 2f61f6e3365343ccb02d2a83e76635f76ac5b4b271bf6d24921eb1a0ad4d658e
+  envs/custom_envs/gfootball.py: 4f58bb26334ec2aa5eb7cc5c72033fcd4462a570f5ced0b0463a236dfaecda4a
+  scripts/integration_abc.py: 339dd74178177fa6be114ff116fe88f8b42b446d9c7066ab637a2f2bcf823a50
+  scripts/evaluate_population.py: 2a09778d654ec66bc1cecc01261f66f54f28e4d4eb8f7a0cd51ce82571445b6b
+  scripts/db5_attack_runtime.py: cf15d669bd056c39705df44bdd548badbd50ed9f491bc3fcaf28a5c086f31e8f
+  scripts/db5_export_io.py: 38c114205e082c7dc658d7f9f25af54f3c76d4ef44bd2ae0c9df994fd388eab9
+reference_sha256:
+  agent.py: f59aa0764f6dc4ec17069459316cbd1a51f8ca057ce8c54879736225c8147005
+  check_probe.json: 7b737f764d2397e006a7fe0c2506875fba46fb30ad608309b625ece2a94373ba
+  db5_encoder.py: 2d244fe7b74e6e0417070d9351174ac3ae2501b8d004d7fcfe57845b8cfa4390
+  DB_FOOTBALL_LICENSE.md: 401925a0c0d0e4991dd19a17771f7a34397c8dc2579d53450edce1dbf215af1e
+  export_complete.json: a47be629eb8e5c0092e5d2726403f7cf4f1371659ed3fcda08aa5bccf5307f91
+  manifest.yml: c3ca6f03b25cc470c8962a6c7b633de68d2971a840b5eb49921aa77d09d80a7a
+  policy.pt: 49876e5ff8c5bc8d409449ca216ddcb2f6081a24a62e194d0af91d17183a47e6
+  probe.pkl: 11c55f0b2b2d575368b65a2073b54643dd81ba5af446fc6ae6d98f795aba2584
+  source.json: cc9f89fb86f409db1656b562a8a7669670b69d28393170aac648e3f81206e06d

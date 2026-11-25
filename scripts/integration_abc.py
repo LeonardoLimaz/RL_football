@@ -35,11 +35,11 @@ def initialize_actor(model, checkpoint):
 def assess(run, candidate, cfg, step, status, final, pause_error):
     from scripts.evaluate_population import evaluate
     from scripts.front_c_train import Paused
-    targets = list(cfg['fixed_pool'])
-    start = 14100000 if final else 14000000
+    targets = list(cfg.get('validation_opponents', cfg['fixed_pool']))
+    start = cfg.get('test_seed_start', 14100000) if final else cfg.get('validation_seed_start', 14000000)
     count = cfg['final_eval_seeds'] if final else cfg['eval_seeds']
     if final:
-        targets.extend(['random', 'arena/template', (PACKAGE / 'agent').as_posix()])
+        targets = cfg.get('test_opponents', targets + ['random', 'arena/template', (PACKAGE / 'agent').as_posix()])
     out = run / 'evaluations' / (f'final_gs{step}' if final else f'gs{step}')
     try:
         return evaluate(candidate, targets, list(range(start, start + count)), out, cfg['workers'],

@@ -1,0 +1,134 @@
+{
+  "verdict": "PASS",
+  "findings": [
+    {
+      "level": "PASS",
+      "check": "manifest",
+      "message": "team 'hybrid-possession', controlled_players=4, deterministic=True"
+    },
+    {
+      "level": "PASS",
+      "check": "size",
+      "message": "3.1 MB (limit 100 MB)"
+    },
+    {
+      "level": "PASS",
+      "check": "load",
+      "message": "Agent loaded in 1.55 s (limit 30 s)"
+    },
+    {
+      "level": "PASS",
+      "check": "probe",
+      "message": "2400/2400 recorded actions reproduced (100.0%)"
+    },
+    {
+      "level": "PASS",
+      "check": "matches vs random",
+      "message": "1W 0D 0L, goals 2-0"
+    },
+    {
+      "level": "PASS",
+      "check": "matches vs builtin",
+      "message": "1W 0D 0L, goals 2-0"
+    },
+    {
+      "level": "PASS",
+      "check": "speed",
+      "message": "act() mean 0.71 ms, max 36.7 ms (limit: mean 20 ms)"
+    }
+  ],
+  "matches": [
+    {
+      "left": "hybrid-possession",
+      "right": "random",
+      "seed": 297106558,
+      "goals_left": 2,
+      "goals_right": 0,
+      "steps": 3001,
+      "forfeit": "",
+      "forfeit_reason": "",
+      "score_at_forfeit": "",
+      "wall_seconds": 15.79,
+      "act_ms_mean": {
+        "hybrid-possession": 0.738,
+        "random": 0.027
+      },
+      "act_ms_max": {
+        "hybrid-possession": 34.765,
+        "random": 0.204
+      },
+      "action_counts": {
+        "hybrid-possession": {
+          "0": 50,
+          "1": 2014,
+          "2": 384,
+          "3": 1012,
+          "4": 830,
+          "5": 5637,
+          "6": 1093,
+          "7": 584,
+          "8": 177,
+          "10": 52,
+          "11": 26,
+          "12": 132,
+          "14": 13
+        },
+        "random": {
+          "0": 146,
+          "1": 156,
+          "2": 147,
+          "3": 160,
+          "4": 154,
+          "5": 165,
+          "6": 157,
+          "7": 155,
+          "8": 154,
+          "9": 165,
+          "10": 159,
+          "11": 153,
+          "12": 169,
+          "13": 152,
+          "14": 151,
+          "15": 161,
+          "16": 162,
+          "17": 165,
+          "18": 170
+        }
+      }
+    },
+    {
+      "left": "hybrid-possession",
+      "right": "builtin",
+      "seed": 1258572939,
+      "goals_left": 2,
+      "goals_right": 0,
+      "steps": 3001,
+      "forfeit": "",
+      "forfeit_reason": "",
+      "score_at_forfeit": "",
+      "wall_seconds": 15.33,
+      "act_ms_mean": {
+        "hybrid-possession": 0.709
+      },
+      "act_ms_max": {
+        "hybrid-possession": 36.74
+      },
+      "action_counts": {
+        "hybrid-possession": {
+          "0": 40,
+          "1": 2888,
+          "2": 351,
+          "3": 478,
+          "4": 1477,
+          "5": 3052,
+          "6": 948,
+          "7": 1517,
+          "8": 1178,
+          "12": 27,
+          "14": 48
+        },
+        "builtin": {}
+      }
+    }
+  ]
+}
