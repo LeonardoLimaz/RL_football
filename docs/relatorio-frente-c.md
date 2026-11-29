@@ -48,7 +48,7 @@ O agente venceu 21 dos 48 jogos contra os dois B0. Contra o template, registrou 
 
 O contraste C2 − C1 foi maior que a margem de adoção na seed 97, mas teve sinal contrário na seed 113. Selecionar C2 pela melhor política individual e recomendar C0 para o treino integrado são decisões compatíveis com esses resultados. A primeira usa a validação de um checkpoint e a segunda usa o efeito emparelhado entre métodos. A derrota por 0–228 contra o template também mostra o limite do bom desempenho contra os dois B0. Um teste subsequente poderia repetir os três braços com inicializações B0 independentes e incluir um adversário de estilo diferente reservado para o teste. O desfecho a medir seria o score por estilo, acompanhado pelos gols pró e contra.
 
-Para a redação em coluna dupla, a tabela de diferenças por seed documenta a decisão sobre a liga. A tabela por adversário documenta a transferência. A [matriz por run](../reports/frente-c-20261110/matrix.csv) e o [gráfico por adversário](../reports/frente-c-20261110/opponents.png) permitem recuperar os valores. O grupo pode registrar no anexo de IA o uso do Codex na organização deste material e os prompts efetivamente usados na redação.
+Para a redação em coluna dupla, a tabela de diferenças por seed documenta a decisão sobre a liga. A tabela por adversário documenta a transferência. A [matriz por run](../reports/frente-c-20261110/matrix.csv) e o [gráfico por adversário](../reports/frente-c-20261110/opponents.png) permitem recuperar os valores.
 
 ### Como conferir e reutilizar
 
