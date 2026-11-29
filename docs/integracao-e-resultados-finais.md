@@ -2,7 +2,21 @@
 
 **A equipe encerrou a série com o E11**, o MAPPO da integração ABC, seed de treino 113, no passo 131.072. É o checkpoint que a validação selecionou durante um treino de 393.216 transições. A identificação E11 foi atribuída ao publicar essa política já avaliada. O ator, o codificador e a escolha determinística das ações são os mesmos usados nas partidas. O clone contém a [submissão oficial](../entrega/e11_final/), o [checkpoint de treino](../reports/e11-final/checkpoint_gs131072.pt), os [hashes de origem](../reports/e11-final/source.json) e o [parecer da arena](../reports/e11-final/check_full.json).
 
-## Como juntamos A, B e C
+Este documento reúne evidências para o grupo decidir o que cabe nas seis páginas. As figuras para uma coluna, tabelas editáveis, legendas e o registro de uso de IA estão na [pasta de material para o relatório](../reports/material-relatorio/).
+
+## 1. Modelagem do MDP
+
+| Elemento | Definição no E11 e motivo da escolha |
+|---|---|
+| Estado, observação e transição | O estado completo é o do simulador de futebol. A cada passo o motor recebe as ações das equipes, aplica a física e devolve novas observações. A política tem acesso a uma representação parcial. Para cada jogador, o encoder `basic_5` extrai 114 características do quadro bruto, como posição e movimento da bola e dos jogadores, posse, papel, fadiga e distâncias relativas. A geometria informa onde estão o gol, as opções de passe e os rivais. No E8 essa representação entrou em conjunto com outras mudanças após o recuo observado no E7. |
+| Ações e jogadores | Uma ação discreta por jogador dentre 19 comandos do GRF, incluindo oito direções, três tipos de passe, chute, sprint, drible e liberações de comandos persistentes. O encoder fornece também 19 indicadores de disponibilidade. O ator recebe as 114 características e a máscara é aplicada aos logits. São quatro jogadores de linha com pesos compartilhados e goleiro automático. Isso permite aprender a mover os companheiros sem bola. No teste de contagem com o mesmo ator de ataque, o score foi de 32,6%, 34,0% e 38,9% ao controlar um, dois e quatro jogadores. Esse teste avaliou a transferência dos mesmos pesos, treinados com quatro. |
+| Recompensa e desconto | Recompensa de equipe de +5 por gol marcado, −5 por gol sofrido e zero nos demais passos. Desconto γ = 0,9995. Cada jogador recebe o sinal do mesmo placar. A comparação E0/E2 mostrou por que medir também gols e ações com posse: o bônus de avanço elevou o retorno, mas E2 emitiu zero chutes com posse na sua avaliação de 40 jogos contra builtin. |
+| Horizonte | Partida completa `5_vs_5` com 3.000 passos configurados. O motor pode registrar 3.001 transições ao encerrar. Um gol altera o placar e o jogo continua. O fim da partida corta o retorno e o GAE antes do próximo episódio. Os cenários curtos do currículo têm regras próprias de término. |
+| Modelagens comparadas | E0 usava um jogador, `simple115v2`, recompensa de placar e γ = 0,99. E2 adicionou checkpoints de avanço com posse. E4 comparou 115 com 139 atributos. E5 restringiu ações e E6 atribuiu crédito a eventos de futebol. E8 introduziu o conjunto de quatro jogadores, encoder e máscara tática. Na integração, IPPO manteve o crítico local e MAPPO combinou as cinco observações físicas da própria equipe no crítico durante o treino. |
+
+[Configuração do E0](../configs/ppo_football_baseline.yml) · [Configuração efetiva do E11](../reports/e11-final/mappo-config.yml) · [Codificador](../core/db5_encoder.py) · [Teste da quantidade de jogadores](experimento-jogadores-controlados.md)
+
+## 2. Pipeline do agente final
 
 | Frente | O que os testes da frente mostraram | O que entrou no treino integrado |
 |---|---|---|
@@ -12,22 +26,32 @@
 
 O piloto integrado partiu do mesmo ator BC nos dois braços, com críticos e otimizadores novos. Cada braço teve quatro ambientes e 393.216 transições em 5×5. A recompensa compartilhada foi cinco vezes o saldo de gols do passo, com desconto 0,9995. Nas primeiras 40 atualizações treinamos apenas o crítico. Depois usamos taxas de 0,00005 para o ator e 0,0005 para o crítico, com entropia 0,001. A cada 131.072 passos, inclusive no passo zero, avaliamos cada adversário da liga em quatro seeds, dos dois lados. Priorizamos score médio, depois saldo e depois o marco mais cedo. IPPO selecionou o passo zero, correspondente à imitação. MAPPO selecionou 131.072. [Protocolo e comandos](integracao-frentes.md) · [Seleção IPPO](../reports/e11-final/ippo-selection.json) · [Seleção MAPPO](../reports/e11-final/mappo-selection.json)
 
-## Como o E11 jogou
+**Arquitetura.** O ator aplica LayerNorm às 114 características e passa por camadas densas de 256, 128 e 64 unidades com ReLU, seguidas de 19 logits. No treino de RL as ações são amostradas da distribuição mascarada. A submissão usa argmax. O crítico MAPPO recebe 570 valores (5 × 114, incluindo o goleiro), tem as mesmas larguras ocultas e produz um valor escalar normalizado com PopArt. Apenas o ator é exportado. [Rede IPPO e máscara](../networks/db5_ippo.py) · [Crítico centralizado](../networks/db5_mappo.py)
 
-O teste usou 12 seeds separadas da validação, em ida e volta. Foram **24 partidas por adversário e 144 por candidato**. Score é (vitórias + 0,5 × empates) dividido pelo número de partidas. Os gols e V–E–D estão na perspectiva do E11. A coluna BC também representa o IPPO selecionado no passo zero.
+| Fase e run | Orçamento e critério de passagem |
+|---|---|
+| Adversários B0, seed 83 | A frente C forneceu duas políticas congeladas após 262.144 e 524.288 transições contra builtin. Constituíram a liga fixa dos dois braços. |
+| Demonstrações e BC, `abc/bc97` | Professor v1 nos exercícios `e10_easy`, `e10_finish`, `e10_approach` e `e10_pass` (200 episódios cada), mais 16 jogos contra builtin. Após filtrar ações indisponíveis, restaram 302.182 exemplos de treino e 24.355 de validação, separados por episódio. O ator aprendeu por entropia cruzada com Adam a 0,001 e lote de 1.024. Após 30 épocas, o mesmo ator iniciou os dois braços. |
+| Aquecimento do crítico, `abc/seed113/{ippo,mappo}` | 40 atualizações de 1.024 transições (40.960). O ator permaneceu fixo enquanto o crítico novo se ajustava à política inicial. |
+| Ajuste conjunto | 344 atualizações adicionais por braço (352.256 transições). Cada rollout reuniu 4 ambientes × 256 passos. PPO com GAE λ = 0,95, 5 épocas por atualização, minibatch 1.024, clip 0,2, norma máxima de gradiente 0,5 e alvo de KL 0,03. O critério de término foi o orçamento de 393.216 transições por braço. |
+| Seleção e exportação | A validação comparou quatro marcos incluindo zero. MAPPO obteve score de 89,58%, 95,83%, 79,17% e 81,25% em ordem temporal. A submissão usa o segundo marco. IPPO atingiu seu melhor score no passo zero. Os checkpoints de retomada foram salvos a cada 8.192 passos. |
 
-| Adversário | Score BC | Score E11 | E11 V–E–D | E11 gols pró–contra |
-|---|---:|---:|---:|---:|
-| Builtin | 54,17% | 56,25% | 11–5–8 | 48–36 |
-| B0 intermediário | 100% | 100% | 24–0–0 | 114–0 |
-| B0 final | 100% | 100% | 24–0–0 | 167–0 |
-| Random | 100% | 100% | 24–0–0 | 100–1 |
-| Template da arena | 20,83% | 22,92% | 5–1–18 | 54–114 |
-| Agente selecionado da frente C | 97,92% | 100% | 24–0–0 | 143–0 |
+Duração está expressa em transições, atualizações e épocas. Isso permite repetir a carga em outra GPU. O registro do BC contém a curva por época e os dois YAMLs identificam as configurações efetivas. [BC](../reports/e11-final/bc-training.json) · [IPPO](../reports/e11-final/ippo-config.yml) · [MAPPO](../reports/e11-final/mappo-config.yml) · [Curva de seleção e dados](../reports/material-relatorio/)
 
-O score médio do **painel da liga** dá pesos iguais às três primeiras linhas. BC e IPPO alcançaram **84,72%** e E11 alcançou **85,42%**. A diferença corresponde a um empate a mais no lugar de uma derrota em 72 jogos. O confronto posterior direto contra BC ajudou a decidir entre os dois: **12 vitórias, 5 empates, 7 derrotas e 65–41 em gols** para o E11. O template continuou sendo a maior dificuldade e o E11 registrou zero comandos de passe com posse no painel integrado. Usamos uma única seed de treino de RL. Esses dados sustentam a escolha para este torneio e deixam em aberto quanto do ganho se repetiria ao treinar novamente. [Comparação ABC](../reports/e11-final/abc-comparison.json) · [Dados do BC](../reports/e11-final/bc-test.json) · [Dados do E11](../reports/e11-final/mappo-test.json) · [Partidas do E11](../reports/e11-final/mappo-games.jsonl.gz) · [Confronto direto com BC](../reports/e11-final/opponents.json)
+## 3. Experimentos e resultados
 
-## O que testamos depois da integração
+### Do PPO inicial à política integrada
+
+| Run ou comparação | Observação que motivou o teste | Resultado e implicação |
+|---|---|---|
+| E0 → E2, seed 1 | E0 terminou a primeira avaliação contra builtin com 0–37 em gols e zero vitórias em 20 jogos. Testamos um bônus por avanço com posse. | Na nova bateria pareada de 40 jogos contra builtin, E0 fez 0–67 e E2 fez 14–71. E2 venceu E0 por 11–0 em gols no confronto direto, mas continuou com zero chutes com posse. Isso motivou treinar finalização separadamente. [E0](resultados-e0.md) · [E2](resultados-e2.md) |
+| E3, currículo e controle direto | Queríamos verificar se treinar em um gol próximo ensinaria o comando de chute e se ele passaria ao jogo completo. | A primeira fase converteu 20/20 exercícios e emitiu 140 comandos de chute com posse. A última manteve 20/20 no gol próximo, mas emitiu zero. No 5×5 o saldo final foi −1,40 por jogo para ambos os braços. [Runs e diagnóstico D2](resultados-d2.md) |
+| E4/E5, seed 1 | A ação de chute desapareceu no jogo completo. Acrescentamos 24 atributos de contexto e depois restringimos comandos inadequados. | Na bateria de E4, o saldo por jogo contra builtin passou de −1,50 (controle E2) para −1,95 (E4). Na bateria seguinte o saldo passou de −1,375 (E4) para −1,925 (E5). No diagnóstico D3, amostrar E4 gerou 16 comandos de chute com posse em 60 jogos contra builtin e zero vitórias. [Representação](experimento-e4.md) · [Máscara](resultados-e5.md) · [Amostragem](resultados-d3.md) |
+| E6/D5 → E7, aproximação | Atribuir crédito por ações com efeito reduziu pedidos de chute sem posse de 5.332 para 2 em seis partidas por braço, mas 46/54 contatos do E6 ocorreram no próprio campo. Testamos exercícios de aproximação. | E7 manteve 0/20 no cenário distante e sofreu 710 gols em 40 jogos contra builtin. Isso motivou treinar no cenário de torneio com os quatro jogadores de linha. [D5](resultados-d5.md) · [E7/D6](resultados-e7-d6.md) |
+| E8 seed 83 → E9 seed 97 | E8 passou ao IPPO com quatro jogadores. Em 40 jogos contra builtin fez 30–58. D7 encontrou 421 oportunidades de chute sem escolha por argmax, motivando a continuação com potencial ofensivo. | Após mais 2.097.152 transições por braço, a validação de E9 manteve o E8 inicial em ambos. A comparação no E8 variou vários componentes em conjunto. [Mudança estrutural](experimento-e8.md) · [D7/E9](resultados-d7-e9.md) |
+| E10 → integração ABC | Com zero contatos de chute por jogo no E8 contra builtin, comparamos currículo PPO, clonagem e DAgger. | O currículo PPO teve diferença de −0,005 em score argmax frente ao controle. O detector registrou 4,5 contatos de chute por jogo no BC e 4,0 no DAgger, na média das cinco seeds. O BC foi levado à comparação pareada de críticos. [Estudo E10](experimento-e10.md) |
+
+### Investigações posteriores ao treino integrado
 
 Cada linha compara candidatos nas mesmas seeds e lados **dentro daquele estudo**. Alguns estudos usam o E11 congelado. Outros usam como controle uma política de ataque ou defesa da seed 167 que descende dele. As médias de baterias diferentes têm adversários ou seeds diferentes. Os placares abaixo seguem a ordem gols marcados–sofridos.
 
@@ -47,7 +71,26 @@ Cada linha compara candidatos nas mesmas seeds e lados **dentro daquele estudo**
 | 12. Antecipar o apoio | Em 144 jogos, agir antes da recuperação elevou a presença de companheiro à frente de 34,0% para 46,6% contra o template e de 32,5% para 46,6% contra v2, comparado ao apoio após recuperar. Contra o template o placar mudou de 43–92 para 43–104, com o mesmo score de 12,50%. Contra v2 mudou de 27–35 para 14–25, e o score de 39,58% para 43,75%. | O jogador chegou mais cedo, mas o ganho de posição não produziu melhora consistente em jogos completos. [Resultados contra os dois estilos](experimento-apoio-antecipado.md) |
 | 13. Aprender quando vale passar | Coletamos 2.236 pares de decisões verificadas em 176 partidas. Em 632 casos de teste local, o seletor escolheu 146 passes, evitou 32 perdas e introduziu 13, ao custo de oito avanços. Em 192 partidas completas contra quatro estilos, o seletor completou 130/330 passes, 11 progressivos. O score do ator de ataque passou de 31,25% para 28,13% (diferença −3,13 pp, IC95% −10,94 a +4,69) e o placar de 148–259 para 136–271. | Contra o template, os gols marcados subiram de 50 para 70. No confronto direto com E11, o seletor fez 22–98 e obteve 14,58% de score. A equipe arquivou o seletor e manteve o E11. [Teste local, placares e gráfico](experimento-seletor-de-passes.md) |
 
-## Como usar o resultado
+### Desempenho final contra baselines e versões anteriores
+
+O teste usou 12 seeds separadas da validação, em ida e volta. Foram **24 partidas por adversário e 144 por candidato**. Score é (vitórias + 0,5 × empates) dividido pelo número de partidas. Os gols e V–E–D estão na perspectiva do E11. A coluna BC também representa o IPPO selecionado no passo zero.
+
+| Adversário | Score BC | Score E11 | E11 V–E–D | E11 gols pró–contra |
+|---|---:|---:|---:|---:|
+| Builtin | 54,17% | 56,25% | 11–5–8 | 48–36 |
+| B0 intermediário | 100% | 100% | 24–0–0 | 114–0 |
+| B0 final | 100% | 100% | 24–0–0 | 167–0 |
+| Random | 100% | 100% | 24–0–0 | 100–1 |
+| Template da arena | 20,83% | 22,92% | 5–1–18 | 54–114 |
+| Agente selecionado da frente C | 97,92% | 100% | 24–0–0 | 143–0 |
+
+O score médio do **painel da liga** dá pesos iguais às três primeiras linhas. BC e IPPO alcançaram **84,72%** e E11 alcançou **85,42%**. A diferença corresponde a um empate a mais no lugar de uma derrota em 72 jogos. O confronto posterior direto contra BC ajudou a decidir entre os dois: **12 vitórias, 5 empates, 7 derrotas e 65–41 em gols** para o E11. O template continuou sendo a maior dificuldade e o E11 registrou zero comandos de passe com posse no painel integrado. Usamos uma única seed de treino de RL. Esses dados sustentam a escolha para este torneio e deixam em aberto quanto do ganho se repetiria ao treinar novamente. [Comparação ABC](../reports/e11-final/abc-comparison.json) · [Dados do BC](../reports/e11-final/bc-test.json) · [Dados do E11](../reports/e11-final/mappo-test.json) · [Partidas do E11](../reports/e11-final/mappo-games.jsonl.gz) · [Confronto direto com BC](../reports/e11-final/opponents.json)
+
+## 4. Discussão
+
+**O que se sustenta.** A imitação introduziu um comportamento ofensivo que faltava ao PPO nas medições do E8. O ajuste por MAPPO preservou esse ponto de partida e conseguiu uma vantagem pequena no painel da liga. Houve só uma seed de treino de RL no piloto integrado, e os dois B0 já tinham 100% de score para o BC. Para testar se o ganho do crítico se repete, a próxima comparação seria repetir os dois braços com novas seeds pareadas, mantendo o BC, o orçamento e a liga. O critério deve ser fixado antes de abrir o teste.
+
+**O que a equipe ainda não resolveu.** O template somou 114 gols contra o E11 em 24 jogos. O seletor completou passes, porém a fração de posses com avanço caiu de 39,73% para 37,60% no seu próprio controle. Uma hipótese para outro experimento seria treinar com demonstrações de passes progressivos e medir, em seeds reservadas, progressão, saldo e score contra o template e os demais estilos. As partidas do verificador e os replays reutilizados têm funções específicas e não ampliam a amostra de testes independentes. [Teste de passes](experimento-seletor-de-passes.md)
 
 Para o torneio, use a pasta inteira `entrega/e11_final`. Num clone da `main`, os dois comandos abaixo verificam a interface, a reprodução das ações e as partidas contra random e builtin. O teste já publicado reproduziu **2.400 de 2.400 ações**. As duas partidas do verificador servem para compatibilidade. A comparação de desempenho usa as baterias acima. [Parecer oficial](../reports/e11-final/check_full.json)
 

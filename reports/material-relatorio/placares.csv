@@ -1,0 +1,20 @@
+bateria,run,adversario,jogos,vitorias,empates,derrotas,gols_pro,gols_contra,vitorias_pct,score_pct,arquivo_fonte
+ABC / teste,abc/bc97,Template,24,4,2,18,63,105,16.666666666666668,20.833333333333336,reports/e11-final/bc-test.json
+ABC / teste,abc/bc97,Builtin,24,11,4,9,36,28,45.833333333333336,54.166666666666664,reports/e11-final/bc-test.json
+ABC / teste,abc/bc97,Random,24,24,0,0,140,2,100,100,reports/e11-final/bc-test.json
+ABC / teste,abc/bc97,Frente C,24,23,1,0,65,0,95.83333333333333,97.91666666666666,reports/e11-final/bc-test.json
+ABC / teste,abc/bc97,B0 intermediário,24,24,0,0,121,0,100,100,reports/e11-final/bc-test.json
+ABC / teste,abc/bc97,B0 final,24,24,0,0,175,0,100,100,reports/e11-final/bc-test.json
+ABC / teste,abc/seed113/ippo/gs0,Template,24,4,2,18,63,105,16.666666666666668,20.833333333333336,reports/e11-final/ippo-test.json
+ABC / teste,abc/seed113/ippo/gs0,Builtin,24,11,4,9,36,28,45.833333333333336,54.166666666666664,reports/e11-final/ippo-test.json
+ABC / teste,abc/seed113/ippo/gs0,Random,24,24,0,0,140,2,100,100,reports/e11-final/ippo-test.json
+ABC / teste,abc/seed113/ippo/gs0,Frente C,24,23,1,0,65,0,95.83333333333333,97.91666666666666,reports/e11-final/ippo-test.json
+ABC / teste,abc/seed113/ippo/gs0,B0 intermediário,24,24,0,0,121,0,100,100,reports/e11-final/ippo-test.json
+ABC / teste,abc/seed113/ippo/gs0,B0 final,24,24,0,0,175,0,100,100,reports/e11-final/ippo-test.json
+ABC / teste,abc/seed113/mappo/gs131072,Template,24,5,1,18,54,114,20.833333333333332,22.916666666666664,reports/e11-final/mappo-test.json
+ABC / teste,abc/seed113/mappo/gs131072,Builtin,24,11,5,8,48,36,45.833333333333336,56.25,reports/e11-final/mappo-test.json
+ABC / teste,abc/seed113/mappo/gs131072,Random,24,24,0,0,100,1,100,100,reports/e11-final/mappo-test.json
+ABC / teste,abc/seed113/mappo/gs131072,Frente C,24,24,0,0,143,0,100,100,reports/e11-final/mappo-test.json
+ABC / teste,abc/seed113/mappo/gs131072,B0 intermediário,24,24,0,0,114,0,100,100,reports/e11-final/mappo-test.json
+ABC / teste,abc/seed113/mappo/gs131072,B0 final,24,24,0,0,167,0,100,100,reports/e11-final/mappo-test.json
+Continuação / teste,abc/seed113/mappo/gs131072,BC,24,12,5,7,65,41,50,60.416666666666664,reports/e11-final/opponents.json

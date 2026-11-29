@@ -1,0 +1,32 @@
+# Material para a redação do grupo
+
+As tabelas e figuras foram extraídas dos runs concluídos. Cada figura tem 3,5 polegadas de largura (8,9 cm) e resolução de 360 dpi para uso em uma coluna. Os documentos de apoio reúnem as quatro seções solicitadas e as referências por experimento. [Integração e E11](../../docs/integracao-e-resultados-finais.md) · [Frente C](../../docs/relatorio-frente-c.md) · [Registro de IA e prompts](registro-ia.md)
+
+## Figuras e legendas
+
+| Pergunta | Figura e dados | Legenda de referência |
+|---|---|---|
+| Por que o E11 usa o passo 131.072? | [Figura 1 — validação do treino](01-validacao-abc.png) · [CSV](validacao-abc.csv) · [Oito resumos originais](validacao-abc.json) | IPPO e MAPPO, seed de RL 113, iniciados com o mesmo ator BC de seed 97. Cada ponto é o score médio em três adversários da liga, quatro seeds por adversário e dois lados, com 24 jogos por marco. O melhor marco do MAPPO foi 131.072 (95,83%) e o do IPPO foi o passo zero (89,58%). As linhas unem avaliações discretas. |
+| O self-play trouxe ganho consistente? | [Figura 2 — efeito da liga por seed](02-liga-pareada.png) · [CSV](liga-pareada.csv) · [Fonte e intervalos](../frente-c-20261110/summary.json) | Diferença pareada de score em pontos percentuais entre métodos de amostragem com o mesmo B0 inicial. C1 − C0 mede a amostragem adaptativa e C2 − C1 a inclusão de snapshots próprios. Os três pares são seeds de treino. A linha pontilhada mostra a margem estabelecida para o ganho médio. O critério incluía também intervalo e desempenho por adversário. |
+| Contra quais estilos o E11 joga bem? | [Figura 3 — teste reservado](03-teste-abc.png) · [CSV com V–E–D, gols e vitórias em %](placares.csv) · [Jogos individuais](../e11-final/mappo-games.jsonl.gz) | BC de seed 97 e E11 (MAPPO de seed 113, passo 131.072), 24 jogos por adversário em 12 seeds de teste com ida e volta. E11 venceu 24/24 contra random e 5/24 contra o template. O CSV inclui ainda o duelo direto posterior contra BC (12–5–7, 65–41 em gols), identificado por outra bateria. |
+| Como variou o jogo durante o treino? | [Figura 4 — curva de treino](04-treino-abc.png) · [Log IPPO](../e11-final/ippo-metrics.jsonl.gz) · [Log MAPPO](../e11-final/mappo-metrics.jsonl.gz) | Saldo médio dos até 100 últimos episódios completos do treino da seed 113 contra a liga sorteada por episódio. O primeiro registro ocorre no passo 12.288. No passo 393.216, os saldos foram +3,20 para IPPO e +2,84 para MAPPO. A métrica usa políticas de coleta amostradas e adversários na frequência em que apareceram. A figura 1 usa avaliação determinística em agenda fixa. |
+
+**Como ler os percentuais.** Score (%) = 100 × (V + 0,5E) / jogos. Taxa de vitória (%) = 100 × V / jogos. Contra builtin, o E11 venceu 11/24 (45,83%) e fez 56,25% de score. O score de 85,42% divulgado para o E11 considera apenas builtin e os dois B0 em teste, com pesos iguais. A figura 3 exibe os seis estilos separadamente. A validação da figura 1 usa outro banco de seeds. A seleção IPPO publicou o ator BC do passo zero, de modo que suas partidas não constituem uma réplica independente do BC.
+
+## Dados complementares para escolher o que cabe nas seis páginas
+
+| Para documentar | Evidência disponível | Limite de interpretação |
+|---|---|---|
+| Modelagem e execução | [YAML do E11](../e11-final/mappo-config.yml) · [Arquitetura do ator](../../networks/db5_ippo.py) · [Crítico centralizado](../../networks/db5_mappo.py) | 1.024 transições de ambiente por atualização equivalem a 4.096 decisões dos jogadores. Somar os dois valores contaria o mesmo treino duas vezes. |
+| Por que mudar o PPO inicial | [Bônus de avanço E0/E2](../../docs/resultados-e2.md) · [Currículo E3](../../docs/resultados-d2.md) · [Observação E4](../../docs/experimento-e4.md) · [E7/D6](../../docs/resultados-e7-d6.md) | As estatísticas de jogo de E0/E2 incluem uma convenção de pontos 3/1/0. Para comparar com os scores do E11, use V–E–D e a fórmula acima e identifique a bateria. |
+| Por que inicializar por imitação | [Curvas do currículo E10](../../docs/figuras/e10/curvas_curriculo.png) · [Curvas de imitação E10](../../docs/figuras/e10/curvas_imitacao.png) · [30 épocas do BC integrado](imitacao.csv) · [JSON de origem](../e11-final/bc-training.json) | No CSV do BC, as épocas concluídas vão de 1 a 30. O acerto global e o recall de chute usam demonstrações de validação. O desempenho no torneio exige jogos completos. |
+| Curvas e resultados que sustentam a escolha do E11 | [Métricas de treino IPPO](../e11-final/ippo-metrics.jsonl.gz) · [Métricas MAPPO](../e11-final/mappo-metrics.jsonl.gz) · [Resultados ABC](../e11-final/abc-comparison.json) · [Confronto com BC](../e11-final/opponents.json) | As métricas de treino usam os adversários sorteados por episódio. A figura 1 dá pesos iguais aos três adversários de validação. |
+| Mudanças que ajudaram uma parte do jogo | [Cobertura e gols sofridos](../e11-final/cover.json) · [Contagem de jogadores](../jogadores-controlados/score.png) · [Seletor de passes](../seletor-passe/resultados.png) · [Partidas do seletor](../seletor-passe/games.csv) | O controle do seletor é a política de ataque da seed 167. Contra quatro adversários, fazer 130 passes completos coincidiu com queda do score de 31,25% para 28,13%. Esse contraste mede a intervenção sobre aquele ator. |
+
+Para uma seleção curta, a figura 1 documenta a escolha do checkpoint e a tabela por adversário em `placares.csv` permite encerrar os resultados com gols e taxa de vitória. A figura 2 acrescenta a única comparação desta pasta que varia a seed de treino em três pares. Se a discussão privilegiar o gargalo do ataque, o gráfico do seletor permite mostrar como a melhoria em passes afetou o placar.
+
+## Origem, formato e reprodução
+
+- **Validação ABC.** O JSON consolida os resumos originais de `runs/abc/seed113/{ippo,mappo}/evaluations/gs*/summary.json` nos passos 0, 131.072, 262.144 e 393.216. Cada entrada preserva o caminho e os contadores. O CSV dá a média aritmética dos três scores por marco.
+- **Teste e liga.** Cada linha de `placares.csv` indica a bateria, o run e o arquivo-fonte a partir da raiz do projeto. `liga-pareada.csv` expressa em pontos percentuais as diferenças por seed do JSON da frente C. Os CSVs usam UTF-8, separador vírgula e ponto decimal.
+- **Figuras.** Com Python e Matplotlib instalados, rode `python reports/material-relatorio/gerar_figuras.py` na raiz do clone para recriar os quatro PNGs usando os CSVs e os logs publicados.

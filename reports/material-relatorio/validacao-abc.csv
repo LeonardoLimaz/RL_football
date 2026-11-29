@@ -1,0 +1,9 @@
+run,seed_rl,passo,partidas,score_builtin_pct,score_b0_inter_pct,score_b0_final_pct,score_medio_pct,selecionado,origem_do_run
+abc/seed113/ippo,113,0,24,68.75,100,100,89.58333333333333,sim,runs/abc/seed113/ippo/evaluations/gs0/summary.json
+abc/seed113/ippo,113,131072,24,37.5,100,100,79.16666666666667,não,runs/abc/seed113/ippo/evaluations/gs131072/summary.json
+abc/seed113/ippo,113,262144,24,56.25,100,100,85.41666666666667,não,runs/abc/seed113/ippo/evaluations/gs262144/summary.json
+abc/seed113/ippo,113,393216,24,56.25,100,100,85.41666666666667,não,runs/abc/seed113/ippo/evaluations/gs393216/summary.json
+abc/seed113/mappo,113,0,24,68.75,100,100,89.58333333333333,não,runs/abc/seed113/mappo/evaluations/gs0/summary.json
+abc/seed113/mappo,113,131072,24,87.5,100,100,95.83333333333333,sim,runs/abc/seed113/mappo/evaluations/gs131072/summary.json
+abc/seed113/mappo,113,262144,24,37.5,100,100,79.16666666666667,não,runs/abc/seed113/mappo/evaluations/gs262144/summary.json
+abc/seed113/mappo,113,393216,24,43.75,100,100,81.25,não,runs/abc/seed113/mappo/evaluations/gs393216/summary.json
