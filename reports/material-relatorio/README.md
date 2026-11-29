@@ -1,6 +1,6 @@
 # Material para a redação do grupo
 
-As tabelas e figuras foram extraídas dos runs concluídos. Cada figura tem 3,5 polegadas de largura (8,9 cm) e resolução de 360 dpi para uso em uma coluna. Os documentos de apoio reúnem as quatro seções solicitadas e as referências por experimento. [Integração e E11](../../docs/integracao-e-resultados-finais.md) · [Frente C](../../docs/relatorio-frente-c.md) · [Registro de IA e prompts](registro-ia.md)
+As tabelas e figuras foram extraídas dos runs concluídos. Cada figura tem 3,5 polegadas de largura (8,9 cm) e resolução de 360 dpi para uso em uma coluna. Os documentos de apoio reúnem as quatro seções solicitadas e as referências por experimento. [Integração e E11](../../docs/integracao-e-resultados-finais.md) · [Frente C](../../docs/relatorio-frente-c.md)
 
 ## Figuras e legendas
 

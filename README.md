@@ -17,7 +17,7 @@ O verificador oficial aprovou o E11 e reproduziu 2.400/2.400 ações. [Verifica�
 
 ## Comece aqui
 
-- [Material para o relatório da equipe — tabelas, figuras, fontes e registro de IA](reports/material-relatorio/)
+- [Material para o relatório da equipe — tabelas, figuras e fontes](reports/material-relatorio/)
 
 - [Integração A+B+C, seleção do E11 e resultados dos testes posteriores](docs/integracao-e-resultados-finais.md)
 - [Como reproduzir o treino integrado](docs/integracao-frentes.md)

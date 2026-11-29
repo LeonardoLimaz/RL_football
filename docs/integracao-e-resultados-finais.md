@@ -2,7 +2,7 @@
 
 **A equipe encerrou a série com o E11**, o MAPPO da integração ABC, seed de treino 113, no passo 131.072. É o checkpoint que a validação selecionou durante um treino de 393.216 transições. A identificação E11 foi atribuída ao publicar essa política já avaliada. O ator, o codificador e a escolha determinística das ações são os mesmos usados nas partidas. O clone contém a [submissão oficial](../entrega/e11_final/), o [checkpoint de treino](../reports/e11-final/checkpoint_gs131072.pt), os [hashes de origem](../reports/e11-final/source.json) e o [parecer da arena](../reports/e11-final/check_full.json).
 
-Este documento reúne evidências para o grupo decidir o que cabe nas seis páginas. As figuras para uma coluna, tabelas editáveis, legendas e o registro de uso de IA estão na [pasta de material para o relatório](../reports/material-relatorio/).
+Este documento reúne evidências para o grupo decidir o que cabe nas seis páginas. As figuras para uma coluna, as tabelas editáveis e as legendas estão na [pasta de material para o relatório](../reports/material-relatorio/).
 
 ## 1. Modelagem do MDP
 
